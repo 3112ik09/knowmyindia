@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
-import { signLines } from "@/lib/lines";
-import { findPlace, mapsLink, voiceOf } from "@/lib/places";
+import { redirect } from "next/navigation";
+import { kitFor } from "@/lib/content";
+import { findPlace, mapsLink } from "@/lib/places";
 import { isMock } from "@/lib/sarvam";
-import { LINES, MESSENGER, type GolcondaLanguage } from "@/lib/stories/golconda";
+import { chosenLanguage, type Search } from "@/lib/visitor";
 import Play from "./Play";
 
-export const metadata: Metadata = { title: "The fort that hears | Know My India", description: "Clap at Golconda and see the warning climb the hill." };
-// Lines are signed with the live server's key, so this page must not be built ahead of time.
-export const dynamic = "force-dynamic";
+/** The three facts on the last screen. */
+const SHOWN = ["clap", "warning", "fall"];
 
-export default function Page() {
-  const place = findPlace("golconda")!, languages = place.languages as GolcondaLanguage[];
-  const lines = signLines(languages, LINES, (id, l) => id === "messenger" ? { who: "messenger", speaker: MESSENGER[l] } : { who: "guide", speaker: voiceOf(place, l)! });
-  return <Play lines={lines} languages={languages} facts={place.facts} mapUrl={mapsLink(place)} mock={isMock()} />;
+export async function generateMetadata({ searchParams }: { searchParams: Search }): Promise<Metadata> {
+  const l = await chosenLanguage(searchParams);
+  return l ? { title: `${kitFor(l).words.golconda.ui.title} | ${kitFor(l).words.app.title}`, description: kitFor(l).words.golconda.ui.description } : {};
+}
+export default async function Page({ searchParams }: { searchParams: Search }) {
+  const language = await chosenLanguage(searchParams);
+  if (!language) redirect("/");
+  const place = findPlace("golconda")!;
+  return <Play kit={kitFor(language)} facts={place.facts.filter((f) => SHOWN.includes(f.id))} mapUrl={mapsLink(place)} mock={isMock()} />;
 }

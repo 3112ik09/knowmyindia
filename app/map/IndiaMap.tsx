@@ -1,69 +1,140 @@
 "use client";
+// The map. The guide stands beside it and suggests a place. The visitor says yes, no or another name, or taps a place at any time.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import type { Kit } from "@/lib/content";
 import { MAP } from "@/lib/india-outline";
+import type { Language } from "@/lib/languages";
 import { readStamps } from "@/lib/stamps";
+import type { SignedLine } from "@/lib/story";
+import { useVoice } from "@/lib/voice/useVoice";
+import Figure from "../guide/Figure";
 import { STAND } from "./stands";
 import Monument from "./Monuments";
 import "./map.css";
 
-type MapPlace = { id: string; name: string; doThis: string; ready: boolean };
+type MapPlace = { id: string; name: string; doThis: string };
 const TRAVEL_MS = 600;
 
 // Stamps live in this browser, so the server draws none and they appear after the page wakes up.
 const watchStamps = (changed: () => void) => { window.addEventListener("storage", changed); return () => window.removeEventListener("storage", changed); };
 const stampList = () => readStamps().join(" ");
 
-export default function IndiaMap({ places, children }: { places: MapPlace[]; children: ReactNode }) {
+export default function IndiaMap({ kit, places, children }: { kit: Kit; places: MapPlace[]; children: ReactNode }) {
+  const { guide, words, lines, language } = kit, t = words.common;
   const router = useRouter();
   const done = useSyncExternalStore(watchStamps, stampList, () => "").split(" ");
   const [going, setGoing] = useState<string | null>(null);
-  const timer = useRef(0);
+  const [offered, setOffered] = useState<string | null>(null);
+  const [line, setLine] = useState<SignedLine | null>(null);
+  const [note, setNote] = useState("");
+  const [thinking, setThinking] = useState(false);
+  const [offer, setOffer] = useState<Language | null>(null);
+  const timer = useRef(0), asking = useRef<AbortController | null>(null), offeredNow = useRef<string | null>(null);
+
+  const v = useVoice({
+    place: "map", language, want: going ? "nothing" : "talk",
+    onClap() {},
+    onSpeechStart: () => { asking.current?.abort(); setThinking(false); setNote(""); },
+    onSpeech: (said) => void answer(said),
+    onSpeechFailed: (why) => setNote(why === "silent" ? t.noHear : t.broken),
+  });
+  const say = (id: string) => { setNote(""); setLine(lines[id]); void v.say(lines[id]); };
+  function suggest(id: string | null, otherwise: string) { offeredNow.current = id; setOffered(id); say(id ? `go-${id}` : otherwise); }
+
+  /** The next place without a stamp, after the one just offered. After the last one, the visitor chooses. */
+  function next() {
+    const left = places.filter((p) => !readStamps().includes(p.id)), at = places.findIndex((p) => p.id === offeredNow.current);
+    suggest(left.find((p) => places.indexOf(p) > at)?.id ?? null, left.length ? "where" : "all");
+  }
 
   // Coming back must show the whole map, also when the browser kept the old page alive.
   useEffect(() => {
     const reset = () => { clearTimeout(timer.current); setGoing(null); };
+    const first = setTimeout(next, 300);
     window.addEventListener("pageshow", reset);
-    return () => { window.removeEventListener("pageshow", reset); reset(); };
-  }, []);
+    return () => { clearTimeout(first); asking.current?.abort(); window.removeEventListener("pageshow", reset); reset(); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { document.documentElement.lang = guide.tag; }, [guide.tag]);
 
-  function travel(e: MouseEvent<HTMLAnchorElement>, id: string) {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; // the link goes there directly
-    e.preventDefault();
+  const quiet = () => { asking.current?.abort(); setThinking(false); v.cancel(); v.unlock(); };
+  function travel(id: string) {
     if (going) return;
+    quiet(); v.stop(); v.closeMic();
+    const open = () => router.push(`/place/${id}?lang=${guide.tag}`);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return open();
     setGoing(id);
-    timer.current = window.setTimeout(() => router.push(`/place/${id}`), TRAVEL_MS);
+    timer.current = window.setTimeout(open, TRAVEL_MS);
+  }
+  function tapped(e: MouseEvent<HTMLAnchorElement>, id: string) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault(); travel(id);
+  }
+  async function answer(said: string) {
+    const mine = (asking.current = new AbortController()), slow = setTimeout(() => mine.abort("slow"), 14_000);
+    setThinking(true); setOffer(null);
+    try {
+      const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, signal: mine.signal, body: JSON.stringify({ map: true, text: said.slice(0, 400), language, offered: offeredNow.current }) });
+      const a: { do: "visit" | "next" | "unclear"; place: string | null; speaks?: Language } = await r.json();
+      if (asking.current !== mine) return;
+      if (!r.ok) throw new Error();
+      setThinking(false);
+      if (a.speaks && kit.offers[a.speaks]) setOffer(a.speaks);
+      if (a.do === "visit" && a.place) travel(a.place);
+      else if (a.do === "next") next();
+      else say("unclear");
+    } catch {
+      if (asking.current !== mine || (mine.signal.aborted && mine.signal.reason !== "slow")) return;
+      setThinking(false); setNote(t.broken);
+    } finally { clearTimeout(slow); }
   }
 
   const at = (id: string) => {
     const { tall, wide } = STAND[id];
     return { "--tx": tall[0] / MAP.w, "--ty": tall[1], "--wx": wide[0] / MAP.w, "--wy": wide[1] } as CSSProperties;
   };
+  const talking = v.state === "speaking" && !note && !thinking;
 
   return (
-    <main className="mm" data-going={going ? "" : undefined}>
-      <header><h1>Know My India</h1><p>India&rsquo;s monuments do things. Tap one.</p></header>
+    <main className="mm framed" data-going={going ? "" : undefined} data-theme={guide.theme} lang={guide.tag}>
+      <header>
+        <h1>{words.app.title}</h1>
+        <div className="mm-tools">
+          <button aria-pressed={v.muted} onClick={() => v.setMuted(!v.muted)}>{v.muted ? t.soundOff : t.soundOn}</button>
+          <Link href={`/?lang=${guide.tag}`} aria-label={`${guide.own}. ${t.change}`}>{guide.own}</Link>
+        </div>
+      </header>
       <div className="mm-fit">
         <div className="mm-stage" style={going ? at(going) : undefined}>
           {children}
-          {places.filter((p) => STAND[p.id]).map((p) => {
-            const stamped = p.ready && done.includes(p.id);
-            const inside = (
-              <>
+          {places.map((p) => {
+            const stamped = done.includes(p.id);
+            return (
+              <Link key={p.id} href={`/place/${p.id}?lang=${guide.tag}`} prefetch className="mm-place" data-offered={p.id === offered} style={at(p.id)} onClick={(e) => tapped(e, p.id)}>
                 <Monument id={p.id} lit={stamped} />
-                <span className="mm-name"><strong>{p.name}</strong>{" "}<span>{p.doThis}{p.ready ? <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.500L8.500 6 3 10.500" /></svg> : <em>, soon</em>}</span></span>
-                {stamped && <span className="mm-stamp"><svg viewBox="0 0 24 14" aria-hidden="true"><path d="M4 7l6 5L20 2" /></svg>Done</span>}
-              </>
+                <span className="mm-name"><strong>{p.name}</strong>{" "}<span>{p.doThis}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.500L8.500 6 3 10.500" /></svg></span></span>
+                {stamped && <span className="mm-stamp"><svg viewBox="0 0 24 14" aria-hidden="true"><path d="M4 7l6 5L20 2" /></svg>{words.map.stamped}</span>}
+              </Link>
             );
-            return p.ready
-              ? <Link key={p.id} href={`/place/${p.id}`} prefetch className="mm-place" style={at(p.id)} onClick={(e) => travel(e, p.id)}>{inside}</Link>
-              : <div key={p.id} className="mm-place mm-soon" style={at(p.id)}>{inside}</div>;
           })}
         </div>
       </div>
-      <p className="mm-credit">Source: Survey of India, Government of India. Simplified map.</p>
+      <section className="mm-guide">
+        <svg viewBox="-34 -122 82 124" aria-hidden="true"><Figure who={guide.theme} pose={offered ? "show" : "rest"} talking={talking} /></svg>
+        <div>
+          <p className="mm-words" aria-live="polite">{v.state === "hearing" ? t.hearing : thinking || v.state === "thinking" ? t.thinking : note || line?.text}</p>
+          <div className="mm-acts">
+            {offered && <><button className="go" onClick={() => travel(offered)}>{words.map.yes}</button><button onClick={() => { quiet(); next(); }}>{words.map.no}</button></>}
+            {v.state === "hearing" ? <button className="mic on" onClick={v.finishSpeech}>{t.stopSpeak}</button>
+              : v.mic === "on" ? <button className="mic on" aria-pressed="true" onClick={v.closeMic}>{t.micOn}</button>
+              : v.mic === "refused" ? null
+              : <button className="mic" disabled={v.mic === "asking"} onClick={() => { v.unlock(); v.stop(); void v.openMic(); }}>{t.speak}</button>}
+            {offer && <Link className="other" lang={kit.offers[offer]!.tag} href={`/?lang=${kit.offers[offer]!.tag}`}>{kit.offers[offer]!.ask}</Link>}
+          </div>
+        </div>
+      </section>
+      <p className="mm-credit">{words.map.credit}</p>
     </main>
   );
 }

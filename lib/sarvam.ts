@@ -5,7 +5,8 @@ import type { Language } from "./languages";
 export const isMock = () => process.env.SARVAM_MOCK === "1" || !process.env.SARVAM_API_KEY;
 
 export class SarvamError extends Error {
-  constructor(public path: string, public status: number) { super(`Sarvam ${path} failed (${status || "no answer in time"})`); }
+  path: string; status: number;
+  constructor(path: string, status: number) { super(`Sarvam ${path} failed (${status || "no answer in time"})`); this.path = path; this.status = status; }
 }
 
 async function call(path: string, body: BodyInit, limit: number, type?: string) {
@@ -24,14 +25,14 @@ async function call(path: string, body: BodyInit, limit: number, type?: string) 
 const ENDINGS: Record<string, string> = { "audio/wav": "wav", "audio/webm": "webm", "audio/mp4": "mp4", "audio/mpeg": "mp3", "audio/ogg": "ogg" };
 const Heard = z.object({ transcript: z.string().nullish(), language_code: z.string().nullish() });
 
-/** Saaras turns the visitor's voice into text and says which language it was. 30 seconds at most.
+/** Saaras turns the visitor's voice into text. 30 seconds at most. With `language` "unknown" it also finds out which language it was.
  *  `names` are words it should expect, such as the guide's name. */
-export async function listen(recording: Blob, names: string[] = []) {
+export async function listen(recording: Blob, names: string[] = [], language: Language | "unknown" = "unknown") {
   // A browser adds details, as in "audio/webm;codecs=opus", which Saaras refuses.
   const [plain] = recording.type.split(";"), kind = plain in ENDINGS ? plain : "audio/webm";
   const question = new FormData();
   question.set("model", "saaras:v4");
-  question.set("language_code", "unknown"); // the visitor may answer in any language
+  question.set("language_code", language);
   question.set("file", new File([recording], `speech.${ENDINGS[kind]}`, { type: kind }));
   if (names.length > 0) question.set("keyterms", JSON.stringify(names));
 
@@ -53,4 +54,13 @@ export async function think(system: string, user: string, schema: object) {
 /** Bulbul: text to speech, sent on as MP3 while it is still being made. */
 export async function speak(text: string, language: Language, speaker: string) {
   return (await call("/text-to-speech/stream", JSON.stringify({ text, language_code: language, model: "bulbul:v4-flash", speaker }), 20_000, "application/json")).body!;
+}
+
+/** A first draft in another language. "Formal", because the casual mode writes English words in Indian letters.
+ *  Only scripts/words.mjs uses it, never the live app. */
+export async function translate(text: string, language: Language, gender: "Male" | "Female") {
+  const r = await (await call("/translate", JSON.stringify({
+    input: text, source_language_code: "en-IN", target_language_code: language, model: "mayura:v1", mode: "formal", output_script: "fully-native", speaker_gender: gender,
+  }), 20_000, "application/json")).json();
+  return String(r.translated_text ?? "");
 }

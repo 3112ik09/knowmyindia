@@ -1,8 +1,7 @@
 import { existsSync } from "node:fs";
 import { expect, test } from "vitest";
-import { findPlace, mapsLink, PLACES, voiceOf } from "@/lib/places";
+import { findPlace, languagesOf, mapsLink, PLACES, voiceOf } from "@/lib/places";
 import type { Language } from "@/lib/languages";
-import * as golconda from "@/lib/stories/golconda";
 import * as gumbaz from "@/lib/stories/gol-gumbaz";
 import * as konark from "@/lib/stories/konark";
 import * as daulatabad from "@/lib/stories/daulatabad";
@@ -18,12 +17,12 @@ test("a place marked ready has a scene to open", () => {
 });
 test("an unknown place is not found", () => expect(findPlace("atlantis")).toBeUndefined());
 test("every guide has a voice made for each of their languages, and no two guides share one", () => {
-  const all = PLACES.flatMap((p) => p.languages.map((l) => voiceOf(p, l)!));
+  const all = PLACES.filter((p) => p.guide).flatMap((p) => p.languages!.map((l) => voiceOf(p, l)!));
   expect(new Set(all).size).toBe(all.length);
-  for (const p of PLACES) for (const l of p.languages) expect(voiceOf(p, l)).toContain(`_${l === "od-IN" ? "or" : l.slice(0, 2)}_`);
+  for (const p of PLACES) for (const l of languagesOf(p)) expect(voiceOf(p, l)).toContain(`_${l === "od-IN" ? "or" : l.slice(0, 2)}_`);
 });
 const STORIES = {
-  golconda: { story: golconda, other: golconda.MESSENGER }, "gol-gumbaz": { story: gumbaz, other: gumbaz.FRIEND }, konark: { story: konark, other: {} },
+  "gol-gumbaz": { story: gumbaz, other: gumbaz.FRIEND }, konark: { story: konark, other: {} },
   daulatabad: { story: daulatabad, other: {} }, "hawa-mahal": { story: hawa, other: {} }, hampi: { story: hampi, other: {} },
 };
 test("the second voice never sounds like the guide", () => {

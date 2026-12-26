@@ -1,0 +1,17 @@
+/* A theme is a guide's border and colours. The layout, the outlines and the monuments never change. */
+:root, [data-theme] {
+  --ground: #cc3823; --ray: #b92f1d; --wave: #96241a; --accent: #7fe8d6; --go: #c93522; --deep: #b52a18;
+  --border: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath fill='%2334102f' d='M0 0h72v72H0z'/%3E%3Cpath fill='%23fff3dc' d='M3 3h66v66H3z'/%3E%3Cpath fill='%2334102f' d='M19 19h34v34H19z'/%3E%3Cpath fill='%23b52a18' d='M24 18l6-13 6 13zM36 18l6-13 6 13zM24 54l6 13 6-13zM36 54l6 13 6-13zM18 24L5 30l13 6zM18 36L5 42l13 6zM54 24l13 6-13 6zM54 36l13 6-13 6z'/%3E%3Cg fill='%237fe8d6' stroke='%2334102f' stroke-width='2'%3E%3Cpath d='M4 4h17v17H4zM51 4h17v17H51zM4 51h17v17H4zM51 51h17v17H51z'/%3E%3C/g%3E%3Cg fill='%2334102f'%3E%3Cpath d='M12.500 7l5.500 5.500-5.500 5.500L7 12.500zM59.500 7l5.500 5.500-5.500 5.500-5.500-5.500zM12.500 54l5.500 5.500-5.500 5.500L7 59.500zM59.500 54l5.500 5.500-5.500 5.500-5.500-5.500z'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* Meera: flowers and leaves, as if stamped with a wooden block. Our own drawing. */
+[data-theme=meera] {
+  --ground: #3f4fa3; --ray: #37469a; --wave: #2b3782; --accent: #ffb9ad; --go: #34418f; --deep: #2f3b86;
+  --border: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='72' height='72'%3E%3Cdefs%3E%3Cg id='f'%3E%3Cg fill='%23b83a63'%3E%3Ccircle cy='-4.200' r='2.900'/%3E%3Ccircle cx='4' cy='-1.300' r='2.900'/%3E%3Ccircle cx='2.500' cy='3.400' r='2.900'/%3E%3Ccircle cx='-2.500' cy='3.400' r='2.900'/%3E%3Ccircle cx='-4' cy='-1.300' r='2.900'/%3E%3C/g%3E%3Ccircle r='2' fill='%23fff3dc'/%3E%3Cpath fill='%233f4fa3' d='M-12 4q0-7 4.500-8 1 6-4.500 8zM12 4q0-7-4.500-8-1 6 4.500 8z'/%3E%3C/g%3E%3C/defs%3E%3Cpath fill='%2334102f' d='M0 0h72v72H0z'/%3E%3Cpath fill='%23fff3dc' d='M3 3h66v66H3z'/%3E%3Cpath fill='%2334102f' d='M20 20h32v32H20z'/%3E%3Cuse xlink:href='%23f' transform='translate(36 11.500)'/%3E%3Cuse xlink:href='%23f' transform='translate(60.500 36) rotate(90)'/%3E%3Cuse xlink:href='%23f' transform='translate(36 60.500) rotate(180)'/%3E%3Cuse xlink:href='%23f' transform='translate(11.500 36) rotate(-90)'/%3E%3Cg fill='%233f4fa3' stroke='%2334102f' stroke-width='2'%3E%3Cpath d='M4 4h17v17H4zM51 4h17v17H51zM4 51h17v17H4zM51 51h17v17H51z'/%3E%3C/g%3E%3Cg fill='%23ffb9ad'%3E%3Cpath d='M12.500 6q5 6.500 0 13-5-6.500 0-13zM59.500 6q5 6.500 0 13-5-6.500 0-13zM12.500 53q5 6.500 0 13-5-6.500 0-13zM59.500 53q5 6.500 0 13-5-6.500 0-13z'/%3E%3Cpath d='M6 12.500q6.500-5 13 0-6.500 5-13 0zM53 12.500q6.500-5 13 0-6.500 5-13 0zM6 59.500q6.500-5 13 0-6.500 5-13 0zM53 59.500q6.500-5 13 0-6.500 5-13 0z'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* the printed border of a matchbox label */
+.framed { --edge: 14px; position: relative }
+.framed::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; border: var(--edge) solid transparent; border-image: var(--border) 24 / var(--edge) / 0 round }
+/* the same colours under the border, so no ground shows between its tiles */
+.framed::before { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; box-shadow: inset 0 0 0 1px var(--ink), inset 0 0 0 calc(var(--edge) - 2px) var(--salt), inset 0 0 0 var(--edge) var(--ink) }
+@media (min-aspect-ratio: 1/1) { .framed { --edge: 22px } }
+@media (min-width: 700px) and (max-aspect-ratio: 1/1) { .framed { --edge: 20px } }

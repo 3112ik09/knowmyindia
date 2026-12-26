@@ -4,18 +4,21 @@ import { useEffect, useRef, useState } from "react";
 import { tagOf, type Language } from "@/lib/languages";
 import { addStamp } from "@/lib/stamps";
 import { COMMON } from "@/lib/stories/common";
+import type { Kit } from "@/lib/content";
 import type { SignedLine } from "@/lib/story";
 import { useVoice, type VoiceOptions } from "@/lib/voice/useVoice";
 
 export type Lines<L extends Language, Id extends string> = Record<L, Record<Id, SignedLine>>;
 /** What the guide should know about how far the visitor is. See lib/guide.ts. */
 type Stage = "before" | "read" | "after";
-type Answer = { line: SignedLine; understood: "yes" | "partly" | "no" | "not_an_answer"; error?: string };
+type Answer = { line: SignedLine; understood: "yes" | "partly" | "no" | "not_an_answer"; speaks?: Language; error?: string };
 
 export type VisitOptions<P extends string, L extends Language, Id extends string> = {
   place: string;
   languages: L[];
   lines: Lines<L, Id>;
+  /** The visitor's own guide and their words. Places that still have their old guide do without. */
+  kit?: Kit;
   /** The first moment after the language is picked. */
   first: P;
   /** The line said in each moment. */
@@ -47,6 +50,8 @@ export function useVisit<P extends string, L extends Language, Id extends string
   const [thinking, setThinking] = useState(false);
   const [solved, setSolved] = useState(false);
   const [text, setText] = useState("");
+  const [offer, setOffer] = useState<Language | null>(null); // they spoke a language that another guide speaks
+  const common = (k: "noHear" | "broken") => o.kit?.words.common[k] ?? COMMON[k][languageNow.current];
   const phaseNow = useRef<Phase>(phase), languageNow = useRef(language), spokeIn = useRef<Phase>(phase);
   const earlier = useRef<string[]>([]);
   const asking = useRef<AbortController | null>(null);
@@ -61,7 +66,7 @@ export function useVisit<P extends string, L extends Language, Id extends string
   const hush = () => { asking.current?.abort(); setThinking(false); };
 
   const v = useVoice({
-    place: o.place,
+    place: o.place, language: o.kit?.language,
     want: phase === "waiting" || phase === "done" ? "nothing" : o.want(phase),
     onClap: () => o.onClap?.(),
     onWhisper: () => o.onWhisper?.(),
@@ -78,7 +83,7 @@ export function useVisit<P extends string, L extends Language, Id extends string
     onSpeechFailed: (why) => {
       if (spokeIn.current !== phaseNow.current) return;
       moveOn();
-      setNote(COMMON[why === "silent" ? "noHear" : "broken"][languageNow.current]);
+      setNote(common(why === "silent" ? "noHear" : "broken"));
     },
   });
 
@@ -135,7 +140,7 @@ export function useVisit<P extends string, L extends Language, Id extends string
       if (asking.current !== mine) return;
       if (!r.ok) throw new Error(a.error);
       earlier.current = [...earlier.current, words].slice(-6);
-      setThinking(false); setText("");
+      setThinking(false); setText(""); setOffer(a.speaks && o.kit?.offers[a.speaks] ? a.speaks : null);
       if (stage === "after" && a.understood === "yes") {
         if (phaseNow.current !== o.asks) setPhase(o.asks); // explained before being asked
         lastId.current = o.praise; setDone(true);
@@ -145,7 +150,7 @@ export function useVisit<P extends string, L extends Language, Id extends string
     } catch {
       if (asking.current !== mine || (mine.signal.aborted && mine.signal.reason !== "slow")) return;
       setThinking(false); moveOn();
-      setNote(COMMON.broken[languageNow.current]);
+      setNote(common("broken"));
     } finally { clearTimeout(slow); }
   }
 
@@ -161,7 +166,7 @@ export function useVisit<P extends string, L extends Language, Id extends string
 
   const status = v.state === "hearing" ? "hearing" as const : thinking || v.state === "thinking" ? "thinking" as const : null;
   return {
-    place: o.place, language, languages: o.languages, phase, phaseNow, line, note, status, solved, settling, text, setText, voice: v,
+    place: o.place, language, languages: o.languages, phase, phaseNow, line, note, status, solved, settling, offer, text, setText, voice: v,
     speaker: !status && !note && v.state === "speaking" && line ? line.who : null,
     asksNow: phase === o.asks && !solved,
     prefetch: (id: Id) => v.prefetch(lineOf(id)),

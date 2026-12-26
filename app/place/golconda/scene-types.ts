@@ -1,16 +1,19 @@
 /** What the picture should show now. Play.tsx decides it, Scene.tsx draws it. */
 export type Phase =
-  | "waiting"   // language not picked yet: Bashir on the road, still
-  | "messenger" // the messenger runs in from the left and stops by Bashir
+  | "waiting"   // not started yet: the guide on the road, still
+  | "arrive"    // a look at the pavilion, then the view draws back to the whole hill
+  | "imagine"   // the guide on the road, before the messenger comes
+  | "messenger" // the messenger runs in from the left and stops by the guide
   | "road"      // both on the road, waiting for a clap
-  | "clapRoad"  // Bashir claps, rings scatter and fade. Then onScattered()
+  | "clapRoad"  // the guide claps, rings scatter and fade. Then onScattered()
   | "fail"      // still on the road, the dome invites a tap
-  | "dome"      // Bashir under the dome, waiting for a clap
+  | "dome"      // the guide under the dome, waiting for a clap
   | "clapDome"  // the view follows the sound up the hill, the lamp lights. Then onLit()
-  | "top"       // close view of the lit pavilion, with Bashir there, asking
+  | "top"       // close view of the lit pavilion, with the guide there, asking
   | "done";     // the whole hill again, lamp still lit
 
 export type SceneProps = {
+  who: string;        // which guide to draw, from app/guide/Figure.tsx
   phase: Phase;
   /** Who is talking now, so that person can move a little. */
   talking: "guide" | "messenger" | null;

@@ -1,0 +1,22 @@
+/* Angles are for the left arm. The right arm is the same one mirrored. */
+.gd { --shoulder: 12deg; --elbow: -14deg; --hand: 0deg }
+.gd-palms, .gd-bow { --shoulder: 17deg; --elbow: -121deg; --hand: -76deg }
+.gd-show .gd-right { --shoulder: 122deg; --elbow: 22deg }
+.gd-shoulder { transform: rotate(var(--shoulder)) } .gd-elbow { transform: rotate(var(--elbow)) } .gd-hand { transform: rotate(var(--hand)) }
+.gd-top { transform-origin: 0 -36px } .gd-head { transform-origin: 0 -76px }
+/* Seen from the front, a bow brings the head down and closer. */
+.gd-bow .gd-top { transform: translateY(3px) scaleY(.92) } .gd-bow .gd-head { transform: translateY(13px) scale(1.05, 1.02) }
+.gd-shut, .gd-mouth { visibility: hidden }
+.gd-bow .gd-shut { visibility: visible } .gd-bow .gd-open, .gd-bow .gd-smile { visibility: hidden }
+.gd-talking .gd-mouth { visibility: visible } .gd-talking .gd-smile { visibility: hidden }
+.gd-mouth { transform-box: fill-box; transform-origin: center }
+@media (prefers-reduced-motion: no-preference) {
+  .gd-shoulder, .gd-elbow, .gd-hand, .gd-top, .gd-head { transition: transform .4s ease-in-out }
+  .gd-talking .gd-mouth { animation: gd-speak .28s ease-in-out infinite alternate } .gd-talking .gd-head { animation: gd-nod 1.1s ease-in-out infinite alternate }
+  .gd-clap .gd-shoulder { animation: gd-clap-shoulder .26s ease-in 3 } .gd-clap .gd-elbow { animation: gd-clap-elbow .26s ease-in 3 } .gd-clap .gd-hand { transform: rotate(-60deg) }
+}
+@media (prefers-reduced-motion: reduce) { .gd-clap { --shoulder: 17deg; --elbow: -121deg; --hand: -76deg } }
+@keyframes gd-speak { from { transform: scaleY(.35) } to { transform: scaleY(1) } }
+@keyframes gd-nod { from { transform: rotate(-3deg) } to { transform: rotate(3deg) } }
+@keyframes gd-clap-shoulder { 0%, 100% { transform: rotate(17deg) } 45% { transform: rotate(38deg) } }
+@keyframes gd-clap-elbow { 0%, 100% { transform: rotate(-118deg) } 45% { transform: rotate(-104deg) } }

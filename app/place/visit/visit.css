@@ -12,10 +12,10 @@
 .play .tools div button:first-child { border-radius: 8px 0 0 8px; margin-left: 0 } .play .tools div button:last-child { border-radius: 0 8px 8px 0 }
 .play button[aria-pressed=true] { background: var(--ink); color: var(--salt) }
 .play .talk { background: var(--salt); color: var(--ink); border-top: 8px double var(--ink); padding: 16px max(4vw, 18px) 14px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px 36px; align-items: center }
-.play .who { margin: 0; font-weight: 700; color: #b52a18 }
+.play .who { margin: 0; font-weight: 700; color: var(--deep) }
 .play .line { margin: 0; font-size: clamp(19px, 2vw, 24px); line-height: 1.38; min-height: 2.8em }
 .play .acts { display: flex; flex-wrap: wrap; gap: 10px }
-.play .go { background: #c93522; color: #fff; font-size: 21px; padding: 8px 28px }
+.play .go { background: var(--go); color: #fff; font-size: 21px; padding: 8px 28px }
 .play a.go, .play .tools a { display: inline-flex; align-items: center; min-height: 46px; border: 2.5px solid var(--ink); border-radius: 8px; font-weight: 700; text-decoration: none }
 .play .tools a { min-height: 44px; padding: 4px 12px; font-size: 16px; background: var(--salt); color: var(--ink) }
 .play .start, .play .end, .play .reply, .play .note { grid-column: 1 / -1 }
@@ -23,20 +23,20 @@
 .play .start small { display: block; font-size: 15px; font-weight: 500 }
 .play[data-settling=true] .talk { pointer-events: none }
 .play .reply { display: flex; flex-wrap: wrap; gap: 10px } .play .reply input { flex: 1 1 150px; background: #fff }
-.play .mic.on { background: var(--sea); color: var(--ink) } .play .refused { flex-basis: 100%; margin: 0; font-size: 16px }
+.play .mic.on { background: var(--accent); color: var(--ink) } .play .refused { flex-basis: 100%; margin: 0; font-size: 16px }
 .play .note { margin: 0; font-size: 14px }
 .play .talk :focus-visible { outline-color: #0a7d8c }
 /* When the guide asks, speaking comes first and the ready answers second. */
 .play[data-asks=true] .words { grid-column: 1 } .play[data-asks=true] .reply { grid-column: 2; order: 1 } .play[data-asks=true] .acts { grid-column: 1 / -1; order: 2 } .play .note { order: 3 }
 .play .end { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px 32px; align-items: center }
 .play .end ul { margin: 0; padding: 0; list-style: none; font-size: 17px } .play .end li + li { margin-top: 6px }
-.play .real { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; margin-top: 10px; padding: 4px 16px; border: 2.5px solid var(--ink); border-radius: 8px; background: var(--sea); color: var(--ink); font-weight: 700; text-decoration: none }
+.play .real { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; margin-top: 10px; padding: 4px 16px; border: 2.5px solid var(--ink); border-radius: 8px; background: var(--accent); color: var(--ink); font-weight: 700; text-decoration: none }
 .play .real svg { width: .75em; height: .75em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
-.play .stamp { margin: 0; width: 132px; height: 132px; display: grid; place-content: center; text-align: center; border: 6px double #b52a18; border-radius: 50%; color: #b52a18; font-weight: 700; font-size: 20px; line-height: 1.15; padding: 10px; transform: rotate(-9deg) }
+.play .stamp { margin: 0; width: 132px; height: 132px; display: grid; place-content: center; text-align: center; border: 6px double var(--deep); border-radius: 50%; color: var(--deep); font-weight: 700; font-size: 20px; line-height: 1.15; padding: 10px; transform: rotate(-9deg) }
 @media (max-width: 700px) {
   .play { grid-template-rows: minmax(min(380px, 40dvh), 1fr) auto }
   .play header { max-width: 74vw; top: 12px } .play header p { margin-top: 2px }
-  .play:not(.p-waiting) header { top: 14px; max-width: 44vw } .play:not(.p-waiting) h1 { font-size: 24px; line-height: 1.1 } .play:not(.p-waiting) header p { display: none }
+  .play:not(.p-waiting) header { top: 14px; max-width: 44vw } .play:not(.p-waiting) h1, .play[data-theme]:not(.p-waiting) h1 { font-size: 24px; line-height: 1.1 } .play:not(.p-waiting) header p { display: none }
   .play .tools { max-width: 212px; top: 10px; right: 10px }
   .play .tools button, .play .tools a { font-size: 15px; padding: 4px 10px }
   .play .start button { flex: 1 1 100%; min-height: 50px; font-size: 19px; padding: 6px 14px; display: flex; gap: 12px; align-items: center; text-align: left }
@@ -47,3 +47,7 @@
   .play[data-asks=true] .acts button { padding: 6px 12px }
   .play .end { grid-template-columns: minmax(0, 1fr) } .play .stamp { width: 104px; height: 104px; font-size: 16px; justify-self: center } .play .end { gap: 10px } .play .end ul { font-size: 15px; line-height: 1.35 }
 }
+/* the theme's border, along the top of the words */
+.play[data-theme] .talk { border-top: 16px solid; border-image: var(--border) 24 / 16px 0 0 / 0 round }
+.other { display: inline-flex; align-items: center; min-height: 46px; padding: 4px 14px; border: 2.500px solid var(--ink); border-radius: 8px; background: var(--accent); color: var(--ink); font-weight: 700; text-decoration: none }
+.play[data-theme] h1 { font-size: clamp(33px, 4vw, 52px) } .play[data-theme] header { width: fit-content; padding: 4px 14px 8px; border-radius: 8px; background: var(--ink) }

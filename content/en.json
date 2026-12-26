@@ -1,0 +1,164 @@
+{
+  "checked": false,
+  "app": {
+    "title": "Know My India",
+    "description": "India's monuments do things. Try them with a guide who speaks your language."
+  },
+  "start": {
+    "choose": "Choose your guide",
+    "go": "Let's go!",
+    "invented": "{guide} is an invented character. The voice is made by AI. What you say is sent to Sarvam."
+  },
+  "map": {
+    "yes": "Yes, let's go!",
+    "no": "Somewhere else",
+    "stamped": "Done",
+    "credit": "Source: Survey of India, Government of India. Simplified map."
+  },
+  "common": {
+    "mic": "Turn on the mic",
+    "micOn": "Listening",
+    "micNo": "No microphone. That's fine: tap or type.",
+    "speak": "Speak",
+    "stopSpeak": "Done",
+    "hearing": "I am listening...",
+    "thinking": "{guide} is thinking...",
+    "type": "Tell {guide}...",
+    "send": "Say it",
+    "noHear": "I did not hear that. Say it again, or tap below.",
+    "broken": "No answer just now. Try again, or tap.",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off",
+    "finish": "Get your stamp",
+    "again": "Play again",
+    "map": "Map",
+    "source": "Source",
+    "real": "See the real place",
+    "skip": "Skip",
+    "change": "Change guide",
+    "offer": "Shall we talk in English?",
+    "practice": "Practice mode: replies are not from Sarvam."
+  },
+  "lines": {
+    "go-golconda": "Shall we go to Golconda?",
+    "go-gol-gumbaz": "Shall we go to Gol Gumbaz?",
+    "go-konark": "Shall we go to the Sun Temple at Konark?",
+    "go-daulatabad": "Shall we go to Daulatabad Fort?",
+    "go-hawa-mahal": "Shall we go to Hawa Mahal?",
+    "go-hampi": "Shall we go to the temple at Hampi?",
+    "where": "Where to, then? Say a name, or tap a place.",
+    "all": "You have seen every place! Tap one to go again.",
+    "unclear": "I did not catch that. Say a name, or tap a place."
+  },
+  "places": {
+    "golconda": {
+      "name": "Golconda Fort",
+      "do": "Clap at the gate",
+      "called": [
+        "golconda",
+        "golkonda"
+      ]
+    },
+    "gol-gumbaz": {
+      "name": "Gol Gumbaz",
+      "do": "Whisper to the wall",
+      "called": [
+        "gol gumbaz",
+        "gol gumbad",
+        "gumbaz"
+      ]
+    },
+    "konark": {
+      "name": "Konark Sun Temple",
+      "do": "Move the sun",
+      "called": [
+        "konark",
+        "sun temple"
+      ]
+    },
+    "daulatabad": {
+      "name": "Daulatabad Fort",
+      "do": "Find your way in the dark",
+      "called": [
+        "daulatabad"
+      ]
+    },
+    "hawa-mahal": {
+      "name": "Hawa Mahal",
+      "do": "Open the windows",
+      "called": [
+        "hawa mahal",
+        "jaipur"
+      ]
+    },
+    "hampi": {
+      "name": "Vitthala Temple, Hampi",
+      "do": "Play the stone",
+      "called": [
+        "hampi",
+        "vitthala"
+      ]
+    }
+  },
+  "golconda": {
+    "ui": {
+      "title": "The fort that hears",
+      "where": "Golconda Fort, Hyderabad",
+      "description": "Clap at Golconda and see the warning climb the hill.",
+      "runner": "Messenger",
+      "begin": "Go to Golconda",
+      "clap": "Clap!",
+      "goDome": "Go under the dome",
+      "climbing": "Listen... it is climbing the hill.",
+      "scatter": "The sound goes every way...",
+      "micClap": "Clap for real",
+      "dome": "The sound bounced off the stone",
+      "louder": "We clapped louder here",
+      "wind": "The wind carried it",
+      "stamp": "The fort heard you",
+      "invented": "{guide}, the messenger, the story and the lamp are invented. The sound's path and time are simplified. The voices are AI. What you say is sent to Sarvam."
+    },
+    "lines": {
+      "arrive": "This is Golconda Fort in Hyderabad. It was the main capital of the Qutb Shahi kings.",
+      "imagine": "Imagine we are guards at this gate, long ago. Look, someone is running to us!",
+      "messenger": "Guards! Riders are coming! Warn the men at the top!",
+      "road": "It is too far, they won't hear me shout. Come, clap with me. Loudly!",
+      "fail": "Oh no! Out here the sound scattered. Nobody up there moved. Shall we try under that dome?",
+      "dome": "Here is the dome. Now clap again!",
+      "why": "The lamp is lit! They heard us! Now you tell me: why under the dome, and not on the road?",
+      "yes": "Yes! The stone building reflects the sound. Out on the road it just spreads out and fades. Well done!",
+      "louder": "Same hands, same clap. Think back: what was all around us at the dome, but not on the road?",
+      "wind": "There is no wind today. Think back: what was all around us at the dome, but not on the road?",
+      "close": "You are close! What do you think all that stone does to the sound?",
+      "hint": "Think back: what was all around us at the dome, but not on the road?"
+    },
+    "facts": {
+      "clap": "A clap near the dome at the outer gate can be heard at the hilltop pavilion, almost a kilometre away.",
+      "warning": "The clap is said to have warned people in the fort of danger.",
+      "why": "A building close to the gate bounces the sound back, which helps it carry far.",
+      "kings": "Golconda was the main capital of the Qutb Shahi kings.",
+      "fall": "The Mughal emperor Aurangzeb took the fort in 1687."
+    },
+    "heard": {
+      "reason": [
+        "bounc",
+        "reflect",
+        "echo",
+        "come back",
+        "comes back",
+        "came back",
+        "kept in",
+        "keeps it in",
+        "trap"
+      ],
+      "near": [
+        "dome",
+        "stone",
+        "wall",
+        "roof",
+        "arch",
+        "gumbad"
+      ]
+    }
+  }
+}

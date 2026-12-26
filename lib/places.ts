@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { openLanguages } from "./content";
+import { GUIDES } from "./guides";
 import { isLanguage, type Language } from "./languages";
 
 /** One bulbul:v4-flash speaker for each language, from Sarvam's speaker list. A wrong name makes the voice fail. */
@@ -12,9 +14,11 @@ export const Place = z.object({
   /** What to look for on Google Maps. Open the link and check it before changing this. */
   mapsQuery: z.string(),
   ready: z.boolean(),
-  /** The guide's own language comes first. */
-  languages: z.array(z.custom<Language>(isLanguage)).min(2).max(3),
-  guide: z.object({ name: z.string(), role: z.string(), /** So that they speak of themselves the right way in Hindi and the other languages. */ is: z.enum(["man", "woman"]), invented: z.literal(true), voices: Voices }),
+  /** `languages` and `guide` are only on places that still have their old guide. In the new flow (docs/NEW-FLOW.md) the visitor's own guide comes along. */
+  languages: z.array(z.custom<Language>(isLanguage)).min(2).max(3).optional(),
+  guide: z.object({ name: z.string(), role: z.string(), /** So that they speak of themselves the right way in Hindi and the other languages. */ is: z.enum(["man", "woman"]), invented: z.literal(true), voices: Voices }).optional(),
+  /** The pretend story the visitor and the guide are in, so the guide can talk about it. */
+  story: z.string().optional(),
   question: z.string(),
   /** For places with a "read" stage: what the visitor is doing then, and how the guide should reply. */
   reading: z.string().optional(),
@@ -22,6 +26,8 @@ export const Place = z.object({
   answer: z.string(),
   /** Set when a right answer needs two ideas. One alone is only partly right. */
   both: z.tuple([z.string(), z.string()]).optional(),
+  /** Set when naming a thing is not enough: what the visitor must have said about it. The server then checks the model's verdict. */
+  reason: z.string().optional(),
   /** What this guide must never get wrong, told to the guide at every stage. */
   careful: z.string().optional(),
   facts: z.array(Fact).min(3),
@@ -42,19 +48,16 @@ const arts = "https://artsandculture.google.com/story/QQWBA0GilmjVKA";
 export const PLACES: Place[] = z.array(Place).parse([
   {
     id: "golconda", name: "Golconda Fort", city: "Hyderabad, Telangana", doThis: "Clap at the gate", ready: true, mapsQuery: "Golconda Fort, Hyderabad, Telangana",
-    languages: ["te-IN", "hi-IN", "en-IN"],
-    guide: {
-      name: "Bashir", role: "a guard at the outer gate, around 1590", is: "man", invented: true,
-      voices: { "te-IN": "chiranjeevi_te_stories", "hi-IN": "ashok_hi_character", "en-IN": "girish_en_documentary" },
-    },
+    story: "You are a guide of today. For fun, you and the visitor are playing a game: you both pretend to be guards at the outer gate long ago, a messenger says that riders are coming, and you must warn the men at the top of the hill. If they ask who you are, you are their guide. The messenger, the riders and the lamp are only made up for the game. If they ask about any of them, say that it is only our game.",
     question: "Why did the clap carry from under the dome, but not from the open road?",
     answer: "The stone building around them reflects (bounces) the sound, so it can be heard far away. On the open road it only spreads out and fades. Saying that the sound bounces, echoes, or is kept in by the stone, the dome, the walls or the roof is right. Naming the dome or the stone without saying what it does to the sound is only partly right.",
+    reason: "what the dome, the stone or the walls DO to the sound, for example that it bounces, hits them and returns, echoes, or is kept in",
     facts: [
       { id: "clap", text: "A clap near the dome at the outer gate can be heard at the hilltop pavilion, almost a kilometre away.", source: hyderabad },
       { id: "warning", text: "The clap is said to have warned people in the fort of danger.", source: hyderabad },
-      { id: "why", text: "A building close to the gate bounces the sound back, which helps it carry far.", source: acoustics },
+      { id: "why", text: "A building close to the gate bounces the sound back, which helps it carry far.", source: acoustics, spoils: true },
       { id: "kings", text: "Golconda was the main capital of the Qutb Shahi kings.", source: hyderabad },
-      { id: "fall", text: "The Mughal emperor Aurangzeb took the fort in 1687.", source: hyderabad, later: true },
+      { id: "fall", text: "The Mughal emperor Aurangzeb took the fort in 1687.", source: hyderabad },
     ],
   },
   {
@@ -144,4 +147,13 @@ export const PLACES: Place[] = z.array(Place).parse([
 /** A plain Google Maps link. It needs no key. */
 export const mapsLink = (p: Place) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.mapsQuery)}`;
 export const findPlace = (id: string) => PLACES.find((p) => p.id === id);
-export const voiceOf = (p: Place, language: Language) => p.guide.voices[language];
+export const languagesOf = (p: Place): Language[] => p.languages ?? openLanguages();
+/** Undefined if this place's guide does not speak the language. */
+export const voiceOf = (p: Place, language: Language) => guideOf(p, language)?.speaker;
+/** Who talks with the visitor here, in this language. Undefined if nobody does. */
+export function guideOf(p: Place, language: Language) {
+  if (!languagesOf(p).includes(language)) return undefined;
+  if (p.guide) return { name: p.guide.name, role: p.guide.role, is: p.guide.is, speaker: p.guide.voices[language]! };
+  const g = GUIDES[language]!;
+  return { name: g.latin, role: "a friendly guide of today who travels around India with the visitor", is: g.is, speaker: g.speaker };
+}

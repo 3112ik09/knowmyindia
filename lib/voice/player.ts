@@ -17,23 +17,22 @@ export class Player {
   muted = false;
   /** Sound is really coming out of the speakers now. */
   sounding = false;
-  private el: HTMLAudioElement | null = null;
-  private unlocked = false;
   private silence = ""; // 10 ms of nothing, made here
   private sounds = new Map<string, Sound>();
   private now: { end: (how: "done" | "stopped") => void; read: () => void } | null = null;
 
-  constructor(private onChange: (speaking: boolean) => void = () => {}) {}
+  /** Phones unlock one element. Pages share it through `out`, so sound also works on a page that opens after the tap. */
+  constructor(private onChange: (speaking: boolean) => void = () => {}, private out: { el: HTMLAudioElement | null; unlocked: boolean } = { el: null, unlocked: false }) {}
 
-  private audio() { return (this.el ??= new Audio()); }
+  private audio() { return (this.out.el ??= new Audio()); }
 
   /** Phones only allow sound that starts in a tap. After one play in a tap, the same element may play later. */
   unlock() {
-    if (this.unlocked || this.sounding) return;
-    this.unlocked = true;
+    if (this.out.unlocked || this.sounding) return;
+    this.out.unlocked = true;
     const el = this.audio();
     el.src = this.silence ||= URL.createObjectURL(toWav([new Float32Array(160)], 16000));
-    el.play().catch((e) => { if (e?.name === "NotAllowedError") this.unlocked = false; });
+    el.play().catch((e) => { if (e?.name === "NotAllowedError") this.out.unlocked = false; });
   }
 
   private sound(line: SignedLine): Sound {
@@ -42,13 +41,13 @@ export class Player {
     const { text, language, speaker, mark } = line;
     const got: Sound = { parts: [], blob: null, failed: false, ready: Promise.resolve(), onMore: () => {} };
     got.ready = new Promise((ready) => {
-      void fetch("/api/say", {
+      void (line.file ? fetch(line.file, { signal: AbortSignal.timeout(LONGEST_MS) }) : fetch("/api/say", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text, language, speaker, mark }), signal: AbortSignal.timeout(LONGEST_MS),
-      }).then(async (r) => {
+      })).then(async (r) => {
         if (!r.ok) throw new Error(`say ${r.status}`);
         if (r.status === 204) return;
-        if (!r.body || !canStream()) { got.blob = await r.blob(); return; }
+        if (line.file || !r.body || !canStream()) { got.blob = await r.blob(); return; }
         const reader = r.body.getReader();
         for (let next = await reader.read(); !next.done; next = await reader.read()) { got.parts.push(next.value); ready(); got.onMore(); }
         if (got.parts.length) got.blob = new Blob(got.parts, { type: "audio/mpeg" });
@@ -69,7 +68,7 @@ export class Player {
       let timer: ReturnType<typeof setTimeout> | undefined, stuck: ReturnType<typeof setTimeout> | undefined, url = "";
       const silence = () => {
         clearTimeout(timer); clearTimeout(stuck); this.sounding = false;
-        const el = this.el;
+        const el = this.out.el;
         if (el && url) { el.onended = el.onerror = el.ontimeupdate = null; el.pause(); URL.revokeObjectURL(url); url = ""; }
       };
       const me = {

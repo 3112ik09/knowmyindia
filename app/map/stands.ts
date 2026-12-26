@@ -4,8 +4,8 @@ import { SPOTS } from "@/lib/india-outline";
 export const STAND: Record<string, { tall: [number, number]; wide: [number, number] }> = {
   "hawa-mahal": { tall: [752, 85], wide: [625, 238] },
   daulatabad: { tall: [462, 452], wide: [372, 535] },
-  golconda: { tall: [746, 1490], wide: [560, 1000] },
-  "gol-gumbaz": { tall: [246, 1505], wide: [-28, 850] },
+  golconda: { tall: [768, 1490], wide: [560, 1000] },
+  "gol-gumbaz": { tall: [222, 1505], wide: [-28, 850] },
   hampi: { tall: [180, 1072], wide: [215, 1035] },
   konark: { tall: [648, 968], wide: [762, 742] },
 };

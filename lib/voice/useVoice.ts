@@ -1,13 +1,18 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { Language } from "../languages";
 import type { SignedLine } from "../story";
 import { Ear, type Mic } from "./ear";
 import { Player } from "./player";
 
 export type { Mic };
+const OUT: { el: HTMLAudioElement | null; unlocked: boolean } = { el: null, unlocked: false };
 export type VoiceState = "quiet" | "speaking" | "hearing" | "thinking"; // speaking = the guide; hearing = the visitor is talking; thinking = turning speech into text
 export type VoiceOptions = {
+  /** A place's id, or "map". */
   place: string;
+  /** The visitor's language, when it is fixed. Without it, Sarvam finds out the language. */
+  language?: Language;
   /** What to listen for when the mic is on. Speech that has already started is always finished. */
   want: "clap" | "whisper" | "talk" | "nothing";
   onClap: () => void;
@@ -34,7 +39,7 @@ export function useVoice(o: VoiceOptions) {
 
   // Made once. It uses no browser features until a method is called, so it is safe on the server.
   const [voice] = useState(() => {
-    const player = new Player(setSpeaking);
+    const player = new Player(setSpeaking, OUT);
     let sending: AbortController | null = null;
 
     async function send(wav: Blob) {
@@ -44,7 +49,7 @@ export function useVoice(o: VoiceOptions) {
       let text = "", language: string | null = null, why: "silent" | "error" = "silent";
       try {
         const form = new FormData();
-        form.append("audio", wav); form.append("place", now.current.place);
+        form.append("audio", wav); form.append("place", now.current.place); if (now.current.language) form.append("language", now.current.language);
         const r = await fetch("/api/listen", { method: "POST", body: form, signal: mine.signal });
         if (!r.ok) throw new Error(`listen ${r.status}`);
         const d = await r.json();

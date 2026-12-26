@@ -1,6 +1,7 @@
 "use client";
 // The Golconda picture. Play.tsx says which moment it is, this file draws it and moves the camera.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import Figure from "../../guide/Figure";
 import type { Phase, SceneProps } from "./scene-types";
 import "./scene.css";
 
@@ -20,7 +21,7 @@ function layoutFor(cw: number, ch: number) {
   const px = Math.min((ch - pad) / 700, cw / 560);
   const W = cw / px, viewH = ch / px, wide = Math.min(1, W / 900);
   const people = 1.3 - 0.15 * wide;
-  // From the left edge: messenger, Bashir, gate. Extra width is shared out between them.
+  // From the left edge: messenger, guide, gate. Extra width is shared out between them.
   const spare = Math.max(0, W - 686), loose = Math.min(1, spare / 700);
   const runner = 40 * people + spare * 0.115, road = runner + 68 * people + 22 * loose;
   const gateK = wide, gate = road + 40 * people + 155 * gateK + 25 * loose;
@@ -140,33 +141,6 @@ const Gate = memo(function Gate({ l }: { l: Layout }) {
   );
 });
 
-/** Bashir. Feet at 0 0, about 125 tall. */
-function Bashir({ talking, clapping }: { talking: boolean; clapping?: boolean }) {
-  return (
-    <g className={`gc-person${talking ? " gc-talking" : ""}${clapping ? " gc-clapping" : ""}`}>
-      <path d="M-15 0l3-36h24l3 36h-10l-5-24-5 24z" fill="#1f7f7a" />
-      <g className="gc-body">
-        <path d="M-20-32q-2-44 20-46 22 2 20 46z" fill={SALT} stroke={INK} strokeWidth="2.5" />
-        <path d="M-20-44h40v8h-40z" fill={RED} />
-        <g className="gc-head">
-          <circle cy="-92" r="19" fill={SKIN} stroke={INK} strokeWidth="2.5" />
-          <path d="M-22-98q-2-24 22-24t22 24q-22-9-44 0z" fill={SEA} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-          <circle cx="13" cy="-121" r="5" fill={RED} stroke={INK} strokeWidth="2" />
-          <circle cx="-6" cy="-93" r="2.7" fill={INK} /><circle cx="8" cy="-93" r="2.7" fill={INK} />
-          <ellipse className="gc-mouth" cx="1" cy="-79" rx="4.5" ry="3.6" fill={INK} />
-          <path d="M-10-82q6-6 11-1 6-5 11 1-6 3-11 1-6 3-11-1z" fill={INK} />
-        </g>
-        {([["gc-l", "M-17-66q-13 16 10 17", -4], ["gc-r", "M17-66q13 16-8 17", 7]] as const).map(([c, d, x]) => (
-          <g key={c} className={c}>
-            <path d={d} fill="none" stroke={INK} strokeWidth="13" strokeLinecap="round" /><path d={d} fill="none" stroke={SALT} strokeWidth="9" strokeLinecap="round" />
-            <circle cx={x} cy="-50" r="6" fill={SKIN} stroke={INK} strokeWidth="1.5" />
-          </g>
-        ))}
-      </g>
-    </g>
-  );
-}
-
 /** The messenger: bare legs, plum tunic, big salt turban with a tail, satchel, and a runner's staff with bells. */
 function Messenger({ talking, running }: { talking: boolean; running: boolean }) {
   return (
@@ -276,7 +250,7 @@ function DomeButton({ l, name, onPick }: { l: Layout; name: string; onPick: () =
 const at = (x: number, y: number, k: number) => ({ transform: `translate(${x}px, ${y}px) scale(${k})` });
 const Spot = ({ x, on }: { x: number; on: boolean }) => <ellipse cx={x} cy={GROUND + 4} rx="40" ry="9" fill={on ? SEA : SALT} fillOpacity={on ? 1 : 0.38} />;
 
-export default function Scene({ phase, talking, label, domeLabel, onDome, onScattered, onLit }: SceneProps) {
+export default function Scene({ who, phase, talking, label, domeLabel, onDome, onScattered, onLit }: SceneProps) {
   const svg = useRef<SVGSVGElement>(null), sun = useRef<SVGGElement>(null);
   const [size, setSize] = useState(FIRST);
   const [fxState, setFx] = useState<Fx | null>(null);
@@ -345,6 +319,10 @@ export default function Scene({ phase, talking, label, domeLabel, onDome, onScat
             rest(); setFx({ phase, step: "lit", u: 1 }); later(1300, "onLit");
           }));
       }
+    } else if (phase === "arrive" && !still) {
+      moving.current = true;
+      look(layout.current.close);
+      play(4200, (u) => look(mixCam(layout.current.close, layout.current.base, ease((u - 0.25) / 0.75))), rest);
     } else {
       const target = () => restCam(phase, layout.current);
       const far = from && Math.abs(from.w - target().w) + Math.abs(from.x - target().x) > 1;
@@ -379,18 +357,18 @@ export default function Scene({ phase, talking, label, domeLabel, onDome, onScat
         <Pavilion l={l} lit={lit} />
         <LampStand x={l.top} lit={lit} />
         <g transform={`translate(${l.top + 58} ${HILLTOP - 3}) scale(.55)`}><Watchman lit={lit} /></g>
-        {upTop && <g clipPath="url(#gc-above-terrace)"><g transform={`translate(${l.top - 48} ${HILLTOP - 3}) scale(${small})`}><g className={phase === "top" ? "gc-climb" : undefined}><Bashir talking={guideTalks} /></g></g></g>}
+        {upTop && <g clipPath="url(#gc-above-terrace)"><g transform={`translate(${l.top - 48} ${HILLTOP - 3}) scale(${small})`}><g className={phase === "top" ? "gc-climb" : undefined}><Figure who={who} talking={guideTalks} /></g></g></g>}
         <Gate l={l} />
         <Spot x={l.road} on={!underDome && !upTop} /><Spot x={l.gate} on={underDome} />
       </g>
       {phase === "fail" && <DomeButton l={l} name={domeLabel} onPick={onDome} />}
       <g aria-hidden="true" className="gc-people">
-        {phase !== "waiting" && (
+        {phase !== "waiting" && phase !== "arrive" && phase !== "imagine" && (
           <g style={at(l.runner, GROUND, l.people)}>
             <g key={phase === "messenger" ? "run" : "stay"} className={phase === "messenger" ? "gc-run-in" : undefined}><Messenger talking={talking === "messenger"} running={phase === "messenger"} /></g>
           </g>
         )}
-        {!upTop && <g className={phase === "dome" ? "gc-walk" : undefined} style={at(underDome ? l.gate : l.road, GROUND, l.people)}><Bashir talking={guideTalks} clapping={clapping} /></g>}
+        {!upTop && <g className={phase === "dome" ? "gc-walk" : undefined} style={at(underDome ? l.gate : l.road, GROUND, l.people)}><Figure who={who} pose={clapping ? "clap" : "rest"} talking={guideTalks} /></g>}
         {sound}
       </g>
     </svg>

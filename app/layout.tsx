@@ -1,14 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Baloo_Bhaina_2, Baloo_Tamma_2, Baloo_Tammudu_2, Mukta, Yatra_One } from "next/font/google";
+import { Anek_Devanagari, Anek_Kannada, Anek_Latin, Anek_Odia, Anek_Telugu } from "next/font/google";
 import "./globals.css";
-const mukta = Mukta({ subsets: ["latin", "devanagari"], weight: ["500", "700"], variable: "--mukta" });
-const yatra = Yatra_One({ subsets: ["latin", "devanagari"], weight: "400", variable: "--yatra" });
-const telugu = Baloo_Tammudu_2({ subsets: ["telugu"], weight: ["500", "700"], variable: "--telugu", preload: false });
-const kannada = Baloo_Tamma_2({ subsets: ["kannada"], weight: ["500", "700"], variable: "--kannada", preload: false });
-const odia = Baloo_Bhaina_2({ subsets: ["oriya"], weight: ["500", "700"], variable: "--odia", preload: false });
-export const metadata: Metadata = { title: "Know My India", description: "India's monuments do things. Try them." };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#e5432d" };
+import "./guide/themes.css";
+// One family, one font for each script. The browser loads only the scripts that are on the page.
+const latin = Anek_Latin({ subsets: ["latin"], variable: "--latin", preload: false });
+const devanagari = Anek_Devanagari({ subsets: ["devanagari"], variable: "--devanagari", preload: false });
+const telugu = Anek_Telugu({ subsets: ["telugu"], variable: "--telugu", preload: false });
+const kannada = Anek_Kannada({ subsets: ["kannada"], variable: "--kannada", preload: false });
+const odia = Anek_Odia({ subsets: ["oriya"], variable: "--odia", preload: false });
+export const metadata: Metadata = { title: "Know My India", description: "India's monuments do things. Try them with a guide who speaks your language." };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#34102f" };
 export default function Layout({ children }: { children: ReactNode }) {
-  return <html lang="en" className={`${mukta.variable} ${yatra.variable} ${telugu.variable} ${kannada.variable} ${odia.variable}`}><body>{children}</body></html>;
+  return <html lang="en" className={[latin, devanagari, telugu, kannada, odia].map((f) => f.variable).join(" ")}><body>{children}</body></html>;
 }

@@ -2,7 +2,7 @@
 import { INDIA, ISLETS, MAP, SPOTS } from "@/lib/india-outline";
 import { THREADS } from "./stands";
 
-const INK = "#34102f", SALT = "#fff3dc", RED = "#e5432d", DEEP = "#cf3322", SEA = "#7fe8d6", PEACH = "#ffd9a0";
+const INK = "#34102f", SALT = "#fff3dc", RED = "#e5432d", GROUND = "var(--ground)", SEA = "#7fe8d6", PEACH = "#ffd9a0";
 const RAYS = 28;
 const rays = Array.from({ length: RAYS }, (_, i) => {
   const at = (k: number) => { const a = ((i * 2 + k) * Math.PI) / RAYS; return `${Math.round(400 + 2600 * Math.cos(a))} ${Math.round(430 + 2600 * Math.sin(a))}`; };
@@ -45,18 +45,18 @@ export default function Ground() {
     <svg className="mm-ground" viewBox={`0 0 ${MAP.w} ${MAP.h}`} aria-hidden="true" focusable="false">
       <defs>
         <pattern id="mm-waves" width="72" height="48" patternUnits="userSpaceOnUse">
-          <path d="M4 16q16-15 32 0t32 0M-32 40q16-15 32 0t32 0M40 40q16-15 32 0t32 0" fill="none" stroke="#a92420" strokeWidth="4.5" strokeLinecap="round" />
+          <path d="M4 16q16-15 32 0t32 0M-32 40q16-15 32 0t32 0M40 40q16-15 32 0t32 0" fill="none" stroke="var(--wave)" strokeWidth="4.5" strokeLinecap="round" />
         </pattern>
         <path id="mm-land" d={INDIA} />
       </defs>
-      <path d={rays} fill={DEEP} />
-      <path d={WAVES} fill={RED} /><path d={WAVES} fill="url(#mm-waves)" />
+      <path d={rays} fill="var(--ray)" />
+      <path d={WAVES} fill={GROUND} /><path d={WAVES} fill="url(#mm-waves)" />
       <g className="mm-tall"><Boat x={72} y={745} k={0.85} /><Fish x={640} y={1185} flip /><Compass x={95} y={150} k={0.95} /></g>
-      <g className="mm-wide"><Boat x={-420} y={860} k={1.25} /><Boat x={770} y={985} k={0.7} flip /><Fish x={-250} y={1050} /><g className="mm-roomy"><Compass x={-640} y={1010} k={1.15} /></g></g>
+      <g className="mm-wide"><Boat x={-390} y={700} k={1.1} /><Boat x={770} y={985} k={0.7} flip /><Fish x={-215} y={690} /><g className="mm-roomy"><Compass x={-110} y={140} k={1.05} /></g></g>
 
       {/* a clear band of ground, then the plum plate printed a little out of line, then the land */}
       <g strokeLinejoin="round">
-        <use href="#mm-land" fill={RED} stroke={RED} strokeWidth="34" />
+        <use href="#mm-land" fill={GROUND} stroke={GROUND} strokeWidth="34" />
         <use href="#mm-land" transform="translate(9 11)" fill="#8f2a48" stroke="#8f2a48" strokeWidth="9" />
         <use href="#mm-land" fill={SALT} stroke={INK} strokeWidth="9" />
         <use href="#mm-land" fill={SALT} />
