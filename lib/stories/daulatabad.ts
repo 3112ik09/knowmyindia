@@ -1,4 +1,5 @@
 // Everything said at Daulatabad that is written in advance. Tukaram and the route through the passage are invented.
+import { chosen, list, plain, wordsIn } from "./choice";
 import type { Words } from "./common";
 export type DaulatabadLanguage = "mr-IN" | "hi-IN" | "en-IN";
 type W = Words<DaulatabadLanguage>;
@@ -52,9 +53,6 @@ export type Way = "left" | "right";
 /** The right way at each of the four turns. It matches the clues above. */
 export const ROUTE: readonly Way[] = ["right", "left", "left", "right"];
 
-/** Drops the marks that people and speech recognition write in different ways. */
-const plain = (s: string) => s.normalize("NFD").toLowerCase().replace(/[\u200c\u200d\u0901\u0902\u093c]/g, "").replace(/’/g, "'").normalize("NFC");
-const list = (words: string) => new Set(plain(words).split(" "));
 // Whole words, in the app's languages first, then in others that Saaras can hear.
 const LEFT = list("left lefts leftward बाएँ बाये बायें बायीं बाईं बाई बायाँ बाया लेफ्ट लेफ़्ट baen baaen baye baayen bayen bayi baayi bayan baayan "
   + "डावी डावीकडे डाव्या डावा डावे डावं डावीकडेच davi davikade dave davya ఎడమ ఎడమా ఎడమవైపు ఎడమకు ఎడమపక్క లెఫ్ట్ edama ಎಡ ಎಡಕ್ಕೆ ಎಡಗಡೆ ಎಡಗಡೆಗೆ ಲೆಫ್ಟ್ edakke edagade ବାମ ବାଁ ବାମକୁ ବାଆଁ bama "
@@ -62,35 +60,22 @@ const LEFT = list("left lefts leftward बाएँ बाये बायें
 const RIGHT = list("right rights rightward दाएँ दाये दायें दायीं दाईं दाई दायाँ दाया दाहिने दाहिनी दाहिना राइट daen daaen daye daayen dayen dayi daayi dayan daayan dahine dahina "
   + "उजवी उजवीकडे उजव्या उजवा उजवे उजवं उजवीकडेच ujvi ujavi ujvikade ujavikade ujavya కుడి కుడీ కుడివైపు కుడికి కుడిపక్క రైట్ kudi ಬಲ ಬಲಕ್ಕೆ ಬಲಗಡೆ ಬಲಗಡೆಗೆ ರೈಟ್ balakke balagade ଡାହାଣ ଡାହାଣକୁ dahana "
   + "ডান ডানে ডানদিকে রাইট જમણી જમણે જમણું જમણા ਸੱਜੇ ਸੱਜੀ ਸੱਜਾ வலது வலதுபுறம் வலப்பக்கம் വലത് വലത്തോട്ട് വലതു വലത്തേക്ക് دائیں دایاں");
-/** A question is not a choice. It goes to Tukaram. */
-const ASKS = list("what what's why who who's how where when which क्या क्यों कौन कैसे कहाँ कब किधर kya kyon kyun kaun kaise kidhar "
-  + "का काय कोण कसं कसे कुठे कधी kay kuthe ఏమి ఎందుకు ఎవరు ఎక్కడ ಏನು ಯಾಕೆ ಯಾರು ಎಲ್ಲಿ କଣ କାହିଁକି କିଏ କେଉଁଠି");
-/** "Not" comes before the word in English and after it in Indian languages. */
-const NOT_NEXT = list("not don't dont never"), NOT_LAST = list("नहीं मत nahi nahin mat नाही नको नकोस nako కాదు వద్దు ಅಲ್ಲ ಬೇಡ ନୁହେଁ ନାହିଁ");
 const CLUE = list("bat bats air wind steps light चमगादड़ हवा सीढ़ियाँ रोशनी वटवाघुळ वटवाघुळं पायऱ्या उजेड");
 const GO = list("go so take towards let's चलो चलें जाओ chalo jao चल चला जाऊ जाऊया jauya");
 
 /** Finds "left" or "right" in the visitor's words, in any of these languages, or null when they are saying something else.
  *  When both are said, as in "bats on the right, so left", the last one is the choice. */
 export function readTurn(words: string): Way | null {
-  const text = (plain(words).match(/[\p{L}\p{M}']+/gu) ?? []).join(" ")
+  const text = wordsIn(words)
     // In Hindi the "straight hand" is the right and the "turned hand" is the left. "सीधे" alone means straight on.
     .replace(/(सीधे|sidhe|seedhe) (हाथ|haath?)/g, "right").replace(/(उल्टे|उलटे|ulte) (हाथ|haath?)/g, "left")
     // "Right" can also mean "correct" or "just".
     .replace(/\b(all|that's|that is|you're|you are|you were|am i|is that) right\b/g, "").replace(/\bright (now|here|there|away|behind)\b/g, "");
-  const all = text.split(" ").filter(Boolean);
-  if (all.length > 16 || all.some((w) => ASKS.has(w))) return null;
-  const at = all.map((w): Way | null => LEFT.has(w) ? "left" : RIGHT.has(w) ? "right" : null), no = new Set<Way>();
-  all.forEach((w, i) => {
-    const near = NOT_NEXT.has(w) ? at.slice(i + 1, i + 5) : NOT_LAST.has(w) ? at.slice(Math.max(0, i - 2), i).reverse() : [];
-    const way = near.find((x) => x); if (way) no.add(way);
-  });
-  const said = at.filter((x): x is Way => !!x && !no.has(x));
-  // "Left or right?" asks. It does not choose.
-  if (!said.length || (new Set(said).size === 2 && all.some((w) => ["or", "या", "की", "ya"].includes(w)))) return null;
+  const said = chosen(text, { left: LEFT, right: RIGHT });
+  if (!said) return null;
   // "The bats are on the right" only talks about the clue.
-  if (said.length === 1 && at.filter(Boolean).length === 1 && all.some((w) => CLUE.has(w)) && !all.some((w) => GO.has(w))) return null;
-  return said[said.length - 1];
+  const all = text.split(" ");
+  return said.mentions === 1 && all.some((w) => CLUE.has(w)) && !all.some((w) => GO.has(w)) ? null : said.way;
 }
 
 /** "Which way?" gets the clue again at once. */

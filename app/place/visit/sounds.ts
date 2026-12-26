@@ -25,3 +25,18 @@ export const whisperSound = (muted: boolean) =>
 /** One loud "ho!" that keeps coming back. */
 export const shoutSound = (muted: boolean) =>
   noise(muted, [0, 0.3, 0.55, 0.85, 1.1, 1.4, 1.65].map((at, i) => ({ at, volume: 1 / (1 + i * 0.6), length: 0.25, tone: 420, fade: 0.4 })));
+/** Notes like a tapped stone: a clear tone with a short high ring that dies away. `at` is in seconds. */
+export function noteSound(muted: boolean, notes: { pitch: number; at: number }[]) {
+  if (muted) return;
+  try {
+    const c = (context ??= new AudioContext());
+    void c.resume();
+    for (const { pitch, at } of notes) for (const [times, volume, length] of [[1, 0.4, 1.1], [2.76, 0.12, 0.35], [5.4, 0.05, 0.15]]) {
+      const tone = c.createOscillator(), gain = c.createGain(), from = c.currentTime + at;
+      tone.frequency.value = pitch * times;
+      gain.gain.setValueAtTime(0.0001, from); gain.gain.exponentialRampToValueAtTime(volume, from + 0.008); gain.gain.exponentialRampToValueAtTime(0.0001, from + length);
+      tone.connect(gain).connect(c.destination);
+      tone.start(from); tone.stop(from + length);
+    }
+  } catch { /* Silence. */ }
+}

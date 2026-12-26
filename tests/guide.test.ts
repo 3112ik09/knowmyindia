@@ -1,17 +1,41 @@
 import { expect, test } from "vitest";
 import { instructions, mockReply, practiceWords, readReply, shorten, signed, signLine, visitorWords } from "@/lib/guide";
 import { findPlace, PLACES } from "@/lib/places";
+import { localFact } from "@/lib/stories/facts";
 import { MAX_LINE } from "@/lib/story";
 const place = findPlace("golconda")!;
 test("the guide is given every fact and told not to invent", () => {
   const s = instructions(place, "hi-IN", "after");
-  for (const f of place.facts.filter((f) => !f.later)) expect(s).toContain(f.text);
+  for (const f of place.facts.filter((f) => !f.later)) expect(s).toContain(localFact(place.id, f.id, "hi-IN"));
   expect(s).toContain("Never invent");
 });
 test("a fact that gives the answer away is kept from the guide until the visitor explains", () => {
   const fort = findPlace("daulatabad")!, spoiler = fort.facts.find((f) => f.spoils)!.text;
   for (const s of ["before", "read"] as const) expect(instructions(fort, "en-IN", s)).not.toContain(spoiler);
   expect(instructions(fort, "en-IN", "after")).toContain(spoiler);
+});
+test("a question with two halves asks for both", () => {
+  const s = instructions(findPlace("hawa-mahal")!, "en-IN", "after");
+  for (const idea of findPlace("hawa-mahal")!.both!) expect(s).toContain(idea);
+  expect(s).not.toContain("without being seen");
+});
+test("the guide gets the facts in the language they speak", () => {
+  expect(instructions(findPlace("hawa-mahal")!, "hi-IN", "after")).toContain("सवाई प्रताप सिंह");
+  expect(instructions(findPlace("hawa-mahal")!, "en-IN", "after")).toContain("Sawai Pratap Singh");
+});
+test("Channamma is told at every stage that the real pillars are only for looking", () => {
+  for (const s of ["before", "after"] as const) expect(instructions(findPlace("hampi")!, "en-IN", s)).toContain("only look");
+});
+test("with two halves, the count of ideas decides, not the model's own verdict", () => {
+  const p = findPlace("hawa-mahal")!, r = (ideas: boolean[], understood: string) => readReply(JSON.stringify({ ideas, say: "Good.", understood, facts: [] }), p).understood;
+  expect(r([true, true], "partly")).toBe("yes");
+  expect(r([true, false], "yes")).toBe("partly");
+  expect(r([false, false], "yes")).toBe("no");
+  expect(r([false, false], "not_an_answer")).toBe("not_an_answer");
+  const half = (more: object) => readReply(JSON.stringify({ ideas: [true, false], say: "Yes, cool air.", understood: "partly", facts: [], ...more }), p, "after", "hi-IN");
+  expect(half({}).say).toBe("Yes, cool air. और क्या चाहिए था?");
+  expect(half({ say: "Cool air! What else?" }).say).toBe("Cool air! What else?");
+  expect(half({ asks: true })).toMatchObject({ understood: "not_an_answer", say: "Yes, cool air." });
 });
 test("made-up fact ids are dropped", () => {
   const r = readReply(JSON.stringify({ say: "Haan!", understood: "yes", facts: ["clap", "aliens"] }), place);
@@ -91,7 +115,7 @@ test("practice replies follow the visitor's words, in every language of the plac
 test("the guide is not told about things after his time", () => {
   expect(instructions(place, "en-IN", "after")).not.toContain("1687");
 });
-test("every place has its own practice hint, in its own three languages", () => {
+test("every place has its own practice hint, in its own languages", () => {
   const hints = PLACES.flatMap((p) => p.languages.map((l) => {
     const wrong = mockReply(p, l, `${p.name} is magic`, "after"), right = mockReply(p, l, practiceWords(p), "after");
     expect(wrong.understood, p.name).toBe("no"); expect(right.understood, p.name).toBe("yes");
@@ -99,13 +123,15 @@ test("every place has its own practice hint, in its own three languages", () => 
     for (const r of [wrong, right]) expect(r.say.length).toBeLessThanOrEqual(MAX_LINE);
     return wrong.say;
   }));
-  expect(new Set(hints).size).toBe(PLACES.length * 3);
+  expect(new Set(hints).size).toBe(PLACES.flatMap((p) => p.languages).length);
 });
 test("practice answers for the other places are recognised in five languages, but not the place's own name", () => {
   const cases = {
     "gol-gumbaz": [["it runs along the wall", "because it is round", "गोल दीवार की वजह से", "deewar ke saath", "ಗೋಡೆ ಬಾಗಿದೆ", "କାନ୍ଥ ପାଇଁ", "గోడ గుండ్రంగా ఉంది"], ["Gol Gumbaz is big", "गोल गुम्बज़ बड़ा है", "magic", "ಗಾಳಿ"]],
     konark: [["the sun moves", "because of the shadow", "सूरज चलता है", "परछाईं से", "ಸೂರ್ಯನ ನೆರಳು", "ସୂର୍ଯ୍ୟ ଘୁଞ୍ଚେ", "నీడ కదులుతుంది"], ["it is the Sun Temple", "कोणार्क सूर्य मंदिर", "magic", "ଯାଦୁ"]],
     daulatabad: [["it confuses the enemy", "they get lost", "दुश्मन भटक जाए", "शत्रू अडकतो", "to trap attackers"], ["Daulatabad Fort is old", "magic", "अंधेरा है", "it is a short cut"]],
+    "hawa-mahal": [["air comes in and nobody can see us", "cool, and we stay hidden", "हवा आती है और कोई देख नहीं सकता", "thandi hawa aur koi dekh nahi sakta"], ["Hawa Mahal is magic", "हवा महल सुंदर है", "it is pretty", "only air", "we can hide"]],
+    hampi: [["they shake differently", "one is thicker", "हर एक अलग काँपता है", "ಒಂದು ದಪ್ಪ ಇದೆ"], ["Vitthala Temple is magic", "they are hollow", "there is a bell inside"]],
   };
   for (const [id, [right, wrong]] of Object.entries(cases)) {
     const p = findPlace(id)!;

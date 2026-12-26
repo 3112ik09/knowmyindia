@@ -13,13 +13,17 @@ export const Place = z.object({
   mapsQuery: z.string(),
   ready: z.boolean(),
   /** The guide's own language comes first. */
-  languages: z.array(z.custom<Language>(isLanguage)).length(3),
-  guide: z.object({ name: z.string(), role: z.string(), invented: z.literal(true), voices: Voices }),
+  languages: z.array(z.custom<Language>(isLanguage)).min(2).max(3),
+  guide: z.object({ name: z.string(), role: z.string(), /** So that they speak of themselves the right way in Hindi and the other languages. */ is: z.enum(["man", "woman"]), invented: z.literal(true), voices: Voices }),
   question: z.string(),
   /** For places with a "read" stage: what the visitor is doing then, and how the guide should reply. */
   reading: z.string().optional(),
   /** What a correct explanation must contain, in plain words. */
   answer: z.string(),
+  /** Set when a right answer needs two ideas. One alone is only partly right. */
+  both: z.tuple([z.string(), z.string()]).optional(),
+  /** What this guide must never get wrong, told to the guide at every stage. */
+  careful: z.string().optional(),
   facts: z.array(Fact).min(3),
 });
 export type Place = z.infer<typeof Place>;
@@ -31,6 +35,8 @@ const gumbazAsi = "https://www.asidharwadcircle.in/monument/the-gol-gumbaz/";
 const gumbazSound = "https://www.sonicwonders.org/gol-gumbaz-mausoleum-bijapur-india/";
 const konark = "https://www.incredibleindia.gov.in/en/odisha/puri/konark-temple";
 const daulatabad = "https://maharashtratourism.gov.in/?p=8191";
+const hawa = "https://www.incredibleindia.gov.in/en/rajasthan/jaipur/hawa-mahal";
+const pillars = "https://physicstoday.aip.org/news/musical-pillars-made-of-solid-granite";
 const arts = "https://artsandculture.google.com/story/QQWBA0GilmjVKA";
 
 export const PLACES: Place[] = z.array(Place).parse([
@@ -38,7 +44,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     id: "golconda", name: "Golconda Fort", city: "Hyderabad, Telangana", doThis: "Clap at the gate", ready: true, mapsQuery: "Golconda Fort, Hyderabad, Telangana",
     languages: ["te-IN", "hi-IN", "en-IN"],
     guide: {
-      name: "Bashir", role: "a guard at the outer gate, around 1590", invented: true,
+      name: "Bashir", role: "a guard at the outer gate, around 1590", is: "man", invented: true,
       voices: { "te-IN": "chiranjeevi_te_stories", "hi-IN": "ashok_hi_character", "en-IN": "girish_en_documentary" },
     },
     question: "Why did the clap carry from under the dome, but not from the open road?",
@@ -55,7 +61,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     id: "gol-gumbaz", name: "Gol Gumbaz", city: "Vijayapura, Karnataka", doThis: "Whisper to the wall", ready: true, mapsQuery: "Gol Gumbaz, Vijayapura, Karnataka",
     languages: ["kn-IN", "hi-IN", "en-IN"],
     guide: {
-      name: "Fatima", role: "a caretaker in the whispering gallery, today", invented: true,
+      name: "Fatima", role: "a caretaker in the whispering gallery, today", is: "woman", invented: true,
       voices: { "kn-IN": "hamsa_kn_narration", "hi-IN": "roopa_hi_narration", "en-IN": "chandrika_en_stories" },
     },
     question: "How did a whisper reach someone so far across the gallery?",
@@ -72,7 +78,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     id: "konark", name: "Konark Sun Temple", city: "Konark, Odisha", doThis: "Move the sun", ready: true, mapsQuery: "Konark Sun Temple, Konark, Odisha",
     languages: ["od-IN", "hi-IN", "en-IN"],
     guide: {
-      name: "Madhav", role: "a stone carver in Odisha, today", invented: true,
+      name: "Madhav", role: "a stone carver in Odisha, today", is: "man", invented: true,
       voices: { "od-IN": "prasanta_or_documentary", "hi-IN": "mahesh_hi_documentary", "en-IN": "sarang_en_narration" },
     },
     reading: "The visitor has moved the sun and stopped it. You asked them what time the shadow on the wheel shows. Shadow on the left is morning, straight down is noon, and each wide spoke is three hours. You cannot see the shadow, so do not tell them the time or say if a time is right. End your reply by asking them again what time it shows.",
@@ -90,7 +96,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     id: "daulatabad", name: "Daulatabad Fort", city: "Near Chhatrapati Sambhajinagar, Maharashtra", doThis: "Find your way in the dark", ready: true, mapsQuery: "Daulatabad Fort",
     languages: ["mr-IN", "hi-IN", "en-IN"],
     guide: {
-      name: "Tukaram", role: "an old guard of the dark passage", invented: true,
+      name: "Tukaram", role: "an old guard of the dark passage", is: "man", invented: true,
       voices: { "mr-IN": "mukul_mr_stories", "hi-IN": "mukul_hi_suspense", "en-IN": "rustom_en_suspense" },
     },
     reading: "The visitor is walking through the dark passage with you and must say left or right at each turn. You have just given them a clue. You want them to work it out from the clue, so never tell them which way to go, and never say if a way is right. If they ask what the passage is for, say you will ask them that at the other end. Do not ask them anything: you will say the clue again yourself, right after this reply.",
@@ -100,6 +106,38 @@ export const PLACES: Place[] = z.array(Place).parse([
       { id: "passage", text: "The dark passage, called Andheri, was made to confuse and trap attackers.", source: daulatabad, spoils: true },
       { id: "turns", text: "The passage is dark and full of turns.", source: daulatabad },
       { id: "names", text: "The fort was once known as Deogiri.", source: daulatabad },
+    ],
+  },
+  {
+    id: "hawa-mahal", name: "Hawa Mahal", city: "Jaipur, Rajasthan", doThis: "Open the windows", ready: true, mapsQuery: "Hawa Mahal, Jaipur, Rajasthan",
+    languages: ["hi-IN", "en-IN"],
+    guide: {
+      name: "Gulab", role: "a helper in the palace of winds", is: "woman", invented: true,
+      voices: { "hi-IN": "simran_hi_narration", "en-IN": "simran_en_narration" },
+    },
+    question: "Why use hundreds of small windows and not a few big ones?",
+    answer: "Air can pass through all the small openings and keep the palace cool, while the stone screens still hide the people inside.",
+    both: ["air, wind or coolness comes in", "people outside cannot see the people inside"],
+    facts: [
+      { id: "built", text: "Maharaja Sawai Pratap Singh built Hawa Mahal in 1799. Lal Chand Ustad designed it.", source: hawa },
+      { id: "windows", text: "Its hundreds of windows help to keep the palace airy and cool in summer.", source: hawa, spoils: true },
+      { id: "unseen", text: "Royal women could watch the market street from the windows without being seen.", source: hawa, spoils: true },
+    ],
+  },
+  {
+    id: "hampi", name: "Vitthala Temple", city: "Hampi, Karnataka", doThis: "Play the stone", ready: true, mapsQuery: "Vijaya Vittala Temple, Hampi, Karnataka",
+    languages: ["kn-IN", "hi-IN", "en-IN"],
+    guide: {
+      name: "Channamma", role: "a musician at the temple", is: "woman", invented: true,
+      voices: { "kn-IN": "suchitra_kn_narration", "hi-IN": "shilpa_hi_narration", "en-IN": "ishita_en_stories" },
+    },
+    question: "The columns are solid stone. How do they make different notes?",
+    answer: "When a column is tapped it shakes (vibrates), and each column shakes at its own speed, so each has its own note. Saying that they shake differently, or that they differ in thickness or size, is right. They are not hollow and there is no bell inside.",
+    careful: "The visitor taps columns only in this game. If they ask about touching the real ones, say: please only look, do not tap. You do not know why the pillars were made. If they ask whether they are instruments, say only that you do not know: neither yes nor no. When you ask your question, never tell the visitor to tap, knock or touch: ask them to look. Never say that the columns shake or vibrate, or that they differ in thickness, unless the visitor said it first.",
+    facts: [
+      { id: "notes", text: "Some of the temple's pillars have separate columns that sound musical notes when struck with a finger.", source: pillars },
+      { id: "solid", text: "Scientists tested the columns and found that they are solid granite.", source: pillars, later: true },
+      { id: "age", text: "The temple is about 500 years old.", source: pillars, later: true },
     ],
   },
 ]);

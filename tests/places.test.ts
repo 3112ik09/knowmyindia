@@ -6,6 +6,8 @@ import * as golconda from "@/lib/stories/golconda";
 import * as gumbaz from "@/lib/stories/gol-gumbaz";
 import * as konark from "@/lib/stories/konark";
 import * as daulatabad from "@/lib/stories/daulatabad";
+import * as hawa from "@/lib/stories/hawa-mahal";
+import * as hampi from "@/lib/stories/hampi";
 import { MAX_LINE } from "@/lib/story";
 test("place and fact ids are unique", () => {
   expect(new Set(PLACES.map((p) => p.id)).size).toBe(PLACES.length);
@@ -22,7 +24,7 @@ test("every guide has a voice made for each of their languages, and no two guide
 });
 const STORIES = {
   golconda: { story: golconda, other: golconda.MESSENGER }, "gol-gumbaz": { story: gumbaz, other: gumbaz.FRIEND }, konark: { story: konark, other: {} },
-  daulatabad: { story: daulatabad, other: {} },
+  daulatabad: { story: daulatabad, other: {} }, "hawa-mahal": { story: hawa, other: {} }, hampi: { story: hampi, other: {} },
 };
 test("the second voice never sounds like the guide", () => {
   for (const [id, { other }] of Object.entries(STORIES))
@@ -77,4 +79,18 @@ test("Daulatabad: each clue points the way the route goes", () => {
     const line = daulatabad.LINES[`clue${i + 1}` as daulatabad.DaulatabadLine]["en-IN"], side = /left/.test(line) ? "left" : "right";
     expect(/bats/.test(line) ? (side === "left" ? "right" : "left") : side).toBe(way);
   });
+});
+test("Hawa Mahal: small and big windows are understood", () => {
+  for (const w of ["small", "open the small windows", "छोटी खिड़कियाँ खोलो", "chhoti wali", "not the big one, the small ones", "बड़ी नहीं, छोटी", "लहान"]) expect(hawa.readWindow(w), w).toBe("small");
+  for (const w of ["the big one", "open the huge window", "बड़ी खिड़की खोलो", "badi", "मोठी खिडकी"]) expect(hawa.readWindow(w), w).toBe("big");
+  for (const w of ["", "open the windows", "small or big?", "why so small?", "who are you", "छोटी या बड़ी?", "not the big one"]) expect(hawa.readWindow(w), w).toBeNull();
+});
+test("Hampi: column numbers are understood, and nothing else is taken for them", () => {
+  for (const [w, notes] of [["two, four, one", [1, 3, 0]], ["2 4 1", [1, 3, 0]], ["241", [1, 3, 0]], ["दो चार एक", [1, 3, 0]], ["ಎರಡು ನಾಲ್ಕು ಒಂದು", [1, 3, 0]], ["Three.", [2]]] as const) expect(hampi.readNotes(w), w).toEqual(notes);
+  for (const w of ["", "how do they sing", "one of these is thick", "why are there five columns", "9"]) expect(hampi.readNotes(w), w).toBeNull();
+  expect(hampi.TUNE.every((n) => n in hampi.COLUMNS)).toBe(true);
+});
+test("Hawa Mahal: asking how many windows there are does not open them", () => {
+  expect(hawa.readWindow("छोटी खिड़कियाँ कितनी हैं?")).toBeNull();
+  expect(hawa.readWindow("छोटी खिड़कियाँ खोलो")).toBe("small");
 });

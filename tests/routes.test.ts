@@ -23,7 +23,7 @@ test("before the clap works, a right answer still does not count", async () => {
   expect(await (await ask(post({ ...good, stage: "before" }))).json()).toMatchObject({ understood: "not_an_answer", sources: [] });
 });
 test("bad requests are refused", async () => {
-  for (const change of [{ language: "kn-IN" }, { language: "fr" }, { stage: "during" }, { stage: undefined }, { text: " " }, { text: "a".repeat(401) }, { place: "atlantis" }, { earlier: ["a", "b", "c", "d"] }, { earlier: ["a".repeat(401)] }])
+  for (const change of [{ language: "kn-IN" }, { language: "fr" }, { stage: "during" }, { stage: undefined }, { text: " " }, { text: "a".repeat(401) }, { place: "atlantis" }, { earlier: ["a", "b", "c", "d", "e", "f", "g"] }, { earlier: ["a".repeat(401)] }])
     expect((await ask(post({ ...good, ...change }))).status, JSON.stringify(change)).toBe(400);
   expect((await say(post(null))).status).toBe(403);
 });

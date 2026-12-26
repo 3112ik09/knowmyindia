@@ -2,6 +2,8 @@
 
 India's monuments do things. Pick one on the map, try it, then explain to the guide why it works, in your own language.
 
+**Try it: [knowmyindia-eight.vercel.app](https://knowmyindia-eight.vercel.app)**
+
 ![The map](docs/screens/map-desktop.png)
 
 Made for the Sarvam Year-End Hackathon, track "Learn a New Skill".
@@ -12,8 +14,12 @@ Made for the Sarvam Year-End Hackathon, track "Learn a New Skill".
 | Gol Gumbaz | Whisper to the wall, and a friend hears it across the gallery | Kannada, Hindi, English |
 | Konark Sun Temple | Move the sun, and read the time from the shadow | Odia, Hindi, English |
 | Daulatabad Fort | Say left or right, and find the way through a dark passage | Marathi, Hindi, English |
+| Hawa Mahal | Open the windows: cool the room, but stay hidden | Hindi, English |
+| Vitthala Temple, Hampi | Copy a tune on the stone columns | Kannada, Hindi, English |
 
 Everything also works by tapping, with no microphone and no sound.
+
+<img src="docs/screens/daulatabad-phone.png" width="240" alt="Daulatabad: left or right in the dark"> <img src="docs/screens/hawa-mahal-phone.png" width="240" alt="Hawa Mahal: opening the small windows"> <img src="docs/screens/hampi-phone.png" width="240" alt="Hampi: copying a tune on the stone columns">
 
 ## Run it
     npm install
@@ -32,7 +38,7 @@ It starts in mock mode, with prewritten replies and no Sarvam calls. To use the 
 Guides are invented characters. Every fact and its source is in `lib/places.ts`.
 
 ## Credits
-**Drawings and sounds.** Every picture is SVG code made for this project, with no photos. The clap, whisper and echo are made by code in the browser. There is no music and there are no sound files. Photos on Wikimedia Commons were looked at to learn what the monuments look like, but none is used here.
+**Drawings and sounds.** Every picture is SVG code made for this project, with no photos. The clap, whisper, echo and stone notes are made by code in the browser. There is no music and there are no sound files. Photos on Wikimedia Commons were looked at to learn what the monuments look like, but none is used here.
 
 **Map.** Source: Survey of India, Government of India. We simplified its [outline of India](https://surveyofindia.gov.in/pages/outline-maps-of-india). Survey of India holds the copyright. Its [terms for this file](https://surveyofindia.gov.in/documents/ibd-vectorformat.pdf) allow individual, educational, research and website use, but no commercial use.
 
@@ -47,5 +53,7 @@ Guides are invented characters. Every fact and its source is in `lib/places.ts`.
 - Gol Gumbaz: [Archaeological Survey of India, Dharwad Circle](https://www.asidharwadcircle.in/monument/the-gol-gumbaz/), [Incredible India](https://incredibleindia.gov.in/en/karnataka/vijayapura/gol-gumbaz), [Sonic Wonders](https://www.sonicwonders.org/gol-gumbaz-mausoleum-bijapur-india/)
 - Konark: [Archaeological Survey of India](https://asi.nic.in/pages/WorldHeritageKonarak), [Incredible India](https://www.incredibleindia.gov.in/en/odisha/puri/konark-temple), [Google Arts & Culture](https://artsandculture.google.com/story/QQWBA0GilmjVKA), [The Tribune](https://www.tribuneindia.com/news/archive/travel/the-chariot-of-the-sun-216821)
 - Daulatabad: [Maharashtra Tourism](https://maharashtratourism.gov.in/?p=8191). The route in the game is invented
+- Hawa Mahal: [Incredible India](https://www.incredibleindia.gov.in/en/rajasthan/jaipur/hawa-mahal)
+- Hampi: [Physics Today](https://physicstoday.aip.org/news/musical-pillars-made-of-solid-granite). The notes in the game are made by code. They are not recordings of the real pillars
 
 **AI tools.** This project was built with the help of AI: Claude Code (Anthropic) helped write the code, the drawings, the guides' lines and their translations.

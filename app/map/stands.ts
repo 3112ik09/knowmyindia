@@ -2,16 +2,20 @@ import { SPOTS } from "@/lib/india-outline";
 
 /** Where each drawing's feet stand, in map units. The two layouts are switched in map.css, so nothing jumps on load. */
 export const STAND: Record<string, { tall: [number, number]; wide: [number, number] }> = {
-  daulatabad: { tall: [340, 445], wide: [372, 535] },
-  golconda: { tall: [738, 1448], wide: [560, 1000] },
-  "gol-gumbaz": { tall: [246, 1448], wide: [-28, 850] },
+  "hawa-mahal": { tall: [752, 85], wide: [625, 238] },
+  daulatabad: { tall: [462, 452], wide: [372, 535] },
+  golconda: { tall: [746, 1490], wide: [560, 1000] },
+  "gol-gumbaz": { tall: [246, 1505], wide: [-28, 850] },
+  hampi: { tall: [180, 1072], wide: [215, 1035] },
   konark: { tall: [648, 968], wide: [762, 742] },
 };
 /** The thread from the real spot to the drawing. It leaves the spot and ends under or behind the drawing. */
 export const THREADS: Record<string, { tall: string; wide: string }> = {
-  daulatabad: { tall: thread("daulatabad", 290, 540), wide: thread("daulatabad", 330, 560) },
-  golconda: { tall: "M358 741.2C340 980 400 1180 620 1290", wide: thread("golconda", 520, 860) },
-  "gol-gumbaz": { tall: thread("gol-gumbaz", 246, 1250), wide: thread("gol-gumbaz", 40, 800) },
+  "hawa-mahal": { tall: "M278.3 393.6C300 240 500 200 640 60", wide: "M278.3 393.6C270 200 400 110 560 170" },
+  daulatabad: { tall: thread("daulatabad", 330, 540), wide: thread("daulatabad", 330, 560) },
+  golconda: { tall: "M358 741.2C400 950 400 1210 620 1320", wide: thread("golconda", 520, 860) },
+  "gol-gumbaz": { tall: "M264.2 759.4C420 830 370 1180 300 1290", wide: thread("gol-gumbaz", 40, 800) },
+  hampi: { tall: thread("hampi", 200, 960), wide: thread("hampi", 235, 900) },
   konark: { tall: thread("konark", 660, 760), wide: thread("konark", 720, 700) },
 };
 function thread(id: string, x: number, y: number) {

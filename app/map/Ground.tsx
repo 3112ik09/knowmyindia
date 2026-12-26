@@ -51,7 +51,7 @@ export default function Ground() {
       </defs>
       <path d={rays} fill={DEEP} />
       <path d={WAVES} fill={RED} /><path d={WAVES} fill="url(#mm-waves)" />
-      <g className="mm-tall"><Boat x={112} y={840} k={0.95} /><Fish x={90} y={1010} flip /><Compass x={905} y={120} k={0.95} /></g>
+      <g className="mm-tall"><Boat x={72} y={745} k={0.85} /><Fish x={640} y={1185} flip /><Compass x={95} y={150} k={0.95} /></g>
       <g className="mm-wide"><Boat x={-420} y={860} k={1.25} /><Boat x={770} y={985} k={0.7} flip /><Fish x={-250} y={1050} /><g className="mm-roomy"><Compass x={-640} y={1010} k={1.15} /></g></g>
 
       {/* a clear band of ground, then the plum plate printed a little out of line, then the land */}

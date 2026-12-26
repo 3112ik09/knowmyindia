@@ -87,7 +87,50 @@ function Daulatabad({ lit }: { lit: boolean }) {
   );
 }
 
-const ART: Record<string, (p: { lit: boolean }) => ReactNode> = { daulatabad: Daulatabad, golconda: Golconda, "gol-gumbaz": GolGumbaz, konark: Konark };
+/** The street front: five storeys of little bay windows, each narrower than the one below. */
+function HawaMahal({ lit }: { lit: boolean }) {
+  const PINK = "#e8806a", pane = lit ? LAMP : INK;
+  const bay = (x: number, y: number, w: number, h: number) => (
+    <g key={`${x} ${y}`} strokeWidth="2.8">
+      <path d={`M${x - w / 2} ${y}v${-h * 0.62}q${w / 2} ${-h * 0.6} ${w} 0v${h * 0.62}z`} fill={STONE} /><path d={`M${x} ${y - h * 0.92}v-5`} />
+      <path className="mm-line" d={`M${x - w * 0.24} ${y - h * 0.14}v${-h * 0.36}M${x} ${y - h * 0.14}v${-h * 0.44}M${x + w * 0.24} ${y - h * 0.14}v${-h * 0.36}`} stroke={pane} strokeWidth="4" />
+    </g>
+  );
+  const row = (y: number, n: number, h: number) => Array.from({ length: n }, (_, i) => bay(120 + (i - (n - 1) / 2) * 27, y, 24, h));
+  return (
+    <>
+      <path d="M8 192V146H22V112H48V80H76V48H98V18Q120-2 142 18V48H164V80H192V112H218V146H232V192z" fill={PINK} />
+      <path d="M22 146H218M48 112H192M76 80H164M98 48H142" stroke={SALT} strokeWidth="5" className="mm-line" />
+      {row(46, 1, 28)}{row(78, 3, 25)}{row(110, 5, 25)}{row(144, 7, 26)}
+      <path d={arch(120, 192, 34, 40)} fill={SALT} strokeWidth="3" /><path d={arch(120, 192, 22, 30)} fill={pane} strokeWidth="2.5" />
+      {[34, 66, 174, 206].map((x) => <path key={x} d={arch(x, 192, 20, 34)} fill={SHADE} strokeWidth="3" />)}
+    </>
+  );
+}
+
+/** The open stone hall on its carved platform, with pillars made of separate columns. */
+function Hampi({ lit }: { lit: boolean }) {
+  return (
+    <>
+      <path d="M84 50V34Q86 10 120 8Q154 10 156 34V50z" fill="#b8415a" /><path d="M96 34h48" stroke={SALT} strokeWidth="4" className="mm-line" /><path d="M120 8V-2" />
+      <path d="M34 62V46H52V62M188 62V46H206V62" fill="#b8415a" />
+      <path d="M26 74V50H214V74z" fill="#8f2a48" />
+      <path d="M34 92H206V152H34z" fill={lit ? LAMP : INK} />
+      {[50, 97, 143, 190].map((x) => (
+        <g key={x} strokeWidth="3">
+          {[[-13, 5], [-4.5, 7], [6, 9]].map(([at, w]) => <path key={at} d={`M${x + at} 98h${w}v46h${-w}z`} fill={STONE} />)}
+          <path d={`M${x - 18} 90h36v10h-36zM${x - 18} 142h36v11h-36z`} fill={SALT} />
+        </g>
+      ))}
+      <path d="M4 88Q18 84 26 70H214Q222 84 236 88L230 96H10z" fill={STONE} />
+      <path d="M22 152H218V166H22z" fill={SHADE} /><path d="M12 166H228V192H12z" fill="#a33550" />
+      <path d="M26 179h14M54 179h14M172 179h14M200 179h14" stroke={PEACH} strokeWidth="5" className="mm-line" />
+      <path d="M92 192V182H98V172H104V160H136V172H142V182H148V192z" fill={SALT} strokeWidth="3.5" /><path d="M98 182h44M104 172h32" strokeWidth="3" className="mm-line" />
+    </>
+  );
+}
+
+const ART: Record<string, (p: { lit: boolean }) => ReactNode> = { "hawa-mahal": HawaMahal, daulatabad: Daulatabad, golconda: Golconda, "gol-gumbaz": GolGumbaz, konark: Konark, hampi: Hampi };
 export default function Monument({ id, lit }: { id: string; lit: boolean }) {
   const Art = ART[id];
   return (

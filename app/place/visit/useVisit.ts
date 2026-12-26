@@ -134,7 +134,7 @@ export function useVisit<P extends string, L extends Language, Id extends string
       const a: Answer = await r.json();
       if (asking.current !== mine) return;
       if (!r.ok) throw new Error(a.error);
-      earlier.current = [...earlier.current, words].slice(-3);
+      earlier.current = [...earlier.current, words].slice(-6);
       setThinking(false); setText("");
       if (stage === "after" && a.understood === "yes") {
         if (phaseNow.current !== o.asks) setPhase(o.asks); // explained before being asked
