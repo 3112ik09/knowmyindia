@@ -1,0 +1,81 @@
+/* The home page. One map unit is --u. Tall screens put two monuments below the map, wide screens put them in the sea. */
+.mm {
+  --rows: 1650; --edge: 14px;
+  position: relative; max-width: none; height: 100dvh; min-height: 600px; margin: 0; padding: 0; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--red); isolation: isolate;
+}
+/* the printed border of the matchbox label */
+.mm::after {
+  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; border: var(--edge) solid transparent;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath fill='%2334102f' d='M0 0h72v72H0z'/%3E%3Cpath fill='%23fff3dc' d='M3 3h66v66H3z'/%3E%3Cpath fill='%2334102f' d='M19 19h34v34H19z'/%3E%3Cpath fill='%23b52a18' d='M24 18l6-13 6 13zM36 18l6-13 6 13zM24 54l6 13 6-13zM36 54l6 13 6-13zM18 24L5 30l13 6zM18 36L5 42l13 6zM54 24l13 6-13 6zM54 36l13 6-13 6z'/%3E%3Cg fill='%237fe8d6' stroke='%2334102f' stroke-width='2'%3E%3Cpath d='M4 4h17v17H4zM51 4h17v17H51zM4 51h17v17H4zM51 51h17v17H51z'/%3E%3C/g%3E%3Cg fill='%2334102f'%3E%3Cpath d='M12.500 7l5.500 5.500-5.500 5.500L7 12.500zM59.500 7l5.500 5.500-5.500 5.500-5.500-5.500zM12.500 54l5.500 5.500-5.500 5.500L7 59.500zM59.500 54l5.500 5.500-5.500 5.500-5.500-5.500z'/%3E%3C/g%3E%3C/svg%3E") 24 / var(--edge) / 0 round;
+}
+/* the same colours under the border, so no ground shows between its tiles */
+.mm::before { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; box-shadow: inset 0 0 0 1px var(--ink), inset 0 0 0 calc(var(--edge) - 2px) var(--salt), inset 0 0 0 var(--edge) var(--ink) }
+.mm header { position: relative; z-index: 2; padding: calc(var(--edge) + 14px) calc(var(--edge) + 8px) 0; text-align: center; transition: opacity .2s }
+.mm h1 { font-size: clamp(42px, 12.5vw, 84px); text-shadow: .045em .045em 0 var(--ink) }
+.mm header p { margin: 8px 0 0; font-size: clamp(17px, 4.700vw, 26px); font-weight: 700; line-height: 1.25; text-wrap: balance }
+.mm-fit { flex: 1; min-height: 0; margin: 10px var(--edge) var(--edge); container-type: size; display: grid; place-items: center }
+.mm-stage { --u: min(100cqw / 994, 100cqh / var(--rows)); position: relative; width: calc(994 * var(--u)); height: calc(var(--rows) * var(--u)) }
+.mm-ground { position: absolute; left: 0; top: 0; width: calc(994 * var(--u)); height: calc(1130 * var(--u)); overflow: visible; pointer-events: none }
+.mm-wide { display: none }
+
+/* --x is a share of the map width, --y is in map units: the point where the drawing stands */
+.mm-place, .mm-stage { --x: var(--tx); --y: var(--ty) }
+.mm-place {
+  --w: calc(385 * var(--u));
+  position: absolute; left: calc(var(--x) * 994 * var(--u)); top: calc(var(--y) * var(--u) - var(--w) * .8); width: max-content; min-width: 48px;
+  transform: translateX(-50%); display: grid; justify-items: center; color: var(--ink); text-decoration: none; border-radius: 10px; -webkit-tap-highlight-color: transparent;
+}
+.mm-art { display: block; width: var(--w); height: calc(var(--w) * .8146); overflow: visible; transform-origin: 50% 100% }
+.mm-name { position: relative; margin-top: -3px; display: grid; text-align: center; background: var(--salt); border: 3px solid var(--ink); border-radius: 7px; overflow: hidden; line-height: 1.2 }
+.mm-name strong { background: var(--ink); color: var(--salt); padding: 2px 9px 3px; font-size: 15px; white-space: nowrap }
+.mm-name > span { padding: 3px 8px 4px; font-size: 15px; font-weight: 700; color: #a92414; white-space: nowrap }
+.mm-name svg { width: .7em; height: .7em; margin-left: .35em } .mm-name path { fill: none; stroke: currentColor; stroke-width: 2.600; stroke-linecap: round; stroke-linejoin: round }
+
+.mm-place:focus-visible { outline: 4px solid var(--sea); outline-offset: 4px; box-shadow: 0 0 0 4px var(--ink), 0 0 0 11px var(--ink) }
+a.mm-place .mm-name { transition: background .12s }
+a.mm-place:hover .mm-name, a.mm-place:focus-visible .mm-name, a.mm-place:active .mm-name { background: var(--sea) }
+a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm-place:active .mm-name > span { color: var(--ink) }
+
+/* not ready: the plate with the colours has not been printed yet */
+.mm-soon .mm-art :is(path, circle) { fill: var(--salt); stroke: var(--ink); stroke-width: 3 }
+.mm-soon .mm-art .mm-flat { display: none } .mm-soon .mm-art .mm-line { stroke-width: 2 }
+.mm-soon .mm-name { border-style: dashed } .mm-soon .mm-name strong { background: none; color: var(--ink); padding-bottom: 0 } .mm-soon .mm-name > span { color: var(--ink); font-weight: 500; padding-top: 0 }
+.mm-soon em { font-style: normal; font-weight: 700 }
+
+.mm-stamp {
+  position: absolute; left: -14px; top: -14px; width: 58px; height: 58px; display: grid; place-content: center; justify-items: center; border-radius: 50%; transform: rotate(-12deg);
+  background: #b52a18; color: var(--salt); border: 3px solid var(--ink); box-shadow: inset 0 0 0 3px var(--salt), inset 0 0 0 5px #b52a18; font-size: 14px; font-weight: 700; line-height: 1;
+}
+/* beside the drawing, never over what makes it recognisable */
+.mm-place[href$="golconda"] .mm-stamp { left: -22px } .mm-place[href$="gol-gumbaz"] .mm-stamp { left: -16px; top: -28px }
+.mm-stamp svg { width: 21px; height: 13px } .mm-stamp path { fill: none; stroke: var(--salt); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round }
+
+/* short phones: the title on one line, so the map keeps its size */
+@media (max-height: 740px) and (max-aspect-ratio: 1/1) { .mm h1 { font-size: min(11.500vw, 60px) } .mm header { padding-top: calc(var(--edge) + 10px) } .mm header p { margin-top: 3px } .mm-fit { margin-top: 4px } }
+@media (max-width: 380px) { .mm-name strong { font-size: 14px; padding-inline: 7px } .mm-name > span { font-size: 14px; padding-inline: 6px } }
+@media (min-aspect-ratio: 1/1) {
+  .mm { --rows: 1130; --edge: 22px }
+  .mm-tall { display: none } .mm-wide { display: inline }
+  .mm header { position: absolute; left: calc(var(--edge) + 4vw); top: calc(var(--edge) + 7vh); padding: 0; text-align: left; max-width: 36vw }
+  .mm h1 { font-size: min(8.500vw, 16vh) } .mm header p { margin-top: 18px; font-size: clamp(18px, 1.900vw, 30px) }
+  .mm-fit { margin: calc(var(--edge) + 4px); justify-items: end } .mm-stage { margin-right: 3vw }
+  .mm-place { --x: var(--wx); --y: var(--wy); --w: calc(255 * var(--u)) } .mm-stage { --x: var(--wx); --y: var(--wy) }
+  .mm-name strong { font-size: 18px; padding-inline: 12px } .mm-name > span { font-size: 17px }
+  .mm-stamp { width: 62px; height: 62px; font-size: 15px }
+  .mm-place[href$="golconda"] .mm-stamp { left: -26px }
+}
+@media (max-aspect-ratio: 3/2), (max-width: 1100px) { .mm-roomy { display: none } }
+@media (min-width: 700px) and (max-aspect-ratio: 1/1) { .mm { --edge: 20px } .mm-name strong { font-size: 19px } .mm-name > span { font-size: 18px } }
+
+/* travelling: the whole label comes closer, towards the monument that was tapped */
+.mm-stage { transform-origin: calc(var(--x, .5) * 994 * var(--u)) calc((var(--y, 500) - 90) * var(--u)) }
+@media (prefers-reduced-motion: no-preference) {
+  .mm[data-going] .mm-stage { animation: mm-travel .7s cubic-bezier(.5, 0, .8, .5) forwards } .mm[data-going] header { opacity: 0 }
+  .mm:not([data-going]) a.mm-place .mm-art { animation: mm-hop 6s 1s infinite }
+  .mm:not([data-going]) a.mm-place:nth-of-type(2) .mm-art { animation-delay: 1.500s } .mm:not([data-going]) a.mm-place:nth-of-type(3) .mm-art { animation-delay: 2s }
+  .mm-stamp { animation: mm-press .3s ease-out }
+}
+@keyframes mm-travel { to { transform: scale(3.400) } }
+@keyframes mm-hop { 0%, 9%, 100% { transform: none } 2% { transform: scale(1.040, .94) } 4.500% { transform: translateY(-7%) scale(.98, 1.030) } 7% { transform: scale(1.020, .97) } }
+@keyframes mm-press { from { transform: rotate(-12deg) scale(1.700); opacity: 0 } }

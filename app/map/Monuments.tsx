@@ -1,0 +1,77 @@
+// The three drawings, each 240 by 200 with its feet at y 192. `lit` is for a finished place only.
+import type { ReactNode } from "react";
+
+const INK = "#34102f", SALT = "#fff3dc", LAMP = "#ffc83d", PEACH = "#ffd9a0", STONE = "#f2b28a", SHADE = "#d98560";
+const arch = (x: number, y: number, w: number, h: number) => `M${x - w / 2} ${y}v${-h * 0.55}q0 ${-h * 0.27} ${w / 2} ${-h * 0.45}q${w / 2} ${h * 0.18} ${w / 2} ${h * 0.45}v${h * 0.55}z`;
+/** A wall with rounded teeth. */
+function teeth(a: number, b: number, y: number, bottom: number, n: number) {
+  const w = (b - a) / n;
+  return `M${a} ${bottom}V${y}${`h${w * 0.2}v-4q${w * 0.3}-8 ${w * 0.6} 0v4h${w * 0.2}`.repeat(n)}V${bottom}z`;
+}
+
+function Golconda({ lit }: { lit: boolean }) {
+  return (
+    <>
+      <path d="M60 192Q96 128 126 112Q144 66 168 54H206Q230 74 244 112Q262 158 292 192z" fill="#6b1d3f" />
+      <path d={teeth(164, 210, 38, 56, 4)} fill="#8f2a48" /><path d={teeth(174, 200, 20, 36, 3)} fill="#b8415a" /><path d="M187 16V5l13 5-13 5" fill="#e5432d" strokeWidth="3" />
+      <path d={arch(187, 56, 13, 15)} fill={lit ? LAMP : INK} strokeWidth="3" />
+      <path d={teeth(138, 234, 88, 108, 7)} fill="#a33550" /><path d={teeth(120, 262, 134, 160, 10)} fill="#b8415a" />
+      <path d="M44 88Q34 40 80 22Q126 40 116 88z" fill={STONE} /><path className="mm-flat" d="M84 28Q121 44 113 86H94Q104 52 84 28z" fill={SHADE} />
+      <path d="M80 22V11" /><circle cx="80" cy="8" r="4.5" fill={SALT} strokeWidth="3.5" />
+      <path d={teeth(22, 138, 100, 192, 8)} fill="#2a7f86" /><path d="M36 84h88v12H36z" fill={SALT} />
+      <path d="M8 192V92q14-20 28 0v100z" fill="#3a99a0" /><path d="M124 192V92q14-20 28 0v100z" fill="#1d5f69" /><path d="M8 106h28M124 106h28" stroke={SALT} strokeWidth="5" className="mm-line" />
+      <path d={arch(80, 192, 70, 86)} fill={SALT} /><path d={arch(80, 192, 50, 70)} fill={lit ? LAMP : INK} strokeWidth="3" />
+    </>
+  );
+}
+
+function GolGumbaz({ lit }: { lit: boolean }) {
+  return (
+    <>
+      <path d="M62 84Q50 8 120 6Q190 8 178 84z" fill={SALT} /><path className="mm-flat" d="M140 11Q186 24 176 82H150Q164 40 140 11z" fill={PEACH} />
+      <path d="M62 82q7-13 14.500 0q7-13 14.500 0q7-13 14.500 0q7-13 14.500 0q7-13 14.500 0q7-13 14.500 0q7-13 14.500 0q7-13 14.500 0" fill="#b8415a" strokeWidth="3.5" />
+      <path d={teeth(44, 196, 88, 192, 11)} fill={STONE} />
+      <path d="M44 100h152v12H44z" fill="#8f2a48" strokeWidth="3.5" />
+      <path d={arch(76, 186, 28, 56)} fill={SHADE} strokeWidth="3.5" /><path d={arch(164, 186, 28, 56)} fill={SHADE} strokeWidth="3.5" />
+      <path d={arch(120, 192, 46, 70)} fill={SALT} strokeWidth="3.5" /><path d={arch(120, 192, 28, 50)} fill={lit ? LAMP : INK} strokeWidth="3" />
+      {[30, 210].map((x) => (
+        <g key={x}>
+          <path d={`M${x - 14} 58Q${x - 20} 34 ${x} 30Q${x + 20} 34 ${x + 14} 58z`} fill={SALT} /><path d={`M${x} 30v-8`} />
+          <path d={`M${x - 15} 58H${x + 15}L${x + 19} 192H${x - 19}z`} fill={STONE} /><path className="mm-flat" d={`M${x + 5} 60h8l4 130H${x + 6}z`} fill={SHADE} />
+          {[60, 80, 101, 123, 146, 169].map((y, i) => <path key={y} d={`M${x - 19 - i} ${y}h${38 + 2 * i}`} strokeWidth="6" />)}
+          {[70, 91, 112, 135, 158, 181].map((y) => <path key={y} d={`M${x - 6} ${y + 3}v-5M${x + 4} ${y + 3}v-5`} strokeWidth="4" />)}
+        </g>
+      ))}
+    </>
+  );
+}
+
+function Konark({ lit }: { lit: boolean }) {
+  const spokes = Array.from({ length: 8 }, (_, i) => i * 45);
+  return (
+    <>
+      {/* the stepped hall: a cap, then three stacks of eaves, each wider */}
+      <path d="M56 192V100H224V192z" fill="#8f2a48" /><path d="M40 164H238V192H40z" fill="#6b1d3f" />
+      <path d="M42 102L56 90H224L238 102z" fill="#b8415a" /><path d="M54 90L66 79H214L226 90z" fill="#8f2a48" /><path d="M66 79L78 68H202L214 79z" fill="#b8415a" />
+      <path d="M86 68V60H194V68z" fill="#6b1d3f" /><path d="M78 60L90 50H190L202 60z" fill="#b8415a" /><path d="M90 50L101 40H179L190 50z" fill="#8f2a48" />
+      <path d="M112 40V32H168V40z" fill="#6b1d3f" /><path d="M106 32Q110 20 140 18Q170 20 174 32z" fill="#b8415a" /><path d="M122 18Q124 8 140 6Q156 8 158 18z" fill={PEACH} />
+      <path d={arch(194, 164, 26, 46)} fill={lit ? LAMP : INK} stroke={PEACH} strokeWidth="4" />
+      {/* the wheel, eight broad spokes and eight thin ones */}
+      <circle cx="84" cy="130" r="62" fill={STONE} strokeWidth="6" /><circle cx="84" cy="130" r="45" fill="#6b1d3f" />
+      {spokes.map((r) => <path key={r} transform={`rotate(${r + 22.5} 84 130)`} d="M84 118V87" stroke={PEACH} strokeWidth="3" className="mm-line" />)}
+      {spokes.map((r) => <path key={r} transform={`rotate(${r} 84 130)`} d="M80 122L78 104 84 97 90 104 88 122zM81 99L78 85H90L87 99z" fill={SALT} strokeWidth="2.5" />)}
+      <circle cx="84" cy="130" r="13" fill={SALT} /><circle cx="84" cy="130" r="4" fill={INK} strokeWidth="0" />
+      {Array.from({ length: 16 }, (_, i) => <circle key={i} transform={`rotate(${i * 22.5 + 11.25} 84 130)`} cx="84" cy="76.500" r="2.600" fill={INK} stroke="none" />)}
+    </>
+  );
+}
+
+const ART: Record<string, (p: { lit: boolean }) => ReactNode> = { golconda: Golconda, "gol-gumbaz": GolGumbaz, konark: Konark };
+export default function Monument({ id, lit }: { id: string; lit: boolean }) {
+  const Art = ART[id];
+  return (
+    <svg className="mm-art" viewBox="-4 -4 248 202" aria-hidden="true" focusable="false">
+      <g stroke={INK} strokeWidth="4.5" strokeLinejoin="round" strokeLinecap="round">{Art && <Art lit={lit} />}</g>
+    </svg>
+  );
+}
