@@ -14,7 +14,9 @@ export type VoiceOptions = {
   /** The visitor whispered while `want` was "whisper" and the guide was quiet. The sound is not sent anywhere.
    *  After this the mic hears nothing at all until `want` changes. */
   onWhisper?: () => void;
-  /** The visitor started talking; the guide has already been stopped. Exactly one onSpeech or onSpeechFailed follows. */
+  /** The visitor shouted while `want` was "whisper" and the guide was quiet. Works like onWhisper. */
+  onShout?: () => void;
+  /** The visitor started talking; the guide has already been stopped. One onSpeech or onSpeechFailed follows, unless cancel() is called. */
   onSpeechStart: () => void;
   onSpeech: (text: string, language: string | null) => void;
   onSpeechFailed: (why: "silent" | "error") => void;
@@ -59,6 +61,7 @@ export function useVoice(o: VoiceOptions) {
       onMic: setMic,
       onClap: () => now.current.onClap(),
       onWhisper: () => { whispered.current = true; now.current.onWhisper?.(); },
+      onShout: () => { whispered.current = true; now.current.onShout?.(); },
       onSpeechStart: () => { player.stop(); setVisitor("hearing"); now.current.onSpeechStart(); },
       onSpeech: (wav) => { void send(wav); },
       onNothing: () => { setVisitor(null); now.current.onSpeechFailed("silent"); },
@@ -72,6 +75,8 @@ export function useVoice(o: VoiceOptions) {
       prefetch: (line: SignedLine) => player.prefetch(line),
       stop: () => player.stop(),
       finishSpeech: () => ear.finish(),
+      /** Forgets what the visitor is saying or has just said. The mic stays on. */
+      cancel: () => { sending?.abort(); sending = null; ear.forget(); setVisitor(null); },
       setMuted: (m: boolean) => { player.setMuted(m); setMutedState(m); },
       leave: () => { sending?.abort(); sending = null; player.stop(); setVisitor(null); ear.release(false); },
       hidden: () => { if (document.hidden) ear.release(); },
@@ -88,7 +93,7 @@ export function useVoice(o: VoiceOptions) {
     };
   }, [voice]);
 
-  const { openMic, closeMic, unlock, say, prefetch, stop, finishSpeech, setMuted } = voice;
+  const { openMic, closeMic, unlock, say, prefetch, stop, finishSpeech, cancel, setMuted } = voice;
   const state: VoiceState = visitor ?? (speaking ? "speaking" : "quiet");
-  return { mic, state, muted, openMic, closeMic, unlock, say, prefetch, stop, finishSpeech, setMuted };
+  return { mic, state, muted, openMic, closeMic, unlock, say, prefetch, stop, finishSpeech, cancel, setMuted };
 }

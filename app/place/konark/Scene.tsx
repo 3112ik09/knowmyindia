@@ -311,7 +311,7 @@ function useGlide(goal: Hour) {
   return shown;
 }
 
-export default function Scene({ phase, talking, label, sunLabel, hour, hourText, onHour, onDrop }: SceneProps) {
+export default function Scene({ phase, talking, label, sunLabel, hour, ends, hourText, onHour, onDrop }: SceneProps) {
   const svg = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState(FIRST);
   const l = useMemo(() => layoutFor(size.w, size.h), [size]);
@@ -351,19 +351,11 @@ export default function Scene({ phase, talking, label, sunLabel, hour, hourText,
   };
   const down = (e: PointerEvent<SVGGElement>) => {
     if (drag.current || (e.pointerType === "mouse" && e.button)) return;
-    const box = svg.current!.getBoundingClientRect(), s = sunDir(shown), at = hourAt(e);
-    const onSun = Math.hypot(e.clientX - box.left - l.cx - s.x * l.A, e.clientY - box.top - l.cy - s.y * l.A) < Math.max(30, l.sr + 10);
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* the pointer has already gone */ }
-    // Held by the sun, it stays under the finger. Pressed elsewhere, the sun comes to that place.
-    drag.current = { id: e.pointerId, from: goal, off: onSun ? goal - at : 0, moved: false, last: goal };
-    if (!onSun) move(at);
+    drag.current = { id: e.pointerId, from: goal, off: goal - hourAt(e), moved: false, last: goal };
   };
-  const up = (e: PointerEvent, drop: boolean) => {
-    const d = drag.current;
-    if (d?.id !== e.pointerId) return;
-    drag.current = null;
-    if (drop && d.moved) onDrop();
-  };
+  // Letting go does not end the moment, so the visitor can play with the sun until they press "Stop here".
+  const up = (e: PointerEvent) => { if (drag.current?.id === e.pointerId) drag.current = null; };
   const key = (e: KeyboardEvent) => {
     // Left moves the sun to the left, which is later in the day.
     const by = { ArrowLeft: 0.5, ArrowUp: 0.5, ArrowRight: -0.5, ArrowDown: -0.5 }[e.key];
@@ -411,10 +403,10 @@ export default function Scene({ phase, talking, label, sunLabel, hour, hourText,
                 <circle r="11" fill={PEACH} strokeWidth="2.6" /><circle r="4" fill={RED} strokeWidth="2" />
               </g>
             </g>
-            {([[-1, 0, "6", PEACH, INK], [0, 1, "12", SALT, INK], [1, 0, "6", PLUM, SALT]] as const).map(([x, y, t, fill, ink]) => !(why && y && goal === 12) && (
+            {([[-1, 0, ends[0], PEACH, INK], [0, 1, "12", SALT, INK], [1, 0, ends[1], PLUM, SALT]] as const).map(([x, y, t, fill, ink]) => !(why && y && goal === 12) && (
               <g key={x} transform={`translate(${round(cx + x * R * 0.925)} ${round(cy + y * R * 0.925)})`}>
-                <circle r={badge} fill={fill} stroke={INK} strokeWidth={line} />
-                <text y={round(badge * 0.43)} textAnchor="middle" fontSize={round(badge * 1.25)} fontWeight="700" fill={ink}>{t}</text>
+                <rect x={round(-badge * (y ? 1 : 2.4))} y={-badge} width={round(badge * (y ? 2 : 4.8))} height={badge * 2} rx={badge} fill={fill} stroke={INK} strokeWidth={line} />
+                <text y={round(badge * 0.43)} textAnchor="middle" fontSize={round(badge * (y ? 1.25 : 1.1))} fontWeight="700" fill={ink}>{t}</text>
               </g>
             ))}
             <ellipse cx={l.mx} cy={l.feet} rx={round(27 * l.k)} ry={round(4.5 * l.k)} fill={PLUM} />
@@ -423,12 +415,11 @@ export default function Scene({ phase, talking, label, sunLabel, hour, hourText,
           {ready ? (
             <g className="kk-sun" role="slider" tabIndex={0} aria-label={sunLabel} aria-valuemin={6} aria-valuemax={18} aria-valuenow={round(goal)} aria-valuetext={hourText}
               onKeyDown={key} onPointerDown={down} onPointerMove={(e) => { if (drag.current?.id === e.pointerId) move(hourAt(e) + drag.current.off); }}
-              onPointerUp={(e) => up(e, true)} onPointerCancel={(e) => up(e, false)} onLostPointerCapture={(e) => up(e, false)}>
-              {/* all of the sky, down to the top of the wall */}
-              <rect width={l.w} height={l.wall} fill="#fff" fillOpacity="0" />
+              onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up}>
               <g className={invite ? (goal > 12 ? "kk-nudge kk-back" : "kk-nudge") : undefined} style={{ transformOrigin: `${cx}px ${cy}px` }}>
                 <g transform={`translate(${sx} ${sy})`}>
-                  <circle r={Math.max(30, sr + 10)} fill="#fff" fillOpacity="0" />
+                  {/* room for a finger */}
+                  <circle r={Math.max(36, sr + 14)} fill="#fff" fillOpacity="0" />
                   {invite && <><circle r={round(sr * 1.08 + 4)} fill="none" stroke={INK} strokeWidth="8" /><circle r={round(sr * 1.08 + 4)} fill={SEA} stroke={SEA} strokeWidth="4" /></>}
                   <g className="kk-focus" fill="none"><circle r={round(sr * 1.08 + 7)} stroke={INK} strokeWidth="10" /><circle r={round(sr * 1.08 + 7)} stroke={SEA} strokeWidth="5" /></g>
                   <Sun r={sr} fill={RED} />

@@ -15,7 +15,8 @@ export default function Play({ lines, languages, facts, mock }: Props) {
     says: { ready: "ready", heard: "heard", why: "why" },
     next: { heard: "why" },
     want: (p) => p === "ready" ? "whisper" : p === "shout" || p === "whisper" ? "nothing" : "talk",
-    onWhisper: whisper,
+    onWhisper: whisper, onShout: shout,
+    stage: { heard: "after" },
   });
   const { language, phase, go } = visit;
   const t = (k: keyof typeof UI) => UI[k][language];

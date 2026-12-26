@@ -15,7 +15,8 @@ export type SceneProps = {
   label: string;    // description for screen readers
   sunLabel: string; // name of the draggable sun
   hour: Hour;
+  ends: [string, string]; // what the two ends of the rim say: 6 in the morning, 6 in the evening
   hourText: string; // the time in the visitor's language, for the slider's spoken value and for the reading in "why"
   onHour: (h: Hour) => void; // while dragging, or with the arrow keys. Only in "ready"
-  onDrop: () => void;        // the sun was let go after a real move, or Enter was pressed. Only in "ready"
+  onDrop: () => void;        // Enter was pressed on the sun. Only in "ready"
 };

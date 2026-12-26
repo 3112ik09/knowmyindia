@@ -21,6 +21,20 @@ test("a reply inside a code fence is still read", () => {
   expect(readReply("```json\n" + json + "\n```", place).say).toBe("Haan!");
   expect(readReply("```\n" + json + "\n```\n", place).say).toBe("Haan!");
 });
+test("while the time is being read, the guide asks for the time and nothing counts as an explanation", () => {
+  const konark = PLACES.find((p) => p.id === "konark")!;
+  expect(instructions(konark, "en-IN", "read")).toContain("what time the shadow");
+  expect(instructions(konark, "en-IN", "read")).not.toContain(konark.answer);
+  for (const l of konark.languages) expect(mockReply(konark, l, "Who built this?", "read").say).not.toBe(mockReply(konark, l, "Who built this?", "before").say);
+  expect(readReply(JSON.stringify({ say: "Look!", understood: "yes", facts: [] }), konark, "read").understood).toBe("not_an_answer");
+});
+test("after a right answer the guide does not ask anything more", () => {
+  const said = (say: string, understood: string) => readReply(JSON.stringify({ say, understood, facts: [] }), place).say;
+  expect(said("Yes, it bounces. Do you see the walls?", "yes")).toBe("Yes, it bounces.");
+  expect(said("हाँ, आवाज़ लौटती है। दीवारें कैसी हैं?", "yes")).toBe("हाँ, आवाज़ लौटती है।");
+  expect(said("Did it bounce?", "yes")).toBe("Did it bounce?");
+  expect(said("Good idea. What was around us?", "partly")).toBe("Good idea. What was around us?");
+});
 test("before the clap works, the guide is not given the reason and nothing counts as an answer", () => {
   expect(instructions(place, "en-IN", "before")).not.toContain(place.answer);
   expect(instructions(place, "en-IN", "after")).toContain(place.answer);

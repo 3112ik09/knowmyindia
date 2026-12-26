@@ -14,6 +14,8 @@ export const Place = z.object({
   languages: z.array(z.custom<Language>(isLanguage)).length(3),
   guide: z.object({ name: z.string(), role: z.string(), invented: z.literal(true), voices: Voices }),
   question: z.string(),
+  /** Konark only: what the visitor is doing between trying it and explaining it. */
+  reading: z.string().optional(),
   /** What a correct explanation must contain, in plain words. */
   answer: z.string(),
   facts: z.array(Fact).min(3),
@@ -70,6 +72,7 @@ export const PLACES: Place[] = z.array(Place).parse([
       name: "Madhav", role: "a stone carver in Odisha, today", invented: true,
       voices: { "od-IN": "prasanta_or_documentary", "hi-IN": "mahesh_hi_documentary", "en-IN": "sarang_en_narration" },
     },
+    reading: "The visitor has moved the sun and stopped it. You asked them what time the shadow on the wheel shows. Shadow on the left is morning, straight down is noon, and each wide spoke is three hours. You cannot see the shadow, so do not tell them the time or say if a time is right.",
     question: "This wheel never turns, so how can it show the time?",
     answer: "The sun moves across the sky, so the shadow on the wheel moves too, and where the shadow falls shows the time. Saying only that there is a shadow, without saying that it moves or that the sun moves, is only partly right.",
     facts: [
@@ -77,7 +80,7 @@ export const PLACES: Place[] = z.array(Place).parse([
       { id: "chariot", text: "It was made to look like the Sun God's giant chariot, pulled by seven horses.", source: "https://asi.nic.in/pages/WorldHeritageKonarak" },
       { id: "wheels", text: "It has 24 carved stone wheels, 12 on each side.", source: arts },
       { id: "shadow", text: "People use the shadow on a wheel to tell the time.", source: konark },
-      { id: "spokes", text: "Guides say that from one wide spoke to the next is about three hours.", source: "https://www.tribuneindia.com/news/archive/travel/the-chariot-of-the-sun-216821" },
+      { id: "spokes", text: "The wheel has eight wide spokes, and the old Indian day had eight parts of three hours each.", source: "https://www.tribuneindia.com/news/archive/travel/the-chariot-of-the-sun-216821" },
     ],
   },
 ]);

@@ -13,11 +13,12 @@ const START = 7;
 export default function Play({ lines, languages, facts, mock }: Props) {
   const [hour, setHourState] = useState(START);
   const hourNow = useRef(START);
+  const [moved, setMoved] = useState(false);
   const setHour = (h: number) => { hourNow.current = h; setHourState(h); };
   const visit = useVisit<Phase, KonarkLanguage, KonarkLine>({
     place: "konark", languages, lines, first: "ready", asks: "why", praise: "yes",
     says: { ready: "ready", read: "read", why: "why" }, next: {},
-    want: () => "talk",
+    want: () => "talk", stage: { read: "read" },
     // A time that is said or typed is checked here. Anything else goes to Madhav.
     onWords: (words) => {
       if (visit.phaseNow.current !== "read") return false;
@@ -38,16 +39,16 @@ export default function Play({ lines, languages, facts, mock }: Props) {
   function answer(right: boolean) { visit.voice.unlock(); if (right) go("why"); else visit.say("off"); }
 
   return (
-    <Frame visit={{ ...visit, again: () => { setHour(START); visit.again(); } }} begin={UI.begin} mock={mock}
+    <Frame visit={{ ...visit, again: () => { setHour(START); setMoved(false); visit.again(); } }} begin={UI.begin} mock={mock}
       words={{ title: t("title"), where: t("where"), thinking: t("thinking"), type: t("type"), stamp: t("stamp"), invented: t("invented") }}
       who={t("guide")}
       facts={facts.map((f) => ({ ...f, local: language === "en-IN" ? undefined : FACTS[f.id]?.[language] }))}
       scene={<Scene phase={phase} talking={visit.speaker as "guide" | null} label={`${t("title")}. ${t("where")}`} sunLabel={t("sun")}
-        hour={hour} hourText={hourText(hour, language)} onHour={setHour} onDrop={drop} />}
+        hour={hour} ends={[t("dawn"), t("dusk")]} hourText={hourText(hour, language)} onHour={(h) => { setMoved(true); setHour(h); }} onDrop={drop} />}
       actions={<>
         {phase === "ready" && <>
-          <button className="go" onClick={() => { visit.voice.stop(); setHour(hour >= 18 ? 6 : nearestSpoke(hour + 3)); }}>{t("move")}</button>
-          <button onClick={drop}>{t("drop")}</button>
+          <button className={moved ? "" : "go"} onClick={() => { visit.voice.stop(); setMoved(true); setHour(hour >= 18 ? 6 : nearestSpoke(hour + 3)); }}>{t("move")}</button>
+          <button className={moved ? "go" : ""} onClick={drop}>{t("drop")}</button>
         </>}
         {phase === "read" && choices(hour).map((h) => <button key={h} onClick={() => answer(h === hour)}>{hourText(h, language)}</button>)}
         {visit.asksNow && <>

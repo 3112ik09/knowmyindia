@@ -48,7 +48,7 @@ a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm
   background: #b52a18; color: var(--salt); border: 3px solid var(--ink); box-shadow: inset 0 0 0 3px var(--salt), inset 0 0 0 5px #b52a18; font-size: 14px; font-weight: 700; line-height: 1;
 }
 /* beside the drawing, never over what makes it recognisable */
-.mm-place[href$="golconda"] .mm-stamp { left: -22px } .mm-place[href$="gol-gumbaz"] .mm-stamp { left: -16px; top: -28px }
+.mm-place[href$="golconda"] .mm-stamp { left: -22px } .mm-place[href$="gol-gumbaz"] .mm-stamp { left: 0; top: -34px }
 .mm-stamp svg { width: 21px; height: 13px } .mm-stamp path { fill: none; stroke: var(--salt); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round }
 
 /* short phones: the title on one line, so the map keeps its size */

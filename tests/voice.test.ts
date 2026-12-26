@@ -102,7 +102,7 @@ describe("waiting for a whisper", () => {
     expect(long[0].at - 1000).toBeGreaterThan(1100); expect(long[0].at - 1000).toBeLessThan(1400);
   });
   test("talking is speech with the same timing as before, never a whisper", () => {
-    for (const size of [0.05, 0.25, 0.6]) {
+    for (const size of [0.03, 0.08, 0.14]) {
       const sounds = [room(1000), talk(2000, size), room(1500)];
       expect(names("whisper", sounds)).toEqual(["speech", "silence"]);
       expect(hear("whisper", sounds)[0].at - hear("talk", sounds)[0].at).toBeLessThan(60);
@@ -110,8 +110,13 @@ describe("waiting for a whisper", () => {
     // A single short word is neither.
     expect(names("whisper", [room(1000), talk(190), room(1500)])).toEqual([]);
   });
+  test("a shout is a shout, but not over the guide and not in other moments", () => {
+    for (const size of [0.3, 0.6, 0.9]) expect(names("whisper", [room(1000), talk(900, size)])[0], `${size}`).toBe("shout");
+    expect(names("whisper", [room(1000), talk(900, 0.9), room(1500)], true)).toEqual(["speech", "silence"]);
+    expect(names("talk", [room(1000), talk(900, 0.9), room(1500)])).toEqual(["speech", "silence"]);
+  });
   test("a whisper that turns into talking is speech", () => {
-    expect(names("whisper", [room(1000), whisper(700), talk(1500), room(1500)])).toEqual(["speech", "silence"]);
+    expect(names("whisper", [room(1000), whisper(700), talk(1500, 0.1), room(1500)])).toEqual(["speech", "silence"]);
   });
   test("a hiss is not a whisper: always there, switched on, passing by, or on for a moment", () => {
     expect(names("whisper", [hiss(6000, 0.05)])).toEqual([]);

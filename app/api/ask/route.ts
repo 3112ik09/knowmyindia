@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { instructions, mockReply, readReply, replySchema, signLine, visitorWords } from "@/lib/guide";
+import { instructions, mockReply, readReply, replySchema, signLine, STAGES, visitorWords } from "@/lib/guide";
 import { isLanguage } from "@/lib/languages";
 import { problem, tooMany } from "@/lib/limit";
 import { findPlace, voiceOf } from "@/lib/places";
@@ -7,7 +7,7 @@ import { isMock, think } from "@/lib/sarvam";
 
 const Words = z.string().trim().min(1).max(400);
 const Body = z.object({
-  place: z.string(), text: Words, language: z.custom(isLanguage), stage: z.enum(["before", "after"]),
+  place: z.string(), text: Words, language: z.custom(isLanguage), stage: z.enum(STAGES),
   /** The visitor's own earlier words. */
   earlier: z.array(Words).max(3).default([]),
 });

@@ -6,7 +6,7 @@ export type Want = "clap" | "whisper" | "talk" | "nothing";
 /** One slice of sound. `level` is its loudness from 0 to 1, `pitch` its rough average frequency in Hz.
  *  `voiced` (see whisper.ts) is only needed while waiting for a whisper. */
 export type Frame = { level: number; pitch: number; voiced?: boolean };
-export type Heard = "clap" | "whisper" | "speech" | "silence" | null;
+export type Heard = "clap" | "whisper" | "shout" | "speech" | "silence" | null;
 export const FRAME_MS = 5;
 
 export function measure(s: Float32Array, rate: number): Frame {
@@ -40,6 +40,7 @@ const TALK = {
   lasts: 250, inside: 400, // this much loud sound inside this much time
   end: 0.006, endOverRoom: 2.5,
   silence: 1100,
+  shout: 0.15, // a voice that gets this loud, while waiting for a whisper, is a shout
   voice: 100, // while waiting for a whisper, this much of the loud sound must be a voice
 };
 const ROOM = { slice: 100, slices: 30, warmup: 300 };
@@ -54,6 +55,7 @@ export class Detector {
   private slices: number[] = [];
   private clap: { peak: number; pitch: number; age: number; low: number; levels: number[] } | null = null;
   private rest = 0;
+  private loudest = 0; // since nothing was heard
   private quiet = 0;
   private smooth = 0;
 
@@ -92,12 +94,14 @@ export class Detector {
     const min = guide ? Math.max(TALK.levelOverGuide, this.room * TALK.overRoomOverGuide) : Math.max(TALK.level, this.room * TALK.overRoom);
     this.loud.push(this.smooth > min); this.voice.push(this.smooth > min && !!f.voiced);
     if (this.loud.length > n(TALK.inside)) { this.loud.shift(); this.voice.shift(); }
+    this.loudest = this.loud.includes(true) ? Math.max(this.loudest, this.smooth) : 0;
     const count = (a: boolean[]) => a.filter(Boolean).length;
     const talking = count(this.loud) >= n(TALK.lasts);
     if (want === "whisper") {
       if (guide) this.whisper.reset(); // the guide's own voice, or its echo
       else if (this.whisper.push(f, this.room)) { this.reset(); return "whisper"; }
       if (!talking || count(this.voice) < n(TALK.voice)) return null;
+      if (!guide && this.loudest >= TALK.shout) { this.reset(); return "shout"; }
     } else {
       this.whisper.reset();
       if (!talking) return null;
@@ -109,7 +113,7 @@ export class Detector {
 
   /** The visitor pressed Done. */
   finish() { this.hearing = false; this.reset(); }
-  private reset() { this.loud = []; this.voice = []; this.whisper.reset(); this.clap = null; this.quiet = 0; }
+  private reset() { this.loud = []; this.voice = []; this.loudest = 0; this.whisper.reset(); this.clap = null; this.quiet = 0; }
 
   private isClap(f: Frame, guide: boolean) {
     const c = this.clap;

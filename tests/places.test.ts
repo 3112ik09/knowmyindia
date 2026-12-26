@@ -46,9 +46,9 @@ test("Konark: the sun stops on wide spokes, and the right time is always offered
   }
 });
 test("Konark: a time is understood in the visitor's words", () => {
-  for (const [words, hour] of [["It is nine o'clock", 9], ["नौ बजे", 9], ["तीन बजे हैं", 3], ["दोपहर के बारह", 12], ["ନଅଟା", 9], ["ତିନିଟା ବାଜିଛି", 3], ["୯ଟା", 9], ["3 pm", 3], ["9:00", 9], ["साढ़े 7 बजे", 7.5]] as const)
+  for (const [words, hour] of [["It is nine o'clock", 9], ["नौ बजे", 9], ["तीन बजे हैं", 3], ["दोपहर के बारह", 12], ["ନଅଟା", 9], ["ତିନିଟା ବାଜିଛି", 3], ["୯ଟା", 9], ["3 pm", 3], ["9:00", 9], ["साढ़े 7 बजे", 7.5], ["9am", 9], ["3pm", 3], ["9 a.m.", 9], ["9:00am", 9], ["nau baje", 9], ["do baje", 2], ["tinita bajichi", 3], ["Is it nine?", 9], ["I think it's nine", 9], ["दोपहर के तीन बजे", 3], ["half past nine", 9.5], ["डेढ़ बजे", 1.5], ["क्या नौ बजे हैं?", 9], ["noon", 12], ["ବାରଟା", 12]] as const)
     expect(konark.readHour(words), words).toBe(hour);
-  for (const words of ["Why is it round?", "nine or three", "मुझे नहीं पता", "who are you"]) expect(konark.readHour(words), words).toBeNull();
+  for (const words of ["Why is it round?", "nine or three", "मुझे नहीं पता", "who are you", "What is the height of the temple?", "Is this one real?", "Why three hours?", "Do seven horses pull it?", "दोस्त, यह पहिया किसने बनाया?", "मेरे विचार से यह सुंदर है", "ଗୋଟିଏ ପ୍ରଶ୍ନ ଅଛି", "It has 24 wheels", "What happens at nine o'clock?"]) expect(konark.readHour(words), words).toBeNull();
   expect(konark.sameTime(3, 15)).toBe(true);
   expect(konark.sameTime(9, 15)).toBe(false);
 });

@@ -31,7 +31,7 @@ export default function Play({ lines, languages, facts, mock }: Props) {
 
   return (
     <Frame visit={visit} begin={UI.begin} mock={mock}
-      words={{ title: t("title"), where: t("where"), thinking: t("thinking"), type: t("type"), stamp: t("stamp"), invented: t("invented"), mic: phase === "fail" ? undefined : t("micClap") }}
+      words={{ title: t("title"), where: t("where"), thinking: t("thinking"), type: t("type"), stamp: t("stamp"), invented: t("invented"), mic: phase === "messenger" || phase === "road" || phase === "dome" ? t("micClap") : undefined }}
       who={visit.line?.who === "messenger" && !visit.status ? t("runner") : t("bashir")}
       doing={phase === "clapRoad" ? t("scatter") : phase === "clapDome" ? t("climbing") : undefined}
       facts={facts.map((f) => ({ ...f, local: language === "en-IN" ? undefined : FACTS[f.id]?.[language] }))}

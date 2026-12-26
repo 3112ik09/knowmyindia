@@ -1,8 +1,8 @@
 "use client";
 // The page around every scene: title, language and sound buttons, the one line being said, and the ways to answer.
 import Link from "next/link";
-import type { ReactNode } from "react";
-import type { Language } from "@/lib/languages";
+import { useEffect, useRef, type ReactNode } from "react";
+import { tagOf, type Language } from "@/lib/languages";
 import { COMMON, NAMES } from "@/lib/stories/common";
 import type { Visit } from "./useVisit";
 import "./visit.css";
@@ -26,8 +26,13 @@ export default function Frame<L extends Language>({ visit, words, begin, who, do
   const t = (k: keyof typeof COMMON) => COMMON[k][language];
   const start = visit.begin as (l: Language) => void;
   const said = status === "hearing" ? t("hearing") : status === "thinking" ? words.thinking : visit.note || doing || visit.line?.text || "";
+  // The button that was pressed is often gone in the next moment. Keyboard users then carry on from the first new one.
+  const page = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (phase !== "waiting" && document.activeElement === document.body) page.current?.querySelector<HTMLElement>(".talk .acts :is(button, a)")?.focus({ preventScroll: true });
+  }, [phase, visit.solved]);
   return (
-    <div className={`play at-${visit.place} p-${phase}`} data-phase={phase} data-asks={visit.asksNow} data-solved={visit.solved} data-settling={visit.settling} lang={language.slice(0, 2)}>
+    <div ref={page} className={`play at-${visit.place} p-${phase}`} data-phase={phase} data-asks={visit.asksNow} data-solved={visit.solved} data-settling={visit.settling} lang={tagOf(language)}>
       <div className="stage">
         {scene}
         <header><h1>{words.title}</h1><p>{words.where}</p></header>
@@ -36,7 +41,7 @@ export default function Frame<L extends Language>({ visit, words, begin, who, do
           {phase !== "waiting" && <>
             <button aria-pressed={v.muted} onClick={() => v.setMuted(!v.muted)}>{v.muted ? t("soundOff") : t("soundOn")}</button>
             <div role="group" aria-label="Language">
-              {visit.languages.map((l) => <button key={l} lang={l.slice(0, 2)} aria-pressed={l === language} onClick={() => start(l)}>{NAMES[l]}</button>)}
+              {visit.languages.map((l) => <button key={l} lang={tagOf(l)} aria-pressed={l === language} onClick={() => start(l)}>{NAMES[l]}</button>)}
             </div>
           </>}
         </div>
@@ -45,7 +50,7 @@ export default function Frame<L extends Language>({ visit, words, begin, who, do
       <section className="talk">
         {phase === "waiting" ? (
           <div className="start acts">
-            {visit.languages.map((l, i) => <button key={l} lang={l.slice(0, 2)} className={i ? "" : "go"} onClick={() => start(l)}>{NAMES[l]} <small>{begin[l as L]}</small></button>)}
+            {visit.languages.map((l, i) => <button key={l} lang={tagOf(l)} className={i ? "" : "go"} onClick={() => start(l)}>{NAMES[l]} <small>{begin[l as L]}</small></button>)}
           </div>
         ) : phase === "done" ? (
           <div className="end">
@@ -55,7 +60,7 @@ export default function Frame<L extends Language>({ visit, words, begin, who, do
           </div>
         ) : (
           <>
-            <div className="words"><p className="who">{who}</p><p className="line" aria-live="polite">{said}</p></div>
+            <div className="words"><p className="who">{doing ? "\u00a0" : who}</p><p className="line" aria-live="polite">{said}</p></div>
             <div className="acts">{actions}</div>
             {!doing && (
               <form className="reply" onSubmit={(e) => { e.preventDefault(); v.unlock(); visit.ask(visit.text); }}>

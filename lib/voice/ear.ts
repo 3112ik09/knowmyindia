@@ -30,6 +30,7 @@ export type EarEvents = {
   onMic: (m: Mic) => void;
   onClap: () => void;
   onWhisper: () => void;
+  onShout: () => void;
   onSpeechStart: () => void;
   onSpeech: (wav: Blob) => void;
   onNothing: () => void;
@@ -111,6 +112,7 @@ export class Ear {
       const heard = this.detector.push({ ...measure(sound.subarray(i, i + this.frame), this.rate), voiced: voice }, this.on.busy() ? "nothing" : this.on.want(), guide);
       if (heard === "clap") this.on.onClap();
       if (heard === "whisper") this.on.onWhisper();
+      if (heard === "shout") this.on.onShout();
       if (heard === "speech") { this.from = Math.min(BEFORE_MS / 20, this.kept.length); this.on.onSpeechStart(); }
       if (heard === "silence") this.hand();
     }
@@ -132,6 +134,9 @@ export class Ear {
     if (this.detector.hearing || soft) this.hand();
     else this.on.onNothing();
   }
+
+  /** Drops what is being said now, and keeps listening. */
+  forget() { if (this.detector.hearing) { this.detector.finish(); this.from = 0; } }
 
   /** Lets go of the microphone, but leaves "refused" as it is. */
   release(tell = true) { if (this.stream || this.opening) this.close(tell); }

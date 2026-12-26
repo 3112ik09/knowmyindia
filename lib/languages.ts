@@ -4,3 +4,6 @@ export const LANGUAGES = {
 } as const;
 export type Language = keyof typeof LANGUAGES;
 export const isLanguage = (x: unknown): x is Language => typeof x === "string" && Object.hasOwn(LANGUAGES, x);
+
+/** The language tag for HTML. Sarvam says "od" for Odia, but browsers and screen readers know it as "or". */
+export const tagOf = (l: Language) => (l === "od-IN" ? "or" : l.slice(0, 2));

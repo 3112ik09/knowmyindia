@@ -54,7 +54,7 @@ export const UI = {
   whisper: { "kn-IN": "ಪಿಸುಗುಟ್ಟು", "hi-IN": "फुसफुसाओ", "en-IN": "Whisper" },
   shout: { "kn-IN": "ಕೂಗು!", "hi-IN": "चिल्लाओ!", "en-IN": "Shout!" },
   mic: { "kn-IN": "ನಿಜವಾಗಿ ಪಿಸುಗುಟ್ಟು", "hi-IN": "सच में फुसफुसाओ", "en-IN": "Whisper for real" },
-  running: { "kn-IN": "ಶ್... ಅದು ಗೋಡೆಯ ಉದ್ದಕ್ಕೂ ಓಡ್ತಿದೆ.", "hi-IN": "श्श... वह दीवार के साथ दौड़ रही है।", "en-IN": "Shh... it is running along the wall." },
+  running: { "kn-IN": "ಶ್... ನೋಡು, ಅದು ಎಲ್ಲಿ ಹೋಗ್ತಿದೆ?", "hi-IN": "श्श... देखो, वह कहाँ जा रही है?", "en-IN": "Shh... watch. Where is it going?" },
   jumble: { "kn-IN": "ಓ... ಓ... ಓ... ಓ...", "hi-IN": "ओ... ओ... ओ... ओ...", "en-IN": "Oh... oh... oh... oh..." },
   thinking: { "kn-IN": "ಫಾತಿಮಾ ಯೋಚಿಸ್ತಿದ್ದಾಳೆ...", "hi-IN": "फ़ातिमा सोच रही है...", "en-IN": "Fatima is thinking..." },
   type: { "kn-IN": "ಫಾತಿಮಾಗೆ ಹೇಳು...", "hi-IN": "फ़ातिमा से कहो...", "en-IN": "Tell Fatima..." },
