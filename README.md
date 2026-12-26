@@ -46,7 +46,7 @@ Every place is open with every guide. Everything also works by tapping, with no 
     npm install
     npm run dev
 
-Open [localhost:3000](http://localhost:3000). Add a language to the address to have that guide ready, as in `/?lang=ta`.
+Open [localhost:3000](http://localhost:3000). Add a language to the address to have that guide ready, as in `/?lang=ta`, and a place to open it at once, as in `/?lang=ta&place=konark`. The Share button after a stamp makes a picture with such a link.
 
 It starts in practice mode, with prewritten replies and no Sarvam calls. The guides' saved lines still play. To use the real thing, make a file called `.env.local` with these two lines. Git ignores it.
 

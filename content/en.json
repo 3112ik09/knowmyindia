@@ -38,7 +38,11 @@
     "skip": "Skip",
     "change": "Change guide",
     "offer": "Shall we talk in English?",
-    "practice": "Practice mode: replies are not from Sarvam."
+    "practice": "Practice mode: replies are not from Sarvam.",
+    "share": "Share",
+    "solved": "I solved this. Can you?",
+    "saved": "Picture saved.",
+    "copied": "Link copied."
   },
   "lines": {
     "go-golconda": "Shall we go to Golconda?",

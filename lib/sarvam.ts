@@ -34,22 +34,37 @@ export async function listen(recording: Blob, names: string[] = [], language: La
   question.set("model", "saaras:v4");
   question.set("language_code", language);
   question.set("file", new File([recording], `speech.${ENDINGS[kind]}`, { type: kind }));
-  if (names.length > 0) question.set("keyterms", JSON.stringify(names));
+  // Saaras refuses the whole recording if one name has a comma, as in "विट्ठल मंदिर, हम्पी". So each part goes on its own.
+  const words = names.flatMap((name) => name.split(",")).map((word) => word.trim()).filter(Boolean);
+  if (words.length > 0) question.set("keyterms", JSON.stringify(words));
 
   const reply = await call("/speech-to-text", question, 15_000);
   const { transcript, language_code } = Heard.parse(await reply.json());
   return { text: transcript?.trim() ?? "", language: language_code ?? null };
 }
 
+/** Most replies take well under a second, but now and then one takes ten. So after this long we ask once more, and the first answer counts. */
+const ASK_AGAIN_MS = 1500;
+function firstOf<T>(ask: () => Promise<T>, twice: boolean): Promise<T> {
+  return new Promise((done, fail) => {
+    let open = 1;
+    const lost = (e: unknown) => { clearTimeout(again); if (--open === 0) fail(e); }; // a refused call is not repeated
+    const again = twice ? setTimeout(() => { open++; ask().then(done, lost); }, ASK_AGAIN_MS) : undefined;
+    ask().then((x) => { clearTimeout(again); done(x); }, lost);
+  });
+}
+
 /** Sarvam 105B, the version tuned for live talk. It never "thinks" first, so no reasoning setting is needed. Returns JSON text. */
-export async function think(system: string, user: string, schema: object) {
+export const think = (system: string, user: string, schema: object, twice = true) => firstOf(async () => {
   const r = await (await call("/v2/chat/completions", JSON.stringify({
     model: "sarvam-105b-conversations", temperature: 0.4, max_tokens: 500,
     messages: [{ role: "system", content: system }, { role: "user", content: user }],
     response_format: { type: "json_schema", json_schema: { name: "reply", strict: true, schema } },
   }), 12_000, "application/json")).json();
-  return String(r.choices?.[0]?.message?.content ?? "");
-}
+  const said = String(r.choices?.[0]?.message?.content ?? "");
+  if (!said.trim()) throw new SarvamError("/v2/chat/completions", 0); // an empty answer must not win over a good one
+  return said;
+}, twice);
 
 /** Bulbul: text to speech, sent on as MP3 while it is still being made. */
 export async function speak(text: string, language: Language, speaker: string) {

@@ -36,6 +36,9 @@
 .play .stamp span { width: min-content }
 /* many short words: two on a line, or they would run out of the ring */
 .play:is(:lang(pa), :lang(gu), :lang(or), :lang(bn), :lang(mr)) .stamp span { min-width: 3.900em }
+/* what happened after Share, where the browser has no share sheet. It never makes its column wider. */
+.play .told { order: 1; flex-basis: 100%; width: 0; min-width: 100%; margin: 0; font-size: 16px; font-weight: 700; overflow-wrap: anywhere } .play .told:empty { position: absolute }
+.play .sketch { position: absolute; width: 0; height: 0; overflow: hidden } .play .sketch svg { overflow: visible }
 @media (max-width: 700px) {
   .play { grid-template-rows: minmax(min(380px, 40dvh), 1fr) auto }
   .play header { max-width: 86vw; top: 64px } .play header p { margin-top: 2px }

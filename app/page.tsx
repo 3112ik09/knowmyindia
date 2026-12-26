@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { kitFor } from "@/lib/content";
+import { redirect } from "next/navigation";
+import { kitFor, languageOfTag } from "@/lib/content";
+import { placeInLink } from "@/lib/places";
 import { chosenLanguage, type Search } from "@/lib/visitor";
 import { guideCards } from "./start/cards";
 import Start from "./start/Start";
@@ -8,7 +10,10 @@ export async function generateMetadata({ searchParams }: { searchParams: Search 
   const l = await chosenLanguage(searchParams);
   return l ? { title: kitFor(l).words.app.title, description: kitFor(l).words.app.description } : {};
 }
-/** Choose your guide. With ?lang=hi, or when the browser remembers, that guide is ready. */
+/** Choose your guide. With ?lang=hi, or when the browser remembers, that guide is ready.
+ *  A shared link names a place too. With a language it opens that place. Without one, the visitor picks a guide first and then goes there. */
 export default async function Home({ searchParams }: { searchParams: Search }) {
-  return <Start cards={guideCards()} ready={(await chosenLanguage(searchParams)) ?? null} />;
+  const { lang, place } = await searchParams, to = placeInLink(place);
+  if (to && languageOfTag(lang)) redirect(`/place/${to}?lang=${lang}`);
+  return <Start cards={guideCards()} ready={(await chosenLanguage(searchParams)) ?? null} place={to} />;
 }

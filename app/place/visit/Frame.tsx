@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { Kit } from "@/lib/content";
+import Share from "./Share";
 import type { Visit } from "./useVisit";
 import "./visit.css";
 
@@ -60,7 +61,8 @@ export default function Frame({ visit, kit, words, begin, who, doing, scene, act
         <div className="tools">
           <Link href={map}>{t("map")}</Link>
           {phase !== "waiting" && <button aria-pressed={v.muted} onClick={() => v.setMuted(!v.muted)}>{v.muted ? t("soundOff") : t("soundOn")}</button>}
-          <Link href={`/?lang=${guide.tag}`} aria-label={`${guide.own}. ${t("change")}`}>{guide.own}</Link>
+          {/* No language in this address, so the guide cards show. The new guide then comes to this place. */}
+          <Link href={`/?place=${visit.place}`} aria-label={`${guide.own}. ${t("change")}`}>{guide.own}</Link>
         </div>
       </div>
 
@@ -76,7 +78,7 @@ export default function Frame({ visit, kit, words, begin, who, doing, scene, act
             <Stamp text={words.stamp} />
             <div className="known"><ul>{facts.map((f) => <li key={f.id}>{f.local ?? f.text} <a href={f.source} target="_blank" rel="noreferrer">{t("source")}</a></li>)}</ul>
               <a className="real" href={mapUrl} target="_blank" rel="noreferrer">{t("real")} <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2H10V8M10 2L2 10" /></svg></a></div>
-            <div className="acts"><Link className="go" href={map}>{t("map")}</Link><button onClick={visit.again}>{t("again")}</button></div>
+            <div className="acts"><Link className="go" href={map}>{t("map")}</Link><Share place={visit.place} guide={guide} where={words.where} words={common} /><button onClick={visit.again}>{t("again")}</button></div>
           </div>
         ) : (
           <>
@@ -90,7 +92,7 @@ export default function Frame({ visit, kit, words, begin, who, doing, scene, act
                   : <button type="button" className={visit.asksNow ? "mic go" : "mic"} disabled={v.mic === "asking"} onClick={() => { v.unlock(); v.openMic(); }}>{visit.asksNow ? t("speak") : words.mic ?? t("mic")}</button>}
                 <input name="words" aria-label={t("type")} placeholder={t("type")} value={visit.text} maxLength={400} autoComplete="off" onChange={(e) => visit.setText(e.target.value)} onFocus={visit.typing} />
                 <button disabled={!visit.text.trim()}>{t("send")}</button>
-                {visit.offer && <Link className="other" lang={kit.offers[visit.offer]!.tag} href={`/?lang=${kit.offers[visit.offer]!.tag}`}>{kit.offers[visit.offer]!.ask}</Link>}
+                {visit.offer && <Link className="other" lang={kit.offers[visit.offer]!.tag} href={`/?lang=${kit.offers[visit.offer]!.tag}&place=${visit.place}`}>{kit.offers[visit.offer]!.ask}</Link>}
                 {v.mic === "refused" && <p className="refused">{t("micNo")}</p>}
               </form>
             )}
