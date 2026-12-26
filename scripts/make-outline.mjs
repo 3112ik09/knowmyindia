@@ -107,6 +107,7 @@ export const INDIA = ${JSON.stringify(d)};
 export const ISLETS: [number, number][] = ${JSON.stringify(dots)};
 /** Real latitude and longitude, put through the same projection as the outline. */
 export const SPOTS: Record<string, [number, number]> = {
+  daulatabad: ${JSON.stringify(spot(19.944, 75.221))}, // 19.944 N, 75.221 E
   golconda: ${JSON.stringify(spot(17.383, 78.401))}, // 17.383 N, 78.401 E
   "gol-gumbaz": ${JSON.stringify(spot(16.83, 75.736))}, // 16.830 N, 75.736 E
   konark: ${JSON.stringify(spot(19.888, 86.095))}, // 19.888 N, 86.095 E

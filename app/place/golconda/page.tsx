@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { signLines } from "@/lib/lines";
-import { findPlace, voiceOf } from "@/lib/places";
+import { findPlace, mapsLink, voiceOf } from "@/lib/places";
 import { isMock } from "@/lib/sarvam";
 import { LINES, MESSENGER, type GolcondaLanguage } from "@/lib/stories/golconda";
 import Play from "./Play";
@@ -12,5 +12,5 @@ export const dynamic = "force-dynamic";
 export default function Page() {
   const place = findPlace("golconda")!, languages = place.languages as GolcondaLanguage[];
   const lines = signLines(languages, LINES, (id, l) => id === "messenger" ? { who: "messenger", speaker: MESSENGER[l] } : { who: "guide", speaker: voiceOf(place, l)! });
-  return <Play lines={lines} languages={languages} facts={place.facts} mock={isMock()} />;
+  return <Play lines={lines} languages={languages} facts={place.facts} mapUrl={mapsLink(place)} mock={isMock()} />;
 }

@@ -7,10 +7,10 @@ import { useVisit, type Lines } from "../visit/useVisit";
 import Scene from "./Scene";
 import type { Phase } from "./scene-types";
 
-type Props = { lines: Lines<KonarkLanguage, KonarkLine>; languages: KonarkLanguage[]; facts: Fact[]; mock: boolean };
+type Props = { lines: Lines<KonarkLanguage, KonarkLine>; languages: KonarkLanguage[]; facts: Fact[]; mapUrl: string; mock: boolean };
 const START = 7;
 
-export default function Play({ lines, languages, facts, mock }: Props) {
+export default function Play({ lines, languages, facts, mapUrl, mock }: Props) {
   const [hour, setHourState] = useState(START);
   const hourNow = useRef(START);
   const [moved, setMoved] = useState(false);
@@ -39,7 +39,7 @@ export default function Play({ lines, languages, facts, mock }: Props) {
   function answer(right: boolean) { visit.voice.unlock(); if (right) go("why"); else visit.say("off"); }
 
   return (
-    <Frame visit={{ ...visit, again: () => { setHour(START); setMoved(false); visit.again(); } }} begin={UI.begin} mock={mock}
+    <Frame visit={{ ...visit, again: () => { setHour(START); setMoved(false); visit.again(); } }} begin={UI.begin} mapUrl={mapUrl} mock={mock}
       words={{ title: t("title"), where: t("where"), thinking: t("thinking"), type: t("type"), stamp: t("stamp"), invented: t("invented") }}
       who={t("guide")}
       facts={facts.map((f) => ({ ...f, local: language === "en-IN" ? undefined : FACTS[f.id]?.[language] }))}

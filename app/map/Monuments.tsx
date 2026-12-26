@@ -1,4 +1,4 @@
-// The three drawings, each 240 by 200 with its feet at y 192. `lit` is for a finished place only.
+// The drawings, each 240 by 200 with its feet at y 192. `lit` is for a finished place only.
 import type { ReactNode } from "react";
 
 const INK = "#34102f", SALT = "#fff3dc", LAMP = "#ffc83d", PEACH = "#ffd9a0", STONE = "#f2b28a", SHADE = "#d98560";
@@ -66,7 +66,28 @@ function Konark({ lit }: { lit: boolean }) {
   );
 }
 
-const ART: Record<string, (p: { lit: boolean }) => ReactNode> = { golconda: Golconda, "gol-gumbaz": GolGumbaz, konark: Konark };
+function Daulatabad({ lit }: { lit: boolean }) {
+  return (
+    <>
+      {/* the steep rock, cut sheer near its foot, with walls round it and an open pavilion on top */}
+      <path d="M22 160Q50 140 62 112L70 74Q92 46 122 42Q156 44 172 72L182 112Q196 142 222 160V192H22z" fill="#6b1d3f" />
+      <path className="mm-flat" d="M126 46Q154 48 168 74L178 114Q190 142 214 160H140Q152 96 126 46z" fill="#4b1a43" />
+      <path d="M70 80l10 34M96 62l5 40M150 66l6 40M130 72l2 26" stroke={SHADE} strokeWidth="3.5" className="mm-line" />
+      <path d={teeth(78, 166, 48, 64, 7)} fill="#b8415a" />
+      <path d="M94 46V20H150V46z" fill={STONE} /><path d="M88 20h68l-8-9H96z" fill={SALT} />{[105, 122, 139].map((x) => <path key={x} d={arch(x, 45, 12, 19)} fill={INK} strokeWidth="2.5" />)}
+      <path d="M122 11V-2l12 4-12 5" fill="#e5432d" strokeWidth="3" />
+      <path d={teeth(50, 194, 104, 124, 10)} fill="#8f2a48" />
+      <path d={teeth(8, 236, 140, 192, 14)} fill="#a33550" />
+      {[20, 224].map((x) => <path key={x} d={`M${x - 16} 192V138q16-18 32 0v54z`} fill="#b8415a" />)}
+      {/* the way into the dark passage */}
+      <path d="M84 192V142Q88 114 122 112Q156 114 160 142V192z" fill={STONE} />
+      <path d="M97 192V148Q100 127 122 125Q144 127 147 148V192z" fill={lit ? LAMP : INK} strokeWidth="3.5" />
+      <path d="M103 182h38M108 172h28" stroke={lit ? SHADE : "#8f2a48"} strokeWidth="4" className="mm-line" />
+    </>
+  );
+}
+
+const ART: Record<string, (p: { lit: boolean }) => ReactNode> = { daulatabad: Daulatabad, golconda: Golconda, "gol-gumbaz": GolGumbaz, konark: Konark };
 export default function Monument({ id, lit }: { id: string; lit: boolean }) {
   const Art = ART[id];
   return (

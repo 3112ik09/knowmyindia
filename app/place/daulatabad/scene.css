@@ -1,0 +1,45 @@
+.dl-scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #1b0a19; overflow: hidden; user-select: none; -webkit-user-select: none }
+/* The server draws a wide picture. On a phone, wait for the real size instead of showing it cropped. */
+@media (max-width: 700px) { .dl-scene:not([data-ready]) { visibility: hidden } }
+.dl-way { cursor: pointer; -webkit-tap-highlight-color: transparent }
+.dl-way path { opacity: 0 }
+@media (hover: hover) { .dl-way:hover path { opacity: 1 } }
+.dl-way:active path { opacity: 1 }
+/* These two only fly past. When nothing moves they are not there. */
+.dl-past { opacity: 0 }
+.dl-from-right { --side: -1 }
+
+/* Values are in the drawing's own units: neck, wick, middle of the bat. */
+.dl-mouth { transform-box: fill-box; transform-origin: center; transform: scaleY(.45) }
+.dl-head { transform-origin: 0 -74px }
+.dl-flame { transform-origin: 41px -70px }
+
+@media (prefers-reduced-motion: no-preference) {
+  .dl-way path { transition: opacity .15s linear }
+  .dl-ring { transition: r .6s ease-out }
+  .dl-walk { animation: dl-walk .7s ease-out }
+  .dl-out-there { animation: dl-walk .8s ease-out }
+  .dl-open { animation: dl-open .9s cubic-bezier(.3, 0, .2, 1) both }
+  .dl-flame { animation: dl-sway .9s ease-in-out infinite alternate }
+  .dl-air { stroke-dasharray: 86 14; animation: dl-air 2.2s linear infinite }
+  .dl-hang { animation: dl-hang 1.7s ease-in-out infinite alternate }
+  .dl-blink { transform-box: fill-box; transform-origin: center; animation: dl-blink 3.4s linear infinite }
+  .dl-far { animation: dl-far 1.6s ease-in-out infinite alternate }
+  .dl-flap { animation: dl-flap .22s ease-in-out infinite alternate }
+  .dl-out { animation: dl-out .9s ease-out both }
+  .dl-past { animation: dl-past 1.3s ease-in both }
+  .dl-talking .dl-mouth { animation: dl-speak .3s ease-in-out infinite alternate }
+  .dl-talking .dl-head { animation: dl-nod 1.1s ease-in-out infinite alternate }
+}
+@keyframes dl-walk { from { transform: scale(.72); opacity: .2 } }
+@keyframes dl-open { from { transform: scaleX(.04) } }
+@keyframes dl-sway { from { transform: rotate(-5deg) } to { transform: rotate(6deg) scaleY(1.08) } }
+@keyframes dl-air { from { stroke-dashoffset: 100 } to { stroke-dashoffset: 0 } }
+@keyframes dl-hang { from { transform: rotate(-4deg) } to { transform: rotate(4deg) } }
+@keyframes dl-blink { 0%, 92%, 100% { transform: scaleY(1) } 96% { transform: scaleY(.1) } }
+@keyframes dl-far { to { opacity: .85 } }
+@keyframes dl-flap { from { transform: scaleY(1.1) } to { transform: scaleY(.55) } }
+@keyframes dl-out { from { transform: translate(calc(90px * var(--side, 1)), 30px) scale(.1) } }
+@keyframes dl-past { 0% { transform: scale(.1); opacity: 1 } 99% { opacity: 1 } 100% { transform: translate(calc(-420px * var(--side, 1)), -260px) scale(5); opacity: 0 } }
+@keyframes dl-speak { to { transform: scaleY(1.6) } }
+@keyframes dl-nod { from { transform: rotate(-3deg) } to { transform: rotate(4deg) } }

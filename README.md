@@ -11,6 +11,7 @@ Made for the Sarvam Year-End Hackathon, track "Learn a New Skill".
 | Golconda Fort | Clap at the gate, and the warning climbs the hill | Telugu, Hindi, English |
 | Gol Gumbaz | Whisper to the wall, and a friend hears it across the gallery | Kannada, Hindi, English |
 | Konark Sun Temple | Move the sun, and read the time from the shadow | Odia, Hindi, English |
+| Daulatabad Fort | Say left or right, and find the way through a dark passage | Marathi, Hindi, English |
 
 Everything also works by tapping, with no microphone and no sound.
 
@@ -45,5 +46,6 @@ Guides are invented characters. Every fact and its source is in `lib/places.ts`.
 - Golconda: [Hyderabad district, Government of Telangana](https://hyderabad.telangana.gov.in/tourist-place/golconda-fort/), [Sonic Wonders](https://www.sonicwonders.org/golkonda-india/)
 - Gol Gumbaz: [Archaeological Survey of India, Dharwad Circle](https://www.asidharwadcircle.in/monument/the-gol-gumbaz/), [Incredible India](https://incredibleindia.gov.in/en/karnataka/vijayapura/gol-gumbaz), [Sonic Wonders](https://www.sonicwonders.org/gol-gumbaz-mausoleum-bijapur-india/)
 - Konark: [Archaeological Survey of India](https://asi.nic.in/pages/WorldHeritageKonarak), [Incredible India](https://www.incredibleindia.gov.in/en/odisha/puri/konark-temple), [Google Arts & Culture](https://artsandculture.google.com/story/QQWBA0GilmjVKA), [The Tribune](https://www.tribuneindia.com/news/archive/travel/the-chariot-of-the-sun-216821)
+- Daulatabad: [Maharashtra Tourism](https://maharashtratourism.gov.in/?p=8191). The route in the game is invented
 
 **AI tools.** This project was built with the help of AI: Claude Code (Anthropic) helped write the code, the drawings, the guides' lines and their translations.

@@ -8,6 +8,11 @@ test("the guide is given every fact and told not to invent", () => {
   for (const f of place.facts.filter((f) => !f.later)) expect(s).toContain(f.text);
   expect(s).toContain("Never invent");
 });
+test("a fact that gives the answer away is kept from the guide until the visitor explains", () => {
+  const fort = findPlace("daulatabad")!, spoiler = fort.facts.find((f) => f.spoils)!.text;
+  for (const s of ["before", "read"] as const) expect(instructions(fort, "en-IN", s)).not.toContain(spoiler);
+  expect(instructions(fort, "en-IN", "after")).toContain(spoiler);
+});
 test("made-up fact ids are dropped", () => {
   const r = readReply(JSON.stringify({ say: "Haan!", understood: "yes", facts: ["clap", "aliens"] }), place);
   expect(r.facts).toEqual(["clap"]);
@@ -96,10 +101,11 @@ test("every place has its own practice hint, in its own three languages", () => 
   }));
   expect(new Set(hints).size).toBe(PLACES.length * 3);
 });
-test("practice answers for Gol Gumbaz and Konark are recognised in five languages, but not the place's own name", () => {
+test("practice answers for the other places are recognised in five languages, but not the place's own name", () => {
   const cases = {
     "gol-gumbaz": [["it runs along the wall", "because it is round", "गोल दीवार की वजह से", "deewar ke saath", "ಗೋಡೆ ಬಾಗಿದೆ", "କାନ୍ଥ ପାଇଁ", "గోడ గుండ్రంగా ఉంది"], ["Gol Gumbaz is big", "गोल गुम्बज़ बड़ा है", "magic", "ಗಾಳಿ"]],
     konark: [["the sun moves", "because of the shadow", "सूरज चलता है", "परछाईं से", "ಸೂರ್ಯನ ನೆರಳು", "ସୂର୍ଯ୍ୟ ଘୁଞ୍ଚେ", "నీడ కదులుతుంది"], ["it is the Sun Temple", "कोणार्क सूर्य मंदिर", "magic", "ଯାଦୁ"]],
+    daulatabad: [["it confuses the enemy", "they get lost", "दुश्मन भटक जाए", "शत्रू अडकतो", "to trap attackers"], ["Daulatabad Fort is old", "magic", "अंधेरा है", "it is a short cut"]],
   };
   for (const [id, [right, wrong]] of Object.entries(cases)) {
     const p = findPlace(id)!;

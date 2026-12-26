@@ -1,10 +1,11 @@
 import { existsSync } from "node:fs";
 import { expect, test } from "vitest";
-import { findPlace, PLACES, voiceOf } from "@/lib/places";
+import { findPlace, mapsLink, PLACES, voiceOf } from "@/lib/places";
 import type { Language } from "@/lib/languages";
 import * as golconda from "@/lib/stories/golconda";
 import * as gumbaz from "@/lib/stories/gol-gumbaz";
 import * as konark from "@/lib/stories/konark";
+import * as daulatabad from "@/lib/stories/daulatabad";
 import { MAX_LINE } from "@/lib/story";
 test("place and fact ids are unique", () => {
   expect(new Set(PLACES.map((p) => p.id)).size).toBe(PLACES.length);
@@ -21,6 +22,7 @@ test("every guide has a voice made for each of their languages, and no two guide
 });
 const STORIES = {
   golconda: { story: golconda, other: golconda.MESSENGER }, "gol-gumbaz": { story: gumbaz, other: gumbaz.FRIEND }, konark: { story: konark, other: {} },
+  daulatabad: { story: daulatabad, other: {} },
 };
 test("the second voice never sounds like the guide", () => {
   for (const [id, { other }] of Object.entries(STORIES))
@@ -51,4 +53,28 @@ test("Konark: a time is understood in the visitor's words", () => {
   for (const words of ["Why is it round?", "nine or three", "मुझे नहीं पता", "who are you", "What is the height of the temple?", "Is this one real?", "Why three hours?", "Do seven horses pull it?", "दोस्त, यह पहिया किसने बनाया?", "मेरे विचार से यह सुंदर है", "ଗୋଟିଏ ପ୍ରଶ୍ନ ଅଛି", "It has 24 wheels", "What happens at nine o'clock?"]) expect(konark.readHour(words), words).toBeNull();
   expect(konark.sameTime(3, 15)).toBe(true);
   expect(konark.sameTime(9, 15)).toBe(false);
+});
+test("every place links to Google Maps with a plain, safe address", () => {
+  for (const p of PLACES) {
+    const u = new URL(mapsLink(p));
+    expect(u.origin + u.pathname).toBe("https://www.google.com/maps/search/");
+    expect(u.searchParams.get("query")).toBe(p.mapsQuery);
+  }
+});
+test("Daulatabad: left and right are understood in many languages", () => {
+  const say = {
+    left: ["Left.", "go left", "Shall we go left?", "बाएँ", "बाएं चलो", "बाईं तरफ़", "लेफ्ट", "उल्टे हाथ", "डावीकडे", "डावीकडे जाऊया.", "ఎడమ", "ಎಡಕ್ಕೆ", "ବାମ", "বাম দিকে", "ડાબી બાજુ", "ਖੱਬੇ", "இடது", "ഇടത്", "bats on the right, so left", "right, no, left", "there are worn steps on the left, so go left", "Not right. Left.", "no, not right, left", "नहीं, बाएँ", "दाएँ नहीं बाएँ", "नाही, डावीकडे", "you are right, go left"],
+    right: ["Right!", "the right one", "दाएँ", "दाएं", "दाहिने चलो", "राइट", "सीधे हाथ", "उजवीकडे", "उजव्या बाजूला", "కుడి", "ಬಲಕ್ಕೆ", "ଡାହାଣ", "ডান দিকে", "જમણી બાજુ", "ਸੱਜੇ", "வலது", "വലത്", "there is light on the right, so right", "I feel air on the right so go right", "go towards the light on the right", "हवा दाईं तरफ़ है, दाएँ चलो", "don't go left, go right"],
+  };
+  for (const [way, list] of Object.entries(say)) for (const w of list) expect(daulatabad.readTurn(w), w).toBe(way);
+  for (const w of ["", "left or right?", "बाएँ या दाएँ?", "डावीकडे की उजवीकडे?", "not left", "What is on the left?", "why right", "the bats are on the right", "that's right", "सीधे चलो", "who are you", "I am scared", "बाएँ नहीं", "You are right, it is dark", "that is right", "I'm right here", "right behind you", "right now", "bats on the right, don't go right"]) expect(daulatabad.readTurn(w), w).toBeNull();
+  for (const w of ["Which way should I go?", "which way?", "left or right?", "किधर जाऊँ?", "कहाँ जाऊँ?", "कुठे जाऊ?", "बाएँ या दाएँ?"]) expect(daulatabad.asksWay(w), w).toBe(true);
+  for (const w of ["Who built this?", "Where are we?", "I am scared"]) expect(daulatabad.asksWay(w), w).toBe(false);
+});
+test("Daulatabad: each clue points the way the route goes", () => {
+  // A clue names one side. Only the bats are a warning, so that turn goes the other way.
+  daulatabad.ROUTE.forEach((way, i) => {
+    const line = daulatabad.LINES[`clue${i + 1}` as daulatabad.DaulatabadLine]["en-IN"], side = /left/.test(line) ? "left" : "right";
+    expect(/bats/.test(line) ? (side === "left" ? "right" : "left") : side).toBe(way);
+  });
 });

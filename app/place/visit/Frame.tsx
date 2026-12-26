@@ -18,10 +18,12 @@ type Props<L extends Language> = {
   scene: ReactNode;
   actions: ReactNode;    // the buttons for this moment
   facts: (Fact & { local?: string })[];
+  /** The real place on Google Maps. */
+  mapUrl: string;
   mock: boolean;
 };
 
-export default function Frame<L extends Language>({ visit, words, begin, who, doing, scene, actions, facts, mock }: Props<L>) {
+export default function Frame<L extends Language>({ visit, words, begin, who, doing, scene, actions, facts, mapUrl, mock }: Props<L>) {
   const { language, phase, voice: v, status } = visit;
   const t = (k: keyof typeof COMMON) => COMMON[k][language];
   const start = visit.begin as (l: Language) => void;
@@ -55,7 +57,8 @@ export default function Frame<L extends Language>({ visit, words, begin, who, do
         ) : phase === "done" ? (
           <div className="end">
             <p className="stamp">{words.stamp}</p>
-            <ul>{facts.map((f) => <li key={f.id}>{f.local ?? f.text} <a href={f.source} target="_blank" rel="noreferrer">{t("source")}</a></li>)}</ul>
+            <div className="known"><ul>{facts.map((f) => <li key={f.id}>{f.local ?? f.text} <a href={f.source} target="_blank" rel="noreferrer">{t("source")}</a></li>)}</ul>
+              <a className="real" href={mapUrl} target="_blank" rel="noreferrer">{t("real")} <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2H10V8M10 2L2 10" /></svg></a></div>
             <div className="acts"><Link className="go" href="/">{t("map")}</Link><button onClick={visit.again}>{t("again")}</button></div>
           </div>
         ) : (

@@ -7,9 +7,9 @@ import { useVisit, type Lines } from "../visit/useVisit";
 import Scene from "./Scene";
 import type { Phase } from "./scene-types";
 
-type Props = { lines: Lines<GumbazLanguage, GumbazLine>; languages: GumbazLanguage[]; facts: Fact[]; mock: boolean };
+type Props = { lines: Lines<GumbazLanguage, GumbazLine>; languages: GumbazLanguage[]; facts: Fact[]; mapUrl: string; mock: boolean };
 
-export default function Play({ lines, languages, facts, mock }: Props) {
+export default function Play({ lines, languages, facts, mapUrl, mock }: Props) {
   const visit = useVisit<Phase, GumbazLanguage, GumbazLine>({
     place: "gol-gumbaz", languages, lines, first: "ready", asks: "why", praise: "yes",
     says: { ready: "ready", heard: "heard", why: "why" },
@@ -35,7 +35,7 @@ export default function Play({ lines, languages, facts, mock }: Props) {
   function jumbled() { visit.act("ready"); visit.say("shout"); }
 
   return (
-    <Frame visit={visit} begin={UI.begin} mock={mock}
+    <Frame visit={visit} begin={UI.begin} mapUrl={mapUrl} mock={mock}
       words={{ title: t("title"), where: t("where"), thinking: t("thinking"), type: t("type"), stamp: t("stamp"), invented: t("invented"), mic: phase === "ready" ? t("mic") : undefined }}
       who={visit.line?.who === "friend" && !visit.status ? t("friend") : t("guide")}
       doing={phase === "whisper" ? t("running") : phase === "shout" ? t("jumble") : undefined}

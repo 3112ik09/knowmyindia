@@ -7,9 +7,9 @@ import { useVisit, type Lines } from "../visit/useVisit";
 import Scene from "./Scene";
 import type { Phase } from "./scene-types";
 
-type Props = { lines: Lines<GolcondaLanguage, LineId>; languages: GolcondaLanguage[]; facts: Fact[]; mock: boolean };
+type Props = { lines: Lines<GolcondaLanguage, LineId>; languages: GolcondaLanguage[]; facts: Fact[]; mapUrl: string; mock: boolean };
 
-export default function Play({ lines, languages, facts, mock }: Props) {
+export default function Play({ lines, languages, facts, mapUrl, mock }: Props) {
   const visit = useVisit<Phase, GolcondaLanguage, LineId>({
     place: "golconda", languages, lines, first: "messenger", asks: "top", praise: "yes",
     says: { messenger: "messenger", road: "road", fail: "fail", dome: "dome", top: "why" },
@@ -30,7 +30,7 @@ export default function Play({ lines, languages, facts, mock }: Props) {
   }
 
   return (
-    <Frame visit={visit} begin={UI.begin} mock={mock}
+    <Frame visit={visit} begin={UI.begin} mapUrl={mapUrl} mock={mock}
       words={{ title: t("title"), where: t("where"), thinking: t("thinking"), type: t("type"), stamp: t("stamp"), invented: t("invented"), mic: phase === "messenger" || phase === "road" || phase === "dome" ? t("micClap") : undefined }}
       who={visit.line?.who === "messenger" && !visit.status ? t("runner") : t("bashir")}
       doing={phase === "clapRoad" ? t("scatter") : phase === "clapDome" ? t("climbing") : undefined}

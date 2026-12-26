@@ -2,19 +2,21 @@ import { z } from "zod";
 import { isLanguage, type Language } from "./languages";
 
 /** One bulbul:v4-flash speaker for each language, from Sarvam's speaker list. A wrong name makes the voice fail. */
-const Voices = z.partialRecord(z.custom<Language>(isLanguage), z.string().regex(/^[a-z]+_(te|kn|or|hi|en)_[a-z_]+$/));
-const Fact = z.object({ id: z.string(), text: z.string().min(10), source: z.url(), /** Happened after the guide's time, so only the last screen shows it. */ later: z.literal(true).optional() });
+const Voices = z.partialRecord(z.custom<Language>(isLanguage), z.string().regex(/^[a-z]+_(te|kn|or|mr|hi|en)_[a-z_]+$/));
+const Fact = z.object({ id: z.string(), text: z.string().min(10), source: z.url(), /** Happened after the guide's time, so only the last screen shows it. */ later: z.literal(true).optional(), /** Gives away the answer, so the guide learns it only when the visitor is explaining. */ spoils: z.literal(true).optional() });
 export const Place = z.object({
   id: z.string().regex(/^[a-z-]+$/),
   name: z.string(),
   city: z.string(),
   doThis: z.string(),
+  /** What to look for on Google Maps. Open the link and check it before changing this. */
+  mapsQuery: z.string(),
   ready: z.boolean(),
   /** The guide's own language comes first. */
   languages: z.array(z.custom<Language>(isLanguage)).length(3),
   guide: z.object({ name: z.string(), role: z.string(), invented: z.literal(true), voices: Voices }),
   question: z.string(),
-  /** Konark only: what the visitor is doing between trying it and explaining it. */
+  /** For places with a "read" stage: what the visitor is doing then, and how the guide should reply. */
   reading: z.string().optional(),
   /** What a correct explanation must contain, in plain words. */
   answer: z.string(),
@@ -28,11 +30,12 @@ const gumbaz = "https://incredibleindia.gov.in/en/karnataka/vijayapura/gol-gumba
 const gumbazAsi = "https://www.asidharwadcircle.in/monument/the-gol-gumbaz/";
 const gumbazSound = "https://www.sonicwonders.org/gol-gumbaz-mausoleum-bijapur-india/";
 const konark = "https://www.incredibleindia.gov.in/en/odisha/puri/konark-temple";
+const daulatabad = "https://maharashtratourism.gov.in/?p=8191";
 const arts = "https://artsandculture.google.com/story/QQWBA0GilmjVKA";
 
 export const PLACES: Place[] = z.array(Place).parse([
   {
-    id: "golconda", name: "Golconda Fort", city: "Hyderabad, Telangana", doThis: "Clap at the gate", ready: true,
+    id: "golconda", name: "Golconda Fort", city: "Hyderabad, Telangana", doThis: "Clap at the gate", ready: true, mapsQuery: "Golconda Fort, Hyderabad, Telangana",
     languages: ["te-IN", "hi-IN", "en-IN"],
     guide: {
       name: "Bashir", role: "a guard at the outer gate, around 1590", invented: true,
@@ -49,7 +52,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "gol-gumbaz", name: "Gol Gumbaz", city: "Vijayapura, Karnataka", doThis: "Whisper to the wall", ready: true,
+    id: "gol-gumbaz", name: "Gol Gumbaz", city: "Vijayapura, Karnataka", doThis: "Whisper to the wall", ready: true, mapsQuery: "Gol Gumbaz, Vijayapura, Karnataka",
     languages: ["kn-IN", "hi-IN", "en-IN"],
     guide: {
       name: "Fatima", role: "a caretaker in the whispering gallery, today", invented: true,
@@ -66,13 +69,13 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "konark", name: "Konark Sun Temple", city: "Konark, Odisha", doThis: "Move the sun", ready: true,
+    id: "konark", name: "Konark Sun Temple", city: "Konark, Odisha", doThis: "Move the sun", ready: true, mapsQuery: "Konark Sun Temple, Konark, Odisha",
     languages: ["od-IN", "hi-IN", "en-IN"],
     guide: {
       name: "Madhav", role: "a stone carver in Odisha, today", invented: true,
       voices: { "od-IN": "prasanta_or_documentary", "hi-IN": "mahesh_hi_documentary", "en-IN": "sarang_en_narration" },
     },
-    reading: "The visitor has moved the sun and stopped it. You asked them what time the shadow on the wheel shows. Shadow on the left is morning, straight down is noon, and each wide spoke is three hours. You cannot see the shadow, so do not tell them the time or say if a time is right.",
+    reading: "The visitor has moved the sun and stopped it. You asked them what time the shadow on the wheel shows. Shadow on the left is morning, straight down is noon, and each wide spoke is three hours. You cannot see the shadow, so do not tell them the time or say if a time is right. End your reply by asking them again what time it shows.",
     question: "This wheel never turns, so how can it show the time?",
     answer: "The sun moves across the sky, so the shadow on the wheel moves too, and where the shadow falls shows the time. Saying only that there is a shadow, without saying that it moves or that the sun moves, is only partly right.",
     facts: [
@@ -83,6 +86,24 @@ export const PLACES: Place[] = z.array(Place).parse([
       { id: "spokes", text: "The wheel has eight wide spokes, and the old Indian day had eight parts of three hours each.", source: "https://www.tribuneindia.com/news/archive/travel/the-chariot-of-the-sun-216821" },
     ],
   },
+  {
+    id: "daulatabad", name: "Daulatabad Fort", city: "Near Chhatrapati Sambhajinagar, Maharashtra", doThis: "Find your way in the dark", ready: true, mapsQuery: "Daulatabad Fort",
+    languages: ["mr-IN", "hi-IN", "en-IN"],
+    guide: {
+      name: "Tukaram", role: "an old guard of the dark passage", invented: true,
+      voices: { "mr-IN": "mukul_mr_stories", "hi-IN": "mukul_hi_suspense", "en-IN": "rustom_en_suspense" },
+    },
+    reading: "The visitor is walking through the dark passage with you and must say left or right at each turn. You have just given them a clue. You want them to work it out from the clue, so never tell them which way to go, and never say if a way is right. If they ask what the passage is for, say you will ask them that at the other end. Do not ask them anything: you will say the clue again yourself, right after this reply.",
+    question: "Why would a fort want a dark passage full of turns?",
+    answer: "Enemies cannot see and do not know the turns, so they get confused, slow down and can be trapped. The guards know the way. Any ONE of these is enough for \"yes\", with nothing more needed: enemies get lost, confused, slowed down, stuck or trapped. Saying only that it is dark, or only that it protects the fort, is \"partly\". Any other purpose, such as keeping cool or being a short cut, is \"no\". Unless they are right, do not say what the dark or the turns do to anyone, and do not say that the passage confuses, traps, hides or stops. Ask them who might come in here without a guide.",
+    facts: [
+      { id: "passage", text: "The dark passage, called Andheri, was made to confuse and trap attackers.", source: daulatabad, spoils: true },
+      { id: "turns", text: "The passage is dark and full of turns.", source: daulatabad },
+      { id: "names", text: "The fort was once known as Deogiri.", source: daulatabad },
+    ],
+  },
 ]);
+/** A plain Google Maps link. It needs no key. */
+export const mapsLink = (p: Place) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.mapsQuery)}`;
 export const findPlace = (id: string) => PLACES.find((p) => p.id === id);
 export const voiceOf = (p: Place, language: Language) => p.guide.voices[language];

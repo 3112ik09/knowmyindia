@@ -26,6 +26,8 @@ export type VisitOptions<P extends string, L extends Language, Id extends string
   asks: P;
   /** Moments, besides `asks`, that are not "before". */
   stage?: Partial<Record<P, Stage>>;
+  /** Moments where the guide says his line again after answering something else, because the visitor needs it. */
+  repeats?: (p: P) => boolean;
   /** The guide's line for a right answer. */
   praise: Id;
   want: (p: P) => VoiceOptions["want"];
@@ -68,8 +70,8 @@ export function useVisit<P extends string, L extends Language, Id extends string
     onSpeech: (words, heard) => {
       // Words from an earlier moment must not count as the answer to a question asked since.
       if (spokeIn.current !== phaseNow.current) return;
-      // The visitor chose to speak another of the guide's languages, so the guide follows.
-      const l = o.languages.find((x) => x === heard);
+      // The visitor chose to speak another of the guide's languages, so the guide follows. One word, such as "left", is too little to tell.
+      const l = /\s/.test(words.trim()) && o.languages.find((x) => x === heard);
       if (l) choose(l);
       ask(words);
     },
@@ -138,7 +140,8 @@ export function useVisit<P extends string, L extends Language, Id extends string
         if (phaseNow.current !== o.asks) setPhase(o.asks); // explained before being asked
         lastId.current = o.praise; setDone(true);
       }
-      if ((await say(a.line)) === "done") moveOn();
+      const p = phaseNow.current;
+      if ((await say(a.line)) === "done" && !moveOn() && phaseNow.current === p && lastId.current && o.repeats?.(p)) void sayId(lastId.current);
     } catch {
       if (asking.current !== mine || (mine.signal.aborted && mine.signal.reason !== "slow")) return;
       setThinking(false); moveOn();

@@ -28,8 +28,8 @@ const before = (place: Place) => `The visitor has not made it work yet. What the
 Answer what they said, then nudge them to try it. Do not explain why it works, and do not hint at the reason. If they ask why, say they will find out by trying.
 "understood" is always "not_an_answer".`;
 
-const read = (place: Place) => `${place.reading}
-Answer what they said, then ask them again to read the time. Do not explain why it works.
+const read = (place: Place) => `Answer what they said, in a few words. Do not explain why it works.
+${place.reading}
 "understood" is always "not_an_answer".`;
 
 const after = (place: Place) => `The visitor has just made it work. You asked them: "${place.question}"
@@ -49,7 +49,7 @@ Speak ${LANGUAGES[language]}, whatever language the visitor uses. Warm and a lit
 "say" is spoken aloud: one or two short sentences, at most 20 words in total. No lists, no symbols, no emoji.
 Respond to what the visitor actually said. Pick up a word or idea of theirs. Never give a reply that would fit any message.
 You know ONLY these facts:
-${place.facts.filter((f) => !f.later).map((f) => `[${f.id}] ${f.text}`).join("\n")}
+${place.facts.filter((f) => !f.later && (stage === "after" || !f.spoils)).map((f) => `[${f.id}] ${f.text}`).join("\n")}
 If you are asked anything else, say in character that you do not know. Never invent dates, names or numbers.
 ${stage === "after" ? after(place) : stage === "read" && place.reading ? read(place) : before(place)}
 In "facts", list the ids of the facts you used, or an empty list.
@@ -102,6 +102,7 @@ type Practice = {
   right: RegExp;
   /** The fact shown with a right answer. */ fact: string;
   says: Partial<Record<Language, { yes: string; no: string }>>;
+  /** Said while the visitor is in the "read" stage. */ read?: Partial<Record<Language, string>>;
 };
 const PRACTICE: Record<string, Practice> = {
   golconda: {
@@ -134,6 +135,26 @@ const PRACTICE: Record<string, Practice> = {
       "hi-IN": { yes: "हाँ, यही बात है! सूरज चलता है, तो पहिये पर छाया भी चलती है।", no: "अच्छा, ऐसा लगता है? पर सोचो, दिन भर आसमान में क्या चलता है?" },
       "od-IN": { yes: "ହଁ, ସେଇଆ! ସୂର୍ଯ୍ୟ ଘୁଞ୍ଚିଲେ ଚକ ଉପରେ ଛାଇ ବି ଘୁଞ୍ଚେ।", no: "ସେମିତି ଲାଗିଲା? କିନ୍ତୁ ଭାବ, ଦିନସାରା ଆକାଶରେ କ'ଣ ଚାଲେ?" },
     },
+    read: {
+      "en-IN": "Good question! But first, look at the shadow. What time is it?",
+      "hi-IN": "अच्छा सवाल! पर पहले छाया देखो। कितने बजे हैं?",
+      "od-IN": "ଭଲ ପ୍ରଶ୍ନ! କିନ୍ତୁ ଆଗେ ଛାଇକୁ ଦେଖ। କେତେ ବାଜିଛି?",
+    },
+  },
+  daulatabad: {
+    heard: "It confuses the enemy, so they get lost",
+    right: /\b(confus\w*|trap(s|ped)?|lost|lose|stuck|slow(s|ed|er)?|enem(y|ies)|attackers?|dushman|shatru|bhatak\w*)\b|दुश्मन|शत्र[ुू]|हमलावर|हल्लेखोर|भटक|उलझ|फँस|फंस|जाल|गोंधळ|अडक|सापळ|हरव|శత్రు|ಶತ್ರು|ଶତ୍ରୁ/i,
+    fact: "passage",
+    says: {
+      "en-IN": { yes: "Yes! Here, not knowing the way was the trap.", no: "Think of an enemy who comes here without a guide." },
+      "hi-IN": { yes: "हाँ! रास्ता न जानना ही यहाँ का जाल था।", no: "सोचो, कोई दुश्मन बिना गाइड के यहाँ आए तो?" },
+      "mr-IN": { yes: "हो! इथे रस्ता माहीत नसणं हाच सापळा होता.", no: "इथे वाटाड्याशिवाय येणाऱ्या शत्रूचा विचार कर." },
+    },
+    read: {
+      "en-IN": "Good question! But first, tell me: left or right?",
+      "hi-IN": "अच्छा सवाल! पर पहले बताओ, बाएँ या दाएँ?",
+      "mr-IN": "चांगला प्रश्न! पण आधी सांग, डावीकडे की उजवीकडे?",
+    },
   },
 };
 const TRY_FIRST: Record<Language, string> = {
@@ -142,15 +163,11 @@ const TRY_FIRST: Record<Language, string> = {
   "te-IN": "మంచి ప్రశ్న! ముందు చేసి చూడు, నీకే తెలుస్తుంది.",
   "kn-IN": "ಒಳ್ಳೆಯ ಪ್ರಶ್ನೆ! ಮೊದಲು ಮಾಡಿ ನೋಡು.",
   "od-IN": "ଭଲ ପ୍ରଶ୍ନ! ଆଗେ କରି ଦେଖ।",
-};
-const READ_FIRST: Partial<Record<Language, string>> = {
-  "en-IN": "Good question! But first, look at the shadow. What time is it?",
-  "hi-IN": "अच्छा सवाल! पर पहले छाया देखो। कितने बजे हैं?",
-  "od-IN": "ଭଲ ପ୍ରଶ୍ନ! କିନ୍ତୁ ଆଗେ ଛାଇକୁ ଦେଖ। କେତେ ବାଜିଛି?",
+  "mr-IN": "चांगला प्रश्न! आधी करून बघ, मग तुलाच समजेल.",
 };
 export const practiceWords = (place: Place) => PRACTICE[place.id].heard;
 export function mockReply(place: Place, language: Language, text: string, stage: Stage): Reply {
-  if (stage !== "after") return { say: (stage === "read" && READ_FIRST[language]) || TRY_FIRST[language], understood: "not_an_answer", facts: [] };
+  if (stage !== "after") return { say: (stage === "read" && PRACTICE[place.id].read?.[language]) || TRY_FIRST[language], understood: "not_an_answer", facts: [] };
   const p = PRACTICE[place.id], says = p.says[language]!; // a test checks that every place has its three languages
   // Some Indian letters can be written in two ways, so both sides use the same one.
   return new RegExp(p.right.source.normalize("NFC"), "i").test(text.normalize("NFC")) ? { say: says.yes, understood: "yes", facts: [p.fact] } : { say: says.no, understood: "no", facts: [] };
