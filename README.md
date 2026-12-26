@@ -8,10 +8,12 @@ Made for the Sarvam Year-End Hackathon, track "Learn a New Skill".
 
 ## Run it
     npm install
-    cp .env.example .env.local
     npm run dev
 
-It starts in mock mode, with prewritten replies and no Sarvam calls. To use the real voice, add your key to `.env.local` and set `SARVAM_MOCK=0`.
+It starts in mock mode, with prewritten replies and no Sarvam calls. To use the real voice, make a file called `.env.local` with these two lines. Git ignores it.
+
+    SARVAM_API_KEY=your key
+    SARVAM_MOCK=0
 
 ## What Sarvam does
 - **Saaras v4** hears the visitor

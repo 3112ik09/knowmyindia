@@ -2,7 +2,9 @@ node_modules
 .next
 .vercel
 .env*
-!.env.example
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+# Notes stay on this computer. Only the README is shared.
+*.md
+!/README.md
