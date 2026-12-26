@@ -39,7 +39,11 @@ export function kitFor(language: Language): Kit {
 }
 /** The places whose words are in content/. */
 export type StoryId = keyof Content["places"];
-type Heard = { reason: string[]; near: string[] };
+/** `repeats`: words that only say our question back. They count for nothing, unless one of `adds` is there too. */
+export type Heard = { reason: string[]; near: string[]; repeats?: string[]; adds?: string[] };
 /** The telling words of a place in every open language, because a visitor may answer in another one. */
-export const heardWords = (place: string) => { const all = openLanguages().map((l) => (CONTENT[l]![place as StoryId] as { heard?: Heard } | undefined)?.heard ?? { reason: [], near: [] }); return { reason: all.flatMap((h) => h.reason), near: all.flatMap((h) => h.near) }; };
+export const heardWords = (place: string) => {
+  const all = openLanguages().map((l) => (CONTENT[l]![place as StoryId] as { heard?: Heard } | undefined)?.heard), join = (k: keyof Heard) => all.flatMap((h) => h?.[k] ?? []);
+  return { reason: join("reason"), near: join("near"), repeats: join("repeats"), adds: join("adds") };
+};
 export const languageOfTag = (tag: unknown) => openLanguages().find((l) => GUIDES[l]!.tag === tag);

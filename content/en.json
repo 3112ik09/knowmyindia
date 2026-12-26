@@ -505,6 +505,20 @@
         "did not hit",
         "didn't hit",
         "not hit"
+      ],
+      "repeats": [
+        "lean",
+        "tilt",
+        "slant"
+      ],
+      "adds": [
+        "fall",
+        "fell",
+        "tomb",
+        "land",
+        "hit",
+        "touch",
+        "building"
       ]
     }
   }

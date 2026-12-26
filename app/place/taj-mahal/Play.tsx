@@ -20,6 +20,7 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
     place: "taj-mahal", kit, first: "arrive" as Phase, asks: "why", praise: "yes",
     says: { arrive: "arrive", greet: "greet", choose: "choose", fellIn: "fellIn", fellAny: "fellAny", safe: "safe", why: "why" },
     next: { arrive: "greet", greet: "choose", fellIn: "choose", fellAny: "choose", safe: "why" },
+    stage: { greet: "read", choose: "read", fellIn: "read", fellAny: "read" },
     want: (p) => (p === "shake" ? "nothing" : "talk"),
     onWords: (words): boolean => { const way = choosing(visit.phaseNow.current) ? readLean(words) : null; if (way) stand(way); return !!way; },
   });

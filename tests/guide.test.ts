@@ -205,8 +205,12 @@ test("Taj Mahal: a safe tomb is only half the answer, and the guide never states
     expect(settle(r("yes", true), right, [], heard)).toEqual({ understood: "yes", ready: null });
     expect(settle(r("partly", true), right, [], heard)).toEqual({ understood: "yes", ready: "yes" });
     expect(settle(r("yes", false), half, [], heard)).toEqual({ understood: "partly", ready: "close" });
+    expect(settle(r("yes", true), l === "en-IN" ? "because they leaned outward" : "क्योंकि मीनारें बाहर झुकी थीं", [], heard).understood).toBe("partly"); // only our question again
+    expect(settle(r("yes", true), l === "en-IN" ? "they lean out so they miss the tomb" : "बाहर झुकी थीं इसलिए मकबरे से नहीं टकराईं", [], heard).understood).toBe("yes");
     expect(settle(r("no", false, right), wrong, [], heard)).toEqual({ understood: "no", ready: "hint" }); // the model gave it away
     expect(lines).toHaveProperty("close");
+    const say = (asks: boolean) => readReply(JSON.stringify({ asks, reason: false, say: "Hmm.", understood: "partly", facts: [] }), findPlace("taj-mahal")!, "after", l).understood;
+    expect([say(true), say(false)]).toEqual(["not_an_answer", "partly"]); // a question gets its answer, not a hint
   }
   for (const s of ["before", "after"] as const) expect(instructions(findPlace("taj-mahal")!, "en-IN", s)).toContain("have not found proof");
   expect(instructions(findPlace("taj-mahal")!, "en-IN", "before")).not.toContain(findPlace("taj-mahal")!.answer);
