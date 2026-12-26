@@ -71,7 +71,7 @@ Every word the visitor sees or hears is in `content/`, one file for each languag
 
 Both scripts need a Sarvam key and Node 22.18 or newer. A language that is not in `lib/languages.ts` needs a line there too, and a new script needs a font in `app/layout.tsx`. The plain words for yes, no, left, right and so on are in `lib/stories/`.
 
-**A language stays closed on the public site until a speaker has read it.** Until then it opens only in development and in preview builds. Hindi and English are open now. Tamil, Telugu and Kannada are waiting for a speaker.
+**A new language stays closed on the public site until its words are approved**, with `"checked": true`. Until then it opens only in development and in preview builds. All five languages are open now. If a line sounds wrong in yours, please open an issue.
 
 ## What is real
 The guides are invented characters, and so are the stories in the games. The app says so. The history and science are real, and [SOURCES.md](SOURCES.md) lists where they come from.
