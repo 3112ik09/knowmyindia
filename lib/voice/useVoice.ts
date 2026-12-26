@@ -57,7 +57,7 @@ export function useVoice(o: VoiceOptions) {
         text = String(d.text ?? "").trim(); language = d.language ?? null;
       } catch { why = "error"; }
       clearTimeout(slow);
-      if (sending !== mine) return; // the page was closed
+      if (sending !== mine) return; // the page was closed, or the visitor went on talking
       sending = null; setVisitor(null);
       if (text) now.current.onSpeech(text, language); else now.current.onSpeechFailed(why);
     }
@@ -68,7 +68,7 @@ export function useVoice(o: VoiceOptions) {
       onClap: () => now.current.onClap(),
       onWhisper: () => { whispered.current = true; now.current.onWhisper?.(); },
       onShout: () => { whispered.current = true; now.current.onShout?.(); },
-      onSpeechStart: () => { player.stop(); setVisitor("hearing"); now.current.onSpeechStart(); },
+      onSpeechStart: () => { sending?.abort(); sending = null; player.stop(); setVisitor("hearing"); now.current.onSpeechStart(); },
       onSpeech: (wav) => { void send(wav); },
       onNothing: () => { setVisitor(null); now.current.onSpeechFailed("silent"); },
     });

@@ -21,7 +21,7 @@ const TRAVEL_MS = 600;
 const watchStamps = (changed: () => void) => { window.addEventListener("storage", changed); return () => window.removeEventListener("storage", changed); };
 const stampList = () => readStamps().join(" ");
 
-export default function IndiaMap({ kit, places, children }: { kit: Kit; places: MapPlace[]; children: ReactNode }) {
+export default function IndiaMap({ kit, mock, places, children }: { kit: Kit; mock: boolean; places: MapPlace[]; children: ReactNode }) {
   const { guide, words, lines, language } = kit, t = words.common;
   const router = useRouter();
   const done = useSyncExternalStore(watchStamps, stampList, () => "").split(" ");
@@ -29,6 +29,8 @@ export default function IndiaMap({ kit, places, children }: { kit: Kit; places: 
   const [offered, setOffered] = useState<string | null>(null);
   const [line, setLine] = useState<SignedLine | null>(null);
   const [note, setNote] = useState("");
+  const [heard, setHeard] = useState(""); // shown while the guide thinks, so a wrong word is easy to notice
+  const unanswered = useRef(""); // said, but the visitor went on talking before the reply came
   const [thinking, setThinking] = useState(false);
   const [offer, setOffer] = useState<Language | null>(null);
   const [settling, setSettling] = useState(false); // a double tap on "somewhere else" must not skip a place
@@ -40,7 +42,10 @@ export default function IndiaMap({ kit, places, children }: { kit: Kit; places: 
     onClap() {},
     onSpeechStart: () => { asking.current?.abort(); setThinking(false); setNote(""); },
     onSpeech: (said) => void answer(said),
-    onSpeechFailed: (why) => setNote(why === "silent" ? t.noHear : t.broken),
+    onSpeechFailed: (why) => {
+      if (why === "silent" && unanswered.current) return void answer(""); // it was only a noise, so ask again
+      unanswered.current = ""; setNote(why === "silent" ? t.noHear : t.broken);
+    },
   });
   const say = (id: string) => { setNote(""); setLine(lines[id]); void v.say(lines[id]); };
   function suggest(id: string | null, otherwise: string) { offeredNow.current = id; setOffered(id); setSettling(true); clearTimeout(settle.current); settle.current = window.setTimeout(() => setSettling(false), 450); say(id ? `go-${id}` : otherwise); }
@@ -68,7 +73,7 @@ export default function IndiaMap({ kit, places, children }: { kit: Kit; places: 
   // A note covers the suggestion, so it goes away again, as it does at a place.
   useEffect(() => { if (!note) return; const x = setTimeout(() => setNote(""), 4500); return () => clearTimeout(x); }, [note]);
 
-  const quiet = () => { asking.current?.abort(); setThinking(false); v.cancel(); v.unlock(); };
+  const quiet = () => { asking.current?.abort(); unanswered.current = ""; setThinking(false); v.cancel(); v.unlock(); };
   function travel(id: string) {
     if (going) return;
     quiet(); v.stop(); v.closeMic();
@@ -83,11 +88,13 @@ export default function IndiaMap({ kit, places, children }: { kit: Kit; places: 
   }
   async function answer(said: string) {
     const mine = (asking.current = new AbortController()), slow = setTimeout(() => mine.abort("slow"), 14_000);
-    setThinking(true); setOffer(null);
+    const all = (unanswered.current = `${unanswered.current} ${said}`.trim().slice(-400));
+    setHeard(all); setThinking(true); setOffer(null);
     try {
-      const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, signal: mine.signal, body: JSON.stringify({ map: true, text: said.slice(0, 400), language, offered: offeredNow.current }) });
+      const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, signal: mine.signal, body: JSON.stringify({ map: true, text: all, language, offered: offeredNow.current }) });
       const a: { do: "visit" | "next" | "unclear"; place: string | null; speaks?: Language } = await r.json();
       if (asking.current !== mine) return;
+      unanswered.current = "";
       if (!r.ok) throw new Error();
       setThinking(false);
       if (a.speaks && kit.offers[a.speaks]) setOffer(a.speaks);
@@ -96,7 +103,7 @@ export default function IndiaMap({ kit, places, children }: { kit: Kit; places: 
       else say("unclear");
     } catch {
       if (asking.current !== mine || (mine.signal.aborted && mine.signal.reason !== "slow")) return;
-      setThinking(false); setNote(t.broken);
+      unanswered.current = ""; setThinking(false); setNote(t.broken);
     } finally { clearTimeout(slow); }
   }
 
@@ -133,19 +140,19 @@ export default function IndiaMap({ kit, places, children }: { kit: Kit; places: 
       <section className="mm-guide">
         <svg viewBox="-34 -122 82 124" aria-hidden="true"><Figure who={guide.theme} pose={offered ? "show" : "rest"} talking={talking} /></svg>
         <div>
-          <p className="mm-words" aria-live="polite">{v.state === "hearing" ? t.hearing : thinking || v.state === "thinking" ? t.thinking : note || line?.text}</p>
+          <p className="mm-words" aria-live="polite">{v.state === "hearing" ? t.hearing : thinking ? `“${heard}”` : v.state === "thinking" ? t.thinking : note || line?.text}</p>
           {v.mic === "refused" && <p className="mm-refused">{words.map.micNo}</p>}
           <div className="mm-acts" data-settling={settling} onKeyDown={(e) => { if (e.repeat && e.key === "Enter") e.preventDefault(); }}>
             {offered && <><button className="go" onClick={() => travel(offered)}>{words.map.yes}</button><button onClick={() => { quiet(); next(); }}>{words.map.no}</button></>}
             {v.state === "hearing" ? <button className="mic on" onClick={v.finishSpeech}>{t.stopSpeak}</button>
               : v.mic === "on" ? <button className="mic on" aria-pressed="true" onClick={v.closeMic}>{t.micOn}</button>
-              : v.mic === "refused" ? null
+              : mock || v.mic === "refused" ? null
               : <button className="mic" disabled={v.mic === "asking"} onClick={() => { v.unlock(); v.stop(); void v.openMic(); }}>{t.speak}</button>}
             {offer && <Link className="other" lang={kit.offers[offer]!.tag} href={`/?lang=${kit.offers[offer]!.tag}`}>{kit.offers[offer]!.ask}</Link>}
           </div>
         </div>
       </section>
-      <p className="mm-credit">{words.map.credit}</p>
+      <p className="mm-credit">{mock && <strong>{t.practice} </strong>}{words.map.credit}</p>
     </main>
   );
 }

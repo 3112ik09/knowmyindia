@@ -60,7 +60,7 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
   const guard = () => { setSettling(true); clearTimeout(settle.current); settle.current = setTimeout(() => setSettling(false), 450); };
   const setPhase = (p: Phase) => { phaseNow.current = p; setPhaseState(p); guard(); };
   const setDone = (s: boolean) => { setSolved(s); guard(); };
-  const hush = () => { asking.current?.abort(); setThinking(false); };
+  const hush = (why?: "more") => { asking.current?.abort(why); setThinking(false); };
 
   const v = useVoice({
     place: o.place, language,
@@ -68,7 +68,7 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
     onClap: () => o.onClap?.(),
     onWhisper: () => o.onWhisper?.(),
     onShout: () => o.onShout?.(),
-    onSpeechStart: () => { spokeIn.current = phaseNow.current; hush(); setNote(""); },
+    onSpeechStart: () => { spokeIn.current = phaseNow.current; hush("more"); setNote(""); },
     onSpeech: (words) => {
       // Words from an earlier moment must not count as the answer to a question asked since.
       if (spokeIn.current !== phaseNow.current) return;
@@ -136,6 +136,8 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
       const p = phaseNow.current;
       if ((await say(a.line)) === "done" && !moveOn() && phaseNow.current === p && lastId.current && o.repeats?.(p)) void sayId(lastId.current);
     } catch {
+      // They went on talking before the reply came, so the first part still counts.
+      if (mine.signal.reason === "more") earlier.current = [...earlier.current, words].slice(-6);
       if (asking.current !== mine || (mine.signal.aborted && mine.signal.reason !== "slow")) return;
       setThinking(false); moveOn();
       setNote(o.kit.words.common.broken);

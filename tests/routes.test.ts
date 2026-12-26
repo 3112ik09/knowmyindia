@@ -77,3 +77,8 @@ test("listen sends the visitor's own language, and refuses one without a guide",
   expect((f.mock.calls[0][1].body as FormData).get("language_code")).toBe("hi-IN");
   form.set("language", "od-IN"); expect((await listen(post(form))).status).toBe(400);
 });
+test("in practice mode the map never makes up a yes", async () => {
+  vi.stubEnv("SARVAM_MOCK", "1");
+  const form = new FormData(); form.append("place", "map"); form.append("language", "en-IN"); form.append("audio", new Blob([new Uint8Array(4000)], { type: "audio/wav" }));
+  expect(await (await listen(post(form))).json()).toMatchObject({ text: "", mock: true });
+});

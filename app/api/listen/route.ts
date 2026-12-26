@@ -15,7 +15,8 @@ export async function POST(req: Request) {
   const place = findPlace(id);
   if (!(audio instanceof Blob) || !(place || id === "map") || audio.size < 500 || audio.size > 3_000_000) return problem("I could not use that recording.", 400);
   if (language !== undefined && !(isLanguage(language) && isOpen(language))) return problem("No guide speaks that language.", 400);
-  if (isMock()) return Response.json({ text: place ? practiceWords(place) : "Yes", language: "en-IN", mock: true });
+  // Practice mode cannot hear. The map has no mic then, because a made-up answer would send the visitor somewhere they did not ask for.
+  if (isMock()) return Response.json({ text: place ? practiceWords(place) : "", language: "en-IN", mock: true });
   const names = language ? CONTENT[language]!.places : undefined;
   const expect = !place ? Object.values(names ?? {}).map((p) => p.name) : names ? [names[place.id as keyof typeof names].name, GUIDES[language!]!.name] : [place.name];
   try {

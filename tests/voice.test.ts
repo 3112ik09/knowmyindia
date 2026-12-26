@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Detector, FRAME_MS, measure, type Heard, type Want } from "@/lib/voice/detect";
+import { Ear } from "@/lib/voice/ear";
 import { Player, readingTime } from "@/lib/voice/player";
 import { toWav } from "@/lib/voice/wav";
 import { voiced } from "@/lib/voice/whisper";
@@ -67,6 +68,9 @@ describe("the detector", () => {
     expect(h.map((x) => x.heard)).toEqual(["speech", "silence"]);
     expect(h[0].at - 1000).toBeGreaterThanOrEqual(240); expect(h[0].at - 1000).toBeLessThan(450);
     expect(h[1].at - 3000).toBeGreaterThan(1000); expect(h[1].at - 3000).toBeLessThan(1300);
+  });
+  test("a soft voice, or one far from the phone, is heard to its end", () => {
+    expect(names("talk", [room(1000), talk(3000, 0.015), room(1800)])).toEqual(["speech", "silence"]);
   });
   test("a short word is not an interruption, and a pause inside a sentence does not end it", () => {
     expect(names("talk", [room(1000), talk(190), room(1500)])).toEqual([]);
@@ -141,6 +145,20 @@ describe("waiting for a whisper", () => {
   test("a whisper means nothing to the other moments", () => {
     for (const want of ["clap", "talk", "nothing"] as const) expect(names(want, [room(1000), whisper(950), room(1500)])).not.toContain("whisper");
   });
+});
+
+test("when the visitor goes on talking before the first part is text, both parts are handed over as one", async () => {
+  let busy = false;
+  const sent: Blob[] = [], nothing = () => {};
+  const ear = new Ear({ want: () => "talk", guide: () => false, busy: () => busy, onMic: nothing, onClap: nothing, onWhisper: nothing, onShout: nothing, onNothing: nothing,
+    onSpeechStart: () => { busy = false; }, onSpeech: (wav) => { sent.push(wav); busy = true; } });
+  const hearAll = (s: Float32Array) => { for (let i = 0; i + 960 <= s.length; i += 960) (ear as unknown as { hear(x: Float32Array): void }).hear(s.slice(i, i + 960)); };
+  const seconds = (b: Blob) => (b.size - 44) / 32000;
+  hearAll(room(1000)); hearAll(talk(2000)); hearAll(room(1500)); hearAll(talk(1000)); hearAll(room(1500));
+  expect(sent.length).toBe(2);
+  expect(seconds(sent[1]) - seconds(sent[0])).toBeGreaterThan(2);
+  busy = false; hearAll(talk(1000)); hearAll(room(1500)); // the first two were answered, so this is new
+  expect(seconds(sent[2])).toBeLessThan(seconds(sent[0]));
 });
 
 test("speech becomes a 16 kHz mono WAV file, and quiet speech is turned up", async () => {

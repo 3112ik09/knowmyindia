@@ -5,7 +5,7 @@ import { voiced } from "./whisper";
 
 export type Mic = "off" | "asking" | "on" | "refused";
 const MAX_MS = 25_000;
-const BEFORE_MS = 700; // kept from before the detection, so the first word is not lost
+const BEFORE_MS = 1300, BEFORE_OVER_GUIDE_MS = 700; // kept from before the detection, so the first word is not lost. A soft voice is noticed late.
 const AFTER_GUIDE_MS = 250; // the guide's echo in the room
 
 // Runs in the browser's audio thread and passes the raw sound on, 20 ms at a time.
@@ -25,7 +25,7 @@ export type EarEvents = {
   want: () => Want;
   /** The guide's voice is coming out of the speakers. */
   guide: () => boolean;
-  /** A recording is still being turned into text, so do not start another. */
+  /** A recording is still being turned into text. If the visitor goes on talking, both parts are handed over as one. */
   busy: () => boolean;
   onMic: (m: Mic) => void;
   onClap: () => void;
@@ -45,6 +45,8 @@ export class Ear {
   private rate = 48000;
   private kept: Float32Array[] = []; // the last 25 seconds, in pieces of 20 ms
   private from = 0;                  // how many pieces the current speech has
+  private sent: Float32Array[] = [];  // the speech handed over last
+  private first: Float32Array[] = []; // the part before a pause, when the visitor went on talking
   private lastGuide = 0;
   private wanted: Want = "nothing";
 
@@ -109,21 +111,21 @@ export class Ear {
       voice = voiced(both, this.rate);
     }
     for (let i = 0; i + this.frame <= sound.length; i += this.frame) {
-      const heard = this.detector.push({ ...measure(sound.subarray(i, i + this.frame), this.rate), voiced: voice }, this.on.busy() ? "nothing" : this.on.want(), guide);
+      const heard = this.detector.push({ ...measure(sound.subarray(i, i + this.frame), this.rate), voiced: voice }, this.on.busy() && want !== "talk" ? "nothing" : this.on.want(), guide);
       if (heard === "clap") this.on.onClap();
       if (heard === "whisper") this.on.onWhisper();
       if (heard === "shout") this.on.onShout();
-      if (heard === "speech") { this.from = Math.min(BEFORE_MS / 20, this.kept.length); this.on.onSpeechStart(); }
+      if (heard === "speech") { this.first = this.on.busy() ? this.sent : []; this.from = Math.min((guide ? BEFORE_OVER_GUIDE_MS : BEFORE_MS) / 20, this.kept.length); this.on.onSpeechStart(); }
       if (heard === "silence") this.hand();
     }
-    if (this.detector.hearing && this.from >= MAX_MS / 20) this.hand();
+    if (this.detector.hearing && this.first.length + this.from >= MAX_MS / 20) this.hand();
   }
 
   private hand() {
     performance.mark("voice:speech-end");
     this.detector.finish();
-    const speech = this.kept.slice(-this.from);
-    this.from = 0;
+    const speech = this.sent = [...this.first, ...this.kept.slice(-this.from)];
+    this.from = 0; this.first = [];
     this.on.onSpeech(toWav(speech, this.rate));
   }
 
@@ -136,7 +138,7 @@ export class Ear {
   }
 
   /** Drops what is being said now, and keeps listening. */
-  forget() { if (this.detector.hearing) { this.detector.finish(); this.from = 0; } }
+  forget() { this.first = []; if (this.detector.hearing) { this.detector.finish(); this.from = 0; } }
 
   /** Lets go of the microphone, but leaves "refused" as it is. */
   release(tell = true) { if (this.stream || this.opening) this.close(tell); }
@@ -147,7 +149,7 @@ export class Ear {
     this.detector.finish();
     this.stream?.getTracks().forEach((t) => t.stop());
     void this.context?.close().catch(() => {});
-    this.stream = this.context = null; this.kept = [];
+    this.stream = this.context = null; this.kept = []; this.sent = []; this.first = [];
     this.on.onMic("off");
     if (cut && tell) this.on.onNothing();
   }

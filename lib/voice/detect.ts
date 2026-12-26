@@ -35,10 +35,11 @@ const CLAP = {
   rest: 700,        // a double clap counts once
 };
 const TALK = {
-  level: 0.008, overRoom: 3.5,
+  level: 0.004, overRoom: 3.5, // a soft voice, or one far from the phone, is only about 0.005
   levelOverGuide: 0.03, overRoomOverGuide: 5,
+  fade: 0.04, // after a loud sound, anything softer than this part of it is only its tail
   lasts: 250, inside: 400, // this much loud sound inside this much time
-  end: 0.006, endOverRoom: 2.5,
+  end: 0.003, endOverRoom: 2.5,
   silence: 1100,
   shout: 0.15, // a voice that gets this loud, while waiting for a whisper, is a shout
   voice: 100, // while waiting for a whisper, this much of the loud sound must be a voice
@@ -91,7 +92,7 @@ export class Detector {
       return want === "clap" ? "clap" : null;
     }
 
-    const min = guide ? Math.max(TALK.levelOverGuide, this.room * TALK.overRoomOverGuide) : Math.max(TALK.level, this.room * TALK.overRoom);
+    const min = guide ? Math.max(TALK.levelOverGuide, this.room * TALK.overRoomOverGuide) : Math.max(TALK.level, this.room * TALK.overRoom, this.loudest * TALK.fade);
     this.loud.push(this.smooth > min); this.voice.push(this.smooth > min && !!f.voiced);
     if (this.loud.length > n(TALK.inside)) { this.loud.shift(); this.voice.shift(); }
     this.loudest = this.loud.includes(true) ? Math.max(this.loudest, this.smooth) : 0;
