@@ -32,3 +32,5 @@
 @media (max-width: 600px) and (max-height: 700px) { .st[data-chosen=true] .st-cards svg { height: 36px } }
 /* Tamil words are long, and Telugu letters reach far below the line */
 .st:lang(ta) h1 { font-size: clamp(26px, 7.4vw, 54px) } .st:lang(ta) .go { font-size: 21px; padding-inline: 20px } .st:is(:lang(te), :lang(kn)) .st-line { line-height: 1.6 }
+/* five guides fit on the first screen of a short phone */
+@media (max-width: 600px) and (max-height: 780px) { .st:not([data-chosen=true]) .st-cards { gap: 10px } .st:not([data-chosen=true]) .st-cards button { flex-basis: calc(33.3% - 7px); padding: 10px 6px 6px; font-size: 21px } }

@@ -127,3 +127,16 @@ test("Kannada at the places: the time, left and right, windows and notes", async
   expect(readWindow("ಚಿಕ್ಕ ಕಿಟಕಿಗಳನ್ನು ತೆರೆ")).toBe("small"); expect(readWindow("ದೊಡ್ಡದು")).toBe("big"); expect(readShut("ಕಿಟಕಿ ಮುಚ್ಚು")).toBe(true); expect(readShut("ಮುಚ್ಚಬೇಡ")).toBe(false);
   expect(hampi.readNotes("ಎರಡು, ನಾಲ್ಕು, ಮತ್ತೆ ಒಂದು")).toEqual([1, 3, 0]);
 });
+test("questions and refusals are not taken for choices", async () => {
+  const { readShut, readWindow } = await import("@/lib/stories/hawa-mahal"), { asksWay, readTurn } = await import("@/lib/stories/daulatabad");
+  for (const w of ["ಎಡ ಅಥವಾ ಬಲ?", "ಎಡಕ್ಕೋ ಬಲಕ್ಕೋ ಗೊತ್ತಿಲ್ಲ", "ಎಡಗಡೆ ಹೋದರೆ ಏನಾಗುತ್ತೆ?", "ಬಲಗಡೆ ಏನಿದೆ"]) expect(readTurn(w), w).toBeNull();
+  for (const w of ["ಸುಳಿವು ಕೊಡು", "ಮತ್ತೆ ಹೇಳು", "ಎಡ ಅಥವಾ ಬಲ?"]) expect(asksWay(w), w).toBe(true);
+  expect(readTurn("ಎಡದ ಕಡೆ")).toBe("left"); expect(readTurn("ಬಲಗೈ ಕಡೆ")).toBe("right");
+  for (const w of ["ಚಿಕ್ಕ ಅಥವಾ ದೊಡ್ಡ", "ದೊಡ್ಡ ಕಿಟಕಿ ಯಾಕಿದೆ"]) expect(readWindow(w), w).toBeNull();
+  for (const w of ["ಚಿಕ್ಕ ಕಿಟಕಿ ಎಲ್ಲ ತೆರೆ", "ಸಣ್ಣ ಕಿಟಕಿಗಳನ್ನೆಲ್ಲ ತೆರೆ"]) expect(readWindow(w), w).toBe("small");
+  for (const w of ["ಮುಚ್ಚು, ಯಾರೂ ನೋಡಬಾರದು", "ಕ್ಲೋಸ್ ಮಾಡು", "ಬಂದ್ ಮಾಡು"]) expect(readShut(w), w).toBe(true);
+  for (const w of ["ಮುಚ್ಚಲ್ಲ", "ಮುಚ್ಚಬೇಡ"]) expect(readShut(w), w).toBe(false);
+  for (const w of ["not 9 o'clock", "it is not nine o'clock", "नौ बजे नहीं", "ಒಂಬತ್ತು ಗಂಟೆ ಅಲ್ಲ", "ஒன்பது மணி இல்லை", "తొమ్మిది గంటలు కాదు"]) expect(konark.readHour(w), w).toBeNull();
+  for (const w of ["I am not sure, maybe 9 o'clock", "9 o'clock, isn't it", "ಮುಂಜಾನೆ ಒಂಬತ್ತು", "ಒಂಬತ್ತು ಇರಬೇಕು", "ಒಂಬತ್ ಗಂಟೆ"]) expect(konark.readHour(w), w).toBe(9);
+  expect(konark.readHour("ಮಧ್ಯಾಹ್ನದ ಮೂರು")).toBe(3); expect(hampi.readNotes("ಎರಡು ನಾಕು ಒಂದು")).toEqual([1, 3, 0]); expect(hampi.readNotes("ಐದನೇ ಕಂಬ ತಟ್ಟು")).toEqual([4]);
+});

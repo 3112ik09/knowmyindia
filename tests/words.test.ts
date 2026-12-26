@@ -47,5 +47,5 @@ test("Kannada on the map: yes, no, another, and a name with its ending", () => {
   for (const w of ["ಬೇಡ", "ಇಲ್ಲ, ಬೇರೆ ಕಡೆ", "ಬೇರೆ ಜಾಗಕ್ಕೆ ಹೋಗೋಣ", "ಮುಂದಿನದು"]) expect(kn(w), w).toEqual({ do: "next", place: null });
   for (const w of ["ಹಂಪಿಗೆ ಹೋಗೋಣ", "ಹಂಪಿ"]) expect(kn(w), w).toEqual({ do: "visit", place: "hampi" });
   for (const w of ["ಕೋನಾರ್ಕ್\u200cಗೆ ಹೋಗೋಣ", "ಕೋನಾರ್ಕಿಗೆ"]) expect(kn(w), w).toEqual({ do: "visit", place: "konark" });
-  for (const w of ["ಹಂಪಿ ಬೇಡ", "ಹಂಪಿ ಈಗಾಗಲೇ ನೋಡಿದ್ದೇನೆ", "ಹಂಪಿ ಎಲ್ಲಿದೆ?", "ಗೊತ್ತಿಲ್ಲ", "ಯಾಕೆ?"]) expect(kn(w), w).toBeNull();
+  for (const w of ["ಹಂಪಿ ಬೇಡ", "ಹಂಪಿ ಈಗಾಗಲೇ ನೋಡಿದ್ದೇನೆ", "ಹಂಪಿ ಎಲ್ಲಿದೆ?", "ಹಂಪಿಯಲ್ಲಿ ಏನಿದೆ", "ಹಂಪಿ ಅಂದರೇನು", "ಹಂಪಿ ದೂರ ಇದೆಯಾ", "ಹಂಪಿ ಚೆನ್ನಾಗಿದೆಯಾ", "ಗೊತ್ತಿಲ್ಲ", "ಯಾಕೆ?"]) expect(kn(w), w).toBeNull();
 });

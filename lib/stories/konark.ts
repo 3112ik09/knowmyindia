@@ -1,6 +1,6 @@
 // Reading the time at Konark. The words are in content/.
 import type { Content } from "../content";
-import { SOUTH_ASKS } from "./choice";
+import { NOT_LAST, plain, SOUTH_ASKS } from "./choice";
 
 /** The sun stops on a wide spoke, every three hours. We found no good source for reading the thin ones. */
 export const nearestSpoke = (hour: number) => Math.min(18, Math.max(6, Math.round(hour / 3) * 3));
@@ -26,7 +26,7 @@ const HOURS = [
 /** Tamil, Telugu and Kannada hours, one to twelve. Endings are joined to them, so the forms are made from these. */
 const SOUTH = [
   "ஒன்று ஒண்ணு ஒன்னு onnu ఒకటి ఒంటి okati", "இரண்டு ரெண்டு rendu irandu రెండు ಎರಡು", "மூன்று மூணு moonu మూడు moodu ಮೂರು mooru", "நான்கு நாலு naalu nalu నాలుగు nalugu naalugu ನಾಲ್ಕು nalku naalku", "ஐந்து அஞ்சு anju ఐదు అయిదు aidu ಐದು",
-  "ஆறு aaru ఆరు ಆರು", "ஏழு ezhu ఏడు edu ಏಳು elu", "எட்டு ettu ఎనిమిది enimidi ಎಂಟು entu", "ஒன்பது ஒம்பது ஒம்போது ஒம்பொது onbathu ombathu తొమ్మిది tommidi thommidi ಒಂಬತ್ತು ಒಂಭತ್ತು ಒಂಬತ್ತೂ ombattu", "பத்து pathu పది padi ಹತ್ತು hattu",
+  "ஆறு aaru ఆరు ಆರು", "ஏழு ezhu ఏడు edu ಏಳು elu", "எட்டு ettu ఎనిమిది enimidi ಎಂಟು entu", "ஒன்பது ஒம்பது ஒம்போது ஒம்பொது onbathu ombathu తొమ్మిది tommidi thommidi ಒಂಬತ್ತು ಒಂಬತ್ ಒಂಭತ್ತು ಒಂಬತ್ತೂ ombattu", "பத்து pathu పది padi ಹತ್ತು hattu",
   "பதினொன்று பதினொண்ணு பதினொன்னு பதினோரு pathinonnu పదకొండు padakondu ಹನ್ನೊಂದು hannondu", "பன்னிரண்டு பன்னிரெண்டு பன்னெண்டு பனிரெண்டு pannendu పన్నెండు పన్నెండూ ಹನ್ನೆರಡು ಹನ್ನೆರೆಡು hanneradu",
 ].map((h) => h.normalize("NFC").split(" "));
 const both = (words: string[], ta: string[], te: string[], kn: string[]) => new Set(words.flatMap((w) => /ு$/.test(w) ? ta.map((e) => w.slice(0, -1) + e) : /[ిు]$/.test(w) ? te.map((e) => w.slice(0, -1) + e) : /ು$/.test(w) ? kn.map((e) => w.slice(0, -1) + e) : []));
@@ -48,7 +48,7 @@ const AROUND = list("it its it's that that's is i think say guess maybe about ar
   + "ଏବେ ସମୟ ହେଉଛି ମନେ ହୁଏ ବୋଧେ ପ୍ରାୟ ସକାଳ ସନ୍ଧ୍ୟା ଅପରାହ୍ନ ହଁ କି "
   + "இப்ப இப்போ இப்போது நேரம் டைம் பகல் பகல்ல பகலில் முற்பகல் பிற்பகல் காலை காலைல காலையில் காலையில மாலை மாலைல மாலையில் சாயங்காலம் சாயந்திரம் சாயந்தரம் ஆகுது ஆகிறது ஆச்சு ஆயிடுச்சு ஆயிருச்சு ஆகிடுச்சு நினைக்கிறேன் நெனைக்கிறேன் நினைக்குறேன் நெனக்கிறேன் ன்னு னு என்று எனக்கு தோணுது இருக்கும் இருக்கலாம் கிட்டத்தட்ட சுமார் சரியா சரியாக தான் ஆமா ஆமாம் சரி நிழல் காட்டுது காட்டுகிறது அது இது ஒருவேளை ம் ம்ம் க்கு ippo neram "
   + "ఇప్పుడు సమయం టైం టైమ్ ఉదయం పొద్దున పొద్దున్న పొద్దున్నే సాయంత్రం అయింది అయ్యింది అయిందా ఐంది అవుతోంది అవుతుంది అనుకుంటున్నాను అనుకుంటున్నా అనుకుంటా అని నాకు అనిపిస్తోంది అనిపిస్తుంది ఉంటుంది ఉండొచ్చు కావచ్చు బహుశా దాదాపు సుమారు సుమారుగా సరిగ్గా అవును ఔను సరే నీడ చూపిస్తోంది చూపిస్తుంది అది ఇది అండి కి కే కు ఆ కదా ippudu "
-  + "ಈಗ ಇವಾಗ ಸಮಯ ಟೈಮ್ ಟೈಂ ಬೆಳಿಗ್ಗೆ ಬೆಳಗ್ಗೆ ಬೆಳಗಿನ ಸಂಜೆ ಸಾಯಂಕಾಲ ಆಗಿದೆ ಆಯ್ತು ಆಯಿತು ಆಗ್ತಿದೆ ಆಗಿರಬಹುದು ಇರಬಹುದು ಅನ್ಸುತ್ತೆ ಅನಿಸುತ್ತೆ ಅನ್ನಿಸುತ್ತೆ ಅನಿಸುತ್ತದೆ ಅಂತ ನನಗೆ ಸುಮಾರು ಹತ್ತಿರ ಬಹುಶಃ ಸರಿಯಾಗಿ ಸರಿ ಹೌದು ನೆರಳು ತೋರಿಸ್ತಿದೆ ತೋರಿಸುತ್ತಿದೆ ತೋರಿಸುತ್ತೆ ಇದು ಅದು ಇದೆ ಅಲ್ವಾ eega samaya");
+  + "ಈಗ ಇವಾಗ ಸಮಯ ಟೈಮ್ ಟೈಂ ಬೆಳಿಗ್ಗೆ ಬೆಳಗ್ಗೆ ಬೆಳಗಿನ ಮುಂಜಾನೆ ಮಧ್ಯಾಹ್ನದ ಸಂಜೆ ಸಾಯಂಕಾಲ ಇರಬೇಕು ಅನ್ಕೋತೀನಿ ಅಂದ್ಕೋತೀನಿ ಅನ್ಕೊಂಡೆ ಆಗಿದೆ ಆಯ್ತು ಆಯಿತು ಆಗ್ತಿದೆ ಆಗಿರಬಹುದು ಇರಬಹುದು ಅನ್ಸುತ್ತೆ ಅನಿಸುತ್ತೆ ಅನ್ನಿಸುತ್ತೆ ಅನಿಸುತ್ತದೆ ಅಂತ ನನಗೆ ಸುಮಾರು ಹತ್ತಿರ ಬಹುಶಃ ಸರಿಯಾಗಿ ಸರಿ ಹೌದು ನೆರಳು ತೋರಿಸ್ತಿದೆ ತೋರಿಸುತ್ತಿದೆ ತೋರಿಸುತ್ತೆ ಇದು ಅದು ಇದೆ ಅಲ್ವಾ eega samaya");
 
 /** Finds a time in the visitor's words, or null when they are saying something else. Hours are on a 12-hour clock, as people say them. */
 export function readHour(words: string): number | null {
@@ -62,10 +62,12 @@ export function readHour(words: string): number | null {
   const found = new Set<number>(), others: string[] = [];
   const rest = text.replace(/\b(\d{1,2})[:.](\d{2})\b/g, (_, h, m) => { clock = true; found.add((Number(h) % 12 || 12) + Number(m) / 60); return " "; });
   let noon = false;
+  if (/\b(not|isn't|ain't) (?!sure|certain)[^,.?!]*?\d|\b(not|isn't) (it )?(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|noon)\b/.test(text)) return null; // "not nine"
   for (const w of rest.match(/[\p{L}\p{M}\d']+/gu) ?? []) {
     const bare = w.replace(/(ଟା(ରେ)?|ta)$/, ""), at = HOURS.findIndex((h) => h.has(w) || h.has(bare));
     const south = SOUTH_HOURS.findIndex((h) => h.has(w)), southHalf = SOUTH_HALF.findIndex((h) => h.has(w));
     if (ASKS.has(w) || SOUTH_ASKS.has(w)) return null;
+    if (NOT_LAST.has(plain(w)) && (found.size || noon || one)) return null; // "नौ बजे नहीं", ಒಂಬತ್ತು ಅಲ್ಲ
     if (/^\d+$/.test(w)) { if (+w < 1 || +w > 12) return null; found.add(+w); }
     else if (at >= 0) { found.add(at + 1); if (!HOURS[at].has(w)) clock = true; }
     else if (south >= 0) found.add(south + 1);

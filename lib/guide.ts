@@ -180,7 +180,7 @@ type Practice = {
 const PRACTICE: Record<string, Practice> = {
   golconda: {
     heard: "The dome keeps the sound together",
-    right: /\b(dom(e|es|ed)|curv\w*|bounc\w*|echo\w*|reflect\w*|arch(es|ed)?|vault\w*|gumba[dz]|gummatam|vampu)\b|गु[ंम]्?ब[दज]|डोम|मेहराब|गोल पत्थर|गोलाई|घुमाव|मुड़ा|గుమ్మట|గోపుర|వంపు|వంగిన|డోమ్|ప్రతిధ్వ|குவிமாட|கும்மட்ட|கோபுர|டோம்|வளைவ|வளைந்|வளைஞ்|எதிரொலி|ಗುಮ್ಮಟ|ಗೋಡೆ|ಡೋಮ್|ಕಮಾನು|ವಾಪಸ್|ಪ್ರತಿಧ್ವ|ଗମ୍ବୁଜ|ଛାଇ/i,
+    right: /\b(dom(e|es|ed)|curv\w*|bounc\w*|echo\w*|reflect\w*|arch(es|ed)?|vault\w*|gumba[dz]|gummatam|vampu)\b|गु[ंम]्?ब[दज]|डोम|मेहराब|गोल पत्थर|गोलाई|घुमाव|मुड़ा|గుమ్మట|గోపుర|వంపు|వంగిన|డోమ్|ప్రతిధ్వ|குவிமாட|கும்மட்ட|கோபுர|டோம்|வளைவ|வளைந்|வளைஞ்|எதிரொலி|ಗುಮ್ಮಟ|ಗೋಡೆ|ಡೋಮ್|ಕಮಾನು|ವಾಪಸ್|ಕಲ್ಲಿಗೆ|ತಿರುಗಿ\s?ಬ|ಪ್ರತಿಧ್ವ|ଗମ୍ବୁଜ|ଛାଇ/i,
     fact: "clap",
     says: {
       "en-IN": { yes: "Yes, that is it! The sound bounces off the stone and stays together.", no: "Hmm, I see why you say that. But what was all around us there?" },
@@ -248,7 +248,7 @@ const PRACTICE: Record<string, Practice> = {
   "hawa-mahal": {
     heard: "Air comes in, but nobody can see us",
     // Both halves are needed. "Hawa" is also in the name of the place, which must not count.
-    right: /^(?=.*(\b(air|airy|cool\w*|breeze|wind|hawa(?! mahal)|thand\w*)\b|हवा(?!\s*महल)|ठंड|ठण्ड|காத்து|காற்று|குளிர|குளிர்|ஜில்|గాలి|చల్ల|ಗಾಳಿ|ತಂಪು|ತಣ್ಣ))(?=.*(\b(see|sees|seen|unseen|look|hid(e|es|den)|privacy|private|chhup\w*|dekh\w*)\b|दिख|देख|छिप|छुप|नज़र|नजर|पर्दा|परदा|தெரியா|தெரியல|தெரியக்|பார்க்க|பாக்க|மறைஞ்|மறைந்|மறைவ|ஒளிஞ்|కనిపించ|కనపడ|చూడ|దాగ|దాక్కు|పరదా|ಕಾಣ|ನೋಡ|ಅಡಗ|ಮರೆ|ಪರದೆ))/i,
+    right: /^(?=.*(\b(air|airy|cool\w*|breeze|wind|hawa(?! mahal)|thand\w*)\b|हवा(?!\s*महल)|ठंड|ठण्ड|காத்து|காற்று|குளிர|குளிர்|ஜில்|గాలి|చల్ల|ಗಾಳಿ|ತಂಪ|ತಣ್ಣ))(?=.*(\b(see|sees|seen|unseen|look|hid(e|es|den)|privacy|private|chhup\w*|dekh\w*)\b|दिख|देख|छिप|छुप|नज़र|नजर|पर्दा|परदा|தெரியா|தெரியல|தெரியக்|பார்க்க|பாக்க|மறைஞ்|மறைந்|மறைவ|ஒளிஞ்|కనిపించ|కనపడ|చూడ|దాగ|దాక్కు|పరదా|ಕಾಣಿಸಲ್ಲ|ಕಾಣಲ್ಲ|ಕಾಣಿಸದ|ಕಾಣದ|ಕಾಣಿಸಬಾರ|ಕಾಣಬಾರ|ಕಾಣಿಸುವುದಿಲ್ಲ|ಕಾಣೋದಿಲ್ಲ|ನೋಡ|ಅಡಗ|ಮರೆ|ಪರದೆ))/i,
     fact: "unseen",
     says: {
       "en-IN": { yes: "Exactly! Air comes in, and eyes stay out.", no: "We needed two things: cool air, and one more." },
@@ -260,12 +260,12 @@ const PRACTICE: Record<string, Practice> = {
   },
   hampi: {
     heard: "Each one shakes in its own way",
-    right: /\b(shak\w*|vibrat\w*|thick\w*|thin(ner)?|sizes?|kaamp\w*|kamp\w*|mota\w*|patl\w*|dappa)\b|काँप|कांप|कंप|मोट|पतल|ನಡುಗ|ಕಂಪ|ದಪ್ಪ|ತೆಳ|ತೆಳು|அதிர|நடுங்|தடிம|தடிய|தடிச்|ஒல்லி|மெல்லி|మందం|లావు|సన్న|కంప|కంపి|వణు/i,
+    right: /\b(shak\w*|vibrat\w*|thick\w*|thin(ner)?|sizes?|kaamp\w*|kamp\w*|mota\w*|patl\w*|dappa)\b|काँप|कांप|कंप|मोट|पतल|ನಡುಗ|ಕಂಪ|ಅದುರ|ಗಾತ್ರ|ದಪ್ಪ|ತೆಳ|ತೆಳು|அதிர|நடுங்|தடிம|தடிய|தடிச்|ஒல்லி|மெல்லி|మందం|లావు|సన్న|కంప|కంపి|వణు/i,
     fact: "notes",
     says: {
       "en-IN": { yes: "Yes! Each column shakes in its own way.", no: "Look at the columns. Are they all the same?" },
       "hi-IN": { yes: "हाँ! हर खंभा अपने ढंग से काँपता है।", no: "खंभों को देखो। क्या सब एक जैसे हैं?" },
-      "kn-IN": { yes: "ಹೌದು! ಪ್ರತಿ ಕಂಬವೂ ತನ್ನದೇ ರೀತಿ ನಡುಗುತ್ತೆ.", no: "ಕಂಬಗಳನ್ನು ನೋಡು. ಎಲ್ಲವೂ ಒಂದೇ ತರ ಇವೆಯಾ?" },
+      "kn-IN": { yes: "ಹೌದು! ಪ್ರತಿ ಕಂಬವೂ ತನ್ನದೇ ರೀತಿ ಕಂಪಿಸುತ್ತೆ.", no: "ಕಂಬಗಳನ್ನು ನೋಡು. ಎಲ್ಲವೂ ಒಂದೇ ತರ ಇವೆಯಾ?" },
       "ta-IN": { yes: "ஆமாங்க! ஒவ்வொரு தூணும் அதோட பாணியில அதிருது.", no: "தூண்களைப் பாருங்க. எல்லாம் ஒரே மாதிரி இருக்கா?" },
       "te-IN": { yes: "అవును! ప్రతి స్తంభం తనదైన తీరులో కంపిస్తుంది.", no: "స్తంభాలను చూడు. అన్నీ ఒకేలా ఉన్నాయా?" },
     },

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { CONTENT } from "./content";
 import { LANGUAGES, type Language } from "./languages";
 import { PLACES } from "./places";
-import { family, NO, OTHER, refuses, saysYes, SOUTH_ASKS, wordsIn } from "./stories/choice";
+import { ASKS_IF, family, NO, OTHER, refuses, saysYes, SOUTH_ASKS, wordsIn } from "./stories/choice";
 
 export type MapReply = { do: "visit" | "next" | "unclear"; place: string | null };
 const Reply = z.object({ do: z.enum(["visit", "next", "unclear"]), place: z.string().nullish() });
@@ -47,7 +47,7 @@ export function plainMap(text: string, language: Language, offered: string | nul
   if (offered && saysYes(said)) return { do: "visit", place: offered };
   const no = words.some(refuses);
   const named = PLACES.filter((p) => (["en-IN", language] as const).some((l) => namesIn(l)[p.id]?.called.some((n) => says(said, n))));
-  if (named.length === 1 && !no && words.length <= 4 && !words.some((w) => SEEN.has(w) || SOUTH_ASKS.has(w))) return { do: "visit", place: named[0].id };
+  if (named.length === 1 && !no && words.length <= 4 && !words.some((w) => SEEN.has(w) || SOUTH_ASKS.has(w) || ASKS_IF.test(w))) return { do: "visit", place: named[0].id };
   if (named.length || !offered) return null;
   if (words.every((w) => NO.has(w) || OTHER.has(w))) return { do: "next", place: null };
   return null;

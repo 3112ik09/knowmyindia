@@ -9,6 +9,6 @@ const BIG = family("big bigger biggest large huge बड़ी बड़े ब�
 /** "Open the small ones", in any of these languages. Null when they are saying something else. */
 export const readWindow = (words: string) => chosen(wordsIn(words), { small: SMALL, big: BIG })?.way ?? null;
 
-const SHUT = family("shut close closed बंद band bandh", "மூடு மூடி மூடலாம் மூடணும் சாத்து சாத்தி మూసి మూసె మూసే మూయ మూద్దాం మూస్ ಮುಚ್ಚ(?!ಬೇಡ|ಬಾರದ)");
-/** "Shut the big window", while it is open. */
-export const readShut = (words: string) => !!chosen(wordsIn(words), { shut: SHUT });
+const SHUT = family("shut close closed बंद band bandh ಕ್ಲೋಸ್ ಬಂದ್ ಹಾಕು", "மூடு மூடி மூடலாம் மூடணும் சாத்து சாத்தி మూసి మూసె మూసే మూయ మూద్దాం మూస్ ಮುಚ್ಚ(?!.*(ಬೇಡ|ಬಾರದ|ಲ್ಲ$))");
+/** "Shut the big window", while it is open. Each part is read alone, because in "close it, nobody should see" the "not" is about seeing. */
+export const readShut = (words: string) => words.split(/[,.;!?।]+/).some((part) => !!chosen(wordsIn(part), { shut: SHUT }));

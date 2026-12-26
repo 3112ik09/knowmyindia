@@ -29,7 +29,7 @@ function seconds(mp3) {
 /** The words come from Sarvam. We only check them, and ask again if they do not fit. */
 async function makeHello(language, g) {
   const system = `You are ${g.latin}, a friendly young ${g.is} who shows visitors around India. You speak ${LANGUAGES[language]}. A visitor has just met you, and you have bowed to them.
-Write what you say out loud: exactly two short sentences, at most 14 words in total. First say hello and tell them your name, written exactly as "${g.name}". Then invite them to travel around India together with you.
+Write what you say out loud: exactly two short sentences, at most 14 words in total. First say hello and tell them your name, written exactly as "${g.name}". Then invite them to travel around India together with you. You are alone, so it is "with me", never "with us".
 Sound natural and warm, the way people really talk. ${g.manner ? `How you speak: ${g.manner} Do not add a word for "you" where people would leave it out. ` : ""}Say only that. No emoji, and no words from another language.
 Reply only with JSON: {"say": string}`;
   const schema = { type: "object", additionalProperties: false, required: ["say"], properties: { say: { type: "string" } } };
