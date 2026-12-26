@@ -6,8 +6,8 @@ export const STAND: Record<string, { tall: [number, number]; wide: [number, numb
   daulatabad: { tall: [462, 452], wide: [372, 535] },
   golconda: { tall: [768, 1490], wide: [560, 1000] },
   "gol-gumbaz": { tall: [222, 1505], wide: [-28, 850] },
-  hampi: { tall: [180, 1072], wide: [215, 1035] },
-  konark: { tall: [648, 968], wide: [762, 742] },
+  hampi: { tall: [160, 1072], wide: [215, 1035] },
+  konark: { tall: [664, 968], wide: [762, 742] },
 };
 /** The thread from the real spot to the drawing. It leaves the spot and ends under or behind the drawing. */
 export const THREADS: Record<string, { tall: string; wide: string }> = {

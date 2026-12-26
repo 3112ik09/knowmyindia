@@ -5,7 +5,7 @@
 .gd-shoulder { transform: rotate(var(--shoulder)) } .gd-elbow { transform: rotate(var(--elbow)) } .gd-hand { transform: rotate(var(--hand)) }
 .gd-top { transform-origin: 0 -36px } .gd-head { transform-origin: 0 -76px }
 /* Seen from the front, a bow brings the head down and closer. */
-.gd-bow .gd-top { transform: translateY(3px) scaleY(.92) } .gd-bow .gd-head { transform: translateY(13px) scale(1.05, 1.02) }
+.gd-bow .gd-top { transform: translateY(3px) scaleY(.92) } .gd-bow .gd-head { transform: translateY(7px) scale(1.04, 1.01) }
 .gd-shut, .gd-mouth { visibility: hidden }
 .gd-bow .gd-shut { visibility: visible } .gd-bow .gd-open, .gd-bow .gd-smile { visibility: hidden }
 .gd-talking .gd-mouth { visibility: visible } .gd-talking .gd-smile { visibility: hidden }

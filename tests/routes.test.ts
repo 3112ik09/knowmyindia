@@ -55,9 +55,12 @@ test("each route has its own limit", async () => {
 test("on the map: yes, no, a name and nonsense, and only our own places", async () => {
   const on = async (text: string, more = {}) => (await ask(post({ map: true, text, language: "hi-IN", offered: "golconda", ...more }))).json();
   expect(await on("हाँ, चलो")).toMatchObject({ do: "visit", place: "golconda" });
+  expect(await on("क्यों नहीं, चलो")).toMatchObject({ do: "visit", place: "golconda" });
+  expect(await on("why not", { language: "en-IN" })).toMatchObject({ do: "visit", place: "golconda" });
   expect(await on("नहीं")).toMatchObject({ do: "next", place: null });
   expect(await on("कोणार्क चलो")).toMatchObject({ do: "visit", place: "konark" });
   expect(await on("Hampi", { offered: null })).toMatchObject({ do: "visit", place: "hampi" });
+  expect(await on("I have already seen Golconda", { language: "en-IN" })).toMatchObject({ do: "unclear" });
   expect(await on("मौसम कैसा है")).toMatchObject({ do: "unclear" });
   for (const bad of [{ offered: "atlantis" }, { language: "te-IN" }, { text: "" }]) expect((await ask(post({ map: true, text: "x", language: "hi-IN", offered: null, ...bad }))).status).toBe(400);
   vi.stubEnv("SARVAM_MOCK", "0");

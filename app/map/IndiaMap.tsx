@@ -31,6 +31,8 @@ export default function IndiaMap({ kit, places, children }: { kit: Kit; places: 
   const [note, setNote] = useState("");
   const [thinking, setThinking] = useState(false);
   const [offer, setOffer] = useState<Language | null>(null);
+  const [settling, setSettling] = useState(false); // a double tap on "somewhere else" must not skip a place
+  const settle = useRef(0);
   const timer = useRef(0), asking = useRef<AbortController | null>(null), offeredNow = useRef<string | null>(null);
 
   const v = useVoice({
@@ -41,7 +43,7 @@ export default function IndiaMap({ kit, places, children }: { kit: Kit; places: 
     onSpeechFailed: (why) => setNote(why === "silent" ? t.noHear : t.broken),
   });
   const say = (id: string) => { setNote(""); setLine(lines[id]); void v.say(lines[id]); };
-  function suggest(id: string | null, otherwise: string) { offeredNow.current = id; setOffered(id); say(id ? `go-${id}` : otherwise); }
+  function suggest(id: string | null, otherwise: string) { offeredNow.current = id; setOffered(id); setSettling(true); clearTimeout(settle.current); settle.current = window.setTimeout(() => setSettling(false), 450); say(id ? `go-${id}` : otherwise); }
 
   /** The next place without a stamp, after the one just offered. After the last one, the visitor chooses. */
   function next() {
@@ -54,9 +56,14 @@ export default function IndiaMap({ kit, places, children }: { kit: Kit; places: 
     const reset = () => { clearTimeout(timer.current); setGoing(null); };
     const first = setTimeout(next, 300);
     window.addEventListener("pageshow", reset);
-    return () => { clearTimeout(first); asking.current?.abort(); window.removeEventListener("pageshow", reset); reset(); };
+    return () => { clearTimeout(first); clearTimeout(settle.current); asking.current?.abort(); window.removeEventListener("pageshow", reset); reset(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { document.documentElement.lang = guide.tag; }, [guide.tag]);
+
+  // On a small phone the map is taller than the screen, so bring the suggested place into view.
+  useEffect(() => {
+    if (offered && document.documentElement.scrollHeight > innerHeight + 4) document.querySelector(".mm-place[data-offered=true]")?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [offered]);
 
   const quiet = () => { asking.current?.abort(); setThinking(false); v.cancel(); v.unlock(); };
   function travel(id: string) {
@@ -124,7 +131,8 @@ export default function IndiaMap({ kit, places, children }: { kit: Kit; places: 
         <svg viewBox="-34 -122 82 124" aria-hidden="true"><Figure who={guide.theme} pose={offered ? "show" : "rest"} talking={talking} /></svg>
         <div>
           <p className="mm-words" aria-live="polite">{v.state === "hearing" ? t.hearing : thinking || v.state === "thinking" ? t.thinking : note || line?.text}</p>
-          <div className="mm-acts">
+          {v.mic === "refused" && <p className="mm-refused">{words.map.micNo}</p>}
+          <div className="mm-acts" data-settling={settling}>
             {offered && <><button className="go" onClick={() => travel(offered)}>{words.map.yes}</button><button onClick={() => { quiet(); next(); }}>{words.map.no}</button></>}
             {v.state === "hearing" ? <button className="mic on" onClick={v.finishSpeech}>{t.stopSpeak}</button>
               : v.mic === "on" ? <button className="mic on" aria-pressed="true" onClick={v.closeMic}>{t.micOn}</button>

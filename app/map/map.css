@@ -45,10 +45,10 @@ a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm
 
 .mm-stamp {
   position: absolute; left: -14px; top: -14px; width: 58px; height: 58px; display: grid; place-content: center; justify-items: center; border-radius: 50%; transform: rotate(-12deg);
-  background: #b52a18; color: var(--salt); border: 3px solid var(--ink); box-shadow: inset 0 0 0 3px var(--salt), inset 0 0 0 5px #b52a18; font-size: 14px; font-weight: 700; line-height: 1;
+  background: #b52a18; color: var(--salt); border: 3px solid var(--ink); box-shadow: inset 0 0 0 3px var(--salt), inset 0 0 0 5px #b52a18; font-size: 12.500px; font-weight: 700; line-height: 1; text-align: center; padding: 0 9px;
 }
 /* beside the drawing, never over what makes it recognisable */
-.mm-place[href$="golconda"] .mm-stamp { left: -22px; top: 12px } .mm-place[href$="daulatabad"] .mm-stamp { left: 8px } .mm-place[href$="gol-gumbaz"] .mm-stamp { left: 0; top: -34px }
+.mm-place[href*="/golconda?"] .mm-stamp { left: -22px; top: 12px } .mm-place[href*="/daulatabad?"] .mm-stamp { left: 8px } .mm-place[href*="/gol-gumbaz?"] .mm-stamp { left: 0; top: -34px }
 .mm-stamp svg { width: 21px; height: 13px } .mm-stamp path { fill: none; stroke: var(--salt); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round }
 
 /* Survey of India asks for this credit wherever its outline is shown */
@@ -68,8 +68,8 @@ a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm
   .mm-fit { margin: calc(var(--edge) + 4px); justify-items: end } .mm-stage { margin-right: 3vw }
   .mm-place { --x: var(--wx); --y: var(--wy); --w: calc(255 * var(--u)) } .mm-stage { --x: var(--wx); --y: var(--wy) }
   .mm-name strong { font-size: 18px; padding-inline: 12px } .mm-name > span { font-size: 17px }
-  .mm-stamp { width: 62px; height: 62px; font-size: 15px }
-  .mm-place[href$="golconda"] .mm-stamp { left: -26px }
+  .mm-stamp { width: 62px; height: 62px; font-size: 13px }
+  .mm-place[href*="/golconda?"] .mm-stamp { left: -26px }
 }
 @media (max-aspect-ratio: 3/2), (max-width: 1100px) { .mm-roomy { display: none } }
 @media (min-width: 700px) and (max-aspect-ratio: 1/1) { .mm-name strong { font-size: 19px } .mm-name > span { font-size: 18px } }
@@ -85,3 +85,6 @@ a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm
 @keyframes mm-travel { to { transform: scale(3.400) } }
 @keyframes mm-hop { 0%, 9%, 100% { transform: none } 2% { transform: scale(1.040, .94) } 4.500% { transform: translateY(-7%) scale(.98, 1.030) } 7% { transform: scale(1.020, .97) } }
 @keyframes mm-press { from { transform: rotate(-12deg) scale(1.700); opacity: 0 } }
+.mm-acts[data-settling=true] button { pointer-events: none }
+.mm-refused { margin: 0 0 8px; font-size: 15px; line-height: 1.35 }
+.mm-guide :focus-visible { outline-color: #0a7d8c }

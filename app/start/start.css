@@ -23,3 +23,7 @@
   .st-cards button:not([aria-pressed=true]):active { transform: scale(.97) }
 }
 @keyframes st-forward { from { transform: scale(.72) translateY(-6%) } 50% { transform: scale(.9) translateY(-1%) rotate(1.500deg) } }
+.st[data-settling=true] .st-stage { pointer-events: none }
+.st-say :focus-visible { outline-color: #0a7d8c } .st-cards :focus-visible { outline: 4px solid var(--salt); outline-offset: 3px }
+/* short phones */
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) { .st[data-chosen=true] .st-stage { grid-template-rows: auto minmax(120px, 1fr) auto } .st[data-chosen=true] .st-cards button { padding: 3px 8px 1px; font-size: 16px; flex-basis: 96px } .st[data-chosen=true] .st-cards svg { height: 36px } .st h1 { font-size: 28px } .st-guide { max-height: 34dvh } .st-line { font-size: 18px } .st-note { font-size: 13px } .st { padding-block: calc(var(--edge) + 6px) } }

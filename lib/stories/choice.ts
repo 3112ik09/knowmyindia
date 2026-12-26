@@ -26,3 +26,10 @@ export function chosen<W extends string>(text: string, ways: Record<W, Set<strin
   if (!said.length || (new Set(said).size > 1 && all.some((w) => ["or", "या", "की", "ya"].includes(w)))) return null;
   return { way: said[said.length - 1], mentions: at.filter(Boolean).length };
 }
+
+const YES = list("yes yeah yep ok okay sure go lets let's chalo haan han हाँ हां जी चलो चलें चलिए चलते हैं ठीक है ज़रूर ओके यस");
+export const NO = list("no nope not nahi nahin नहीं ना मत"), OTHER = list("another other else next dusri aur दूसरी कहीं और कोई");
+// After wordsIn, "क्यों नहीं" has lost its dots.
+const WHY_NOT = /why not|क्यो नही|ky(u|o|un|on) nahi/;
+/** Only a yes, such as "yes, let's go". */
+export const saysYes = (text: string) => { const all = wordsIn(text).replace(WHY_NOT, "yes").split(" ").filter(Boolean); return all.length > 0 && all.length <= 6 && all.every((w) => YES.has(w)); };

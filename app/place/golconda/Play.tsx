@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import type { Content, Kit } from "@/lib/content";
 import type { Language } from "@/lib/languages";
 import type { SignedLine } from "@/lib/story";
+import { saysYes } from "@/lib/stories/choice";
 import Frame, { type Fact } from "../visit/Frame";
 import { clapSound } from "../visit/sounds";
 import { useVisit, type Lines } from "../visit/useVisit";
@@ -21,6 +22,7 @@ export default function Play({ kit, facts, mapUrl, mock }: Props) {
     next: { arrive: "imagine", imagine: "messenger", messenger: "road" },
     want: (p) => claps(p) ? "clap" : p === "clapRoad" || p === "clapDome" ? "nothing" : "talk",
     onClap: clap,
+    onWords: underDome,
   });
   const { phase, go } = visit;
 
@@ -31,6 +33,11 @@ export default function Play({ kit, facts, mapUrl, mock }: Props) {
     return () => clearTimeout(start);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /** "Shall we try under that dome?" A yes takes them there. Everything else goes to the guide. */
+  function underDome(said: string): boolean {
+    if (visit.phaseNow.current !== "fail" || !saysYes(said)) return false;
+    void go("dome"); return true;
+  }
   function clap() {
     const p = visit.phaseNow.current;
     // Clapping before the messenger has finished is fine. It just skips ahead.

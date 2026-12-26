@@ -150,14 +150,16 @@ test("the visitor's guide says who they are, and that the story is a game", () =
 test("at Golconda naming the dome is not yet the reason, and a hint never gives the reason away", () => {
   const { heard } = CONTENT["en-IN"]!.golconda, hindi = CONTENT["hi-IN"]!.golconda.heard;
   const r = (understood: "yes" | "partly" | "no" | "not_an_answer", say = "Hmm.", reason?: boolean) => ({ understood, say, reason, facts: [] });
-  expect(settle(r("yes", "Yes!", false), "because of the dome", heard)).toEqual({ understood: "partly", ready: "close" });
-  expect(settle(r("yes", "Yes!", false), "it bounces off", heard)).toEqual({ understood: "yes", ready: null });
-  expect(settle(r("yes", "हाँ!", false), "डोम से साउंड रिफ्लेक्ट होता है", hindi)).toEqual({ understood: "yes", ready: null });
-  expect(settle(r("yes", "Yes!", true), "the stone pushes it on", heard)).toEqual({ understood: "yes", ready: null });
-  expect(settle(r("partly", "Hmm.", true), "it bounces", heard)).toEqual({ understood: "yes", ready: "yes" });
-  expect(settle(r("partly"), "we clapped louder", heard).ready).toBe("hint");
-  expect(settle(r("no", "No, the sound bounces off the stone."), "magic", heard)).toEqual({ understood: "no", ready: "hint" });
-  expect(settle(r("no", "Magic? What was around us?"), "magic", heard).ready).toBeNull();
+  expect(settle(r("yes", "Yes!", false), "because of the dome", [], heard)).toEqual({ understood: "partly", ready: "close" });
+  expect(settle(r("yes", "Yes!", false), "it bounces off", [], heard)).toEqual({ understood: "yes", ready: null });
+  expect(settle(r("yes", "हाँ!", false), "डोम से साउंड रिफ्लेक्ट होता है", [], hindi)).toEqual({ understood: "yes", ready: null });
+  expect(settle(r("yes", "Yes!", true), "the stone pushes it on", [], heard)).toEqual({ understood: "yes", ready: null });
+  expect(settle(r("partly", "Hmm.", true), "it bounces", [], heard)).toEqual({ understood: "yes", ready: "yes" });
+  expect(settle(r("partly"), "the wind was strong", ["stone walls"], heard).ready).toBe("hint");
+  expect(settle(r("no", "That is not the reason."), "we clapped faster", [], heard).ready).toBe("hint");
+  expect(settle(r("partly"), "we clapped louder", [], heard).ready).toBe("hint");
+  expect(settle(r("no", "No, the sound bounces off the stone."), "magic", [], heard)).toEqual({ understood: "no", ready: "hint" });
+  expect(settle(r("no", "Magic? What was around us?"), "magic", [], heard).ready).toBeNull();
 });
 test("a reply in the wrong letters is noticed", () => {
   expect(ownLetters("Yes, it bounces.", "en-IN")).toBe(true); expect(ownLetters("हाँ!", "en-IN")).toBe(false);

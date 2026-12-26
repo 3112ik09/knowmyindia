@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     if (slipped && !(place.reason && stage === "after")) throw new Error("The reply was in the wrong language");
     let line: SignedLine = signLine("guide", reply.say, language, guide.speaker);
     if (place.reason && stage === "after") {
-      const kit = kitFor(language), { understood, ready } = settle(reply, [text, ...earlier].join(" "), golcondaWords());
+      const kit = kitFor(language), { understood, ready } = settle(reply, text, earlier, golcondaWords());
       reply = { ...reply, understood };
       const id = ready ?? (slipped ? (understood === "yes" ? "yes" : "hint") : null);
       if (id) line = kit.lines[`${place.id}-${id}`];

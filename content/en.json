@@ -13,7 +13,8 @@
     "yes": "Yes, let's go!",
     "no": "Somewhere else",
     "stamped": "Done",
-    "credit": "Source: Survey of India, Government of India. Simplified map."
+    "credit": "Source: Survey of India, Government of India. Simplified map.",
+    "micNo": "No microphone. That's fine: tap a place."
   },
   "common": {
     "mic": "Turn on the mic",
@@ -92,7 +93,7 @@
       ]
     },
     "hampi": {
-      "name": "Vitthala Temple, Hampi",
+      "name": "Vitthala Temple",
       "do": "Play the stone",
       "called": [
         "hampi",

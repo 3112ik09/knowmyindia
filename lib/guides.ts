@@ -13,9 +13,11 @@ export type Guide = {
   /** bulbul:v4-flash speakers made for this language, from Sarvam's list. `second` is for another person in a story. */
   speaker: string; second: string;
   theme: string;
+  /** How to speak to the visitor, for the model. The written lines do the same. */
+  manner?: string;
 };
 
 export const GUIDES: Partial<Record<Language, Guide>> = {
-  "hi-IN": { tag: "hi", own: "हिन्दी", name: "मीरा", latin: "Meera", is: "woman", speaker: "aarti_hi_customer", second: "kabir_hi_conversational", theme: "meera" },
+  "hi-IN": { tag: "hi", own: "हिन्दी", name: "मीरा", latin: "Meera", is: "woman", speaker: "aarti_hi_customer", second: "kabir_hi_conversational", theme: "meera", manner: "Always say तुम to the visitor, never आप, so करो and देखो, not कीजिए or देखिए." },
   "en-IN": { tag: "en", own: "English", name: "Asha", latin: "Asha", is: "woman", speaker: "aparna_en_edtech", second: "sunny_en_social", theme: "asha" },
 };

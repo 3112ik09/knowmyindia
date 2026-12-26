@@ -16,6 +16,7 @@ export default function Start({ cards, ready }: { cards: Card[]; ready: Language
   const [chosen, setChosen] = useState(cards.find((c) => c.language === ready) ?? null);
   const [turn, setTurn] = useState(0);
   const [pose, setPose] = useState<Pose>("rest");
+  const [settling, setSettling] = useState(false); // the start button appears under the finger, so a double tap must not press it
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const v = useVoice({ place: "map", want: "nothing", onClap() {}, onSpeechStart() {}, onSpeech() {}, onSpeechFailed() {} });
   const stop = () => timers.current.forEach(clearTimeout);
@@ -24,16 +25,16 @@ export default function Start({ cards, ready }: { cards: Card[]; ready: Language
 
   function choose(c: Card) {
     stop(); v.stop(); v.unlock(); v.prefetch(c.hello);
-    setChosen(c); setTurn((n) => n + 1);
+    setChosen(c); setTurn((n) => n + 1); setSettling(true); const free = setTimeout(() => setSettling(false), 600); timers.current = [free];
     // Private windows may refuse. The language is also in every address.
     document.cookie = `kmi-guide=${c.tag}; path=/; max-age=31536000; samesite=lax`;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setPose("palms"); void v.say(c.hello); return; }
     setPose("rest");
-    timers.current = [...BOW.map(([ms, p]) => setTimeout(() => setPose(p), ms)), setTimeout(() => { void v.say(c.hello).then((how) => { if (how === "done") setPose("rest"); }); }, SPEAK)];
+    timers.current = [free, ...BOW.map(([ms, p]) => setTimeout(() => setPose(p), ms)), setTimeout(() => { void v.say(c.hello).then((how) => { if (how === "done") setPose("rest"); }); }, SPEAK)];
   }
 
   return (
-    <main className="st framed" data-theme={chosen?.theme} data-chosen={!!chosen} lang={chosen?.tag}>
+    <main className="st framed" data-theme={chosen?.theme} data-chosen={!!chosen} data-settling={settling} lang={chosen?.tag}>
       {chosen && (
         <section className="st-stage">
           <h1>{chosen.title}</h1>
