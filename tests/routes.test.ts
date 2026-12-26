@@ -3,7 +3,7 @@ import { POST as ask } from "@/app/api/ask/route";
 import { POST as listen } from "@/app/api/listen/route";
 import { POST as say } from "@/app/api/say/route";
 import { LIMITS } from "@/lib/limit";
-import { findPlace, voiceOf } from "@/lib/places";
+import { guideOf } from "@/lib/places";
 
 let visitor = 0;
 beforeEach(() => { visitor++; vi.stubEnv("SARVAM_MOCK", "1"); vi.stubEnv("SARVAM_API_KEY", "test-key"); });
@@ -13,7 +13,7 @@ const good = { place: "golconda", text: "The curved dome keeps it together", lan
 
 test("ask returns a line in the guide's own voice, which say accepts and nobody can change", async () => {
   const r = await (await ask(post(good))).json();
-  expect(r).toMatchObject({ understood: "yes", mock: true, line: { who: "guide", text: r.say, language: "hi-IN", speaker: voiceOf(findPlace("golconda")!, "hi-IN") } });
+  expect(r).toMatchObject({ understood: "yes", mock: true, line: { who: "guide", text: r.say, language: "hi-IN", speaker: guideOf("hi-IN")!.speaker } });
   expect(r.sources[0].source).toMatch(/^https/);
   expect((await say(post(r.line))).status).toBe(204);
   for (const change of [{ text: "Buy this" }, { language: "en-IN" }, { speaker: "kabir_hi_conversational" }, { speaker: undefined }, { mark: "0" }])

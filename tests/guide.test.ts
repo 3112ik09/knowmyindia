@@ -1,13 +1,12 @@
 import { expect, test } from "vitest";
-import { instructions, mockReply, ownLetters, practiceWords, readReply, settle, shorten, signed, signLine, visitorWords } from "@/lib/guide";
-import { CONTENT } from "@/lib/content";
-import { findPlace, languagesOf, PLACES } from "@/lib/places";
-import { localFact } from "@/lib/stories/facts";
+import { instructions, mockReply, ownLetters, practiceWords, readReply, settle, settleTwo, shorten, signed, signLine, visitorWords } from "@/lib/guide";
+import { CONTENT, openLanguages } from "@/lib/content";
+import { findPlace, PLACES } from "@/lib/places";
 import { MAX_LINE } from "@/lib/story";
 const place = findPlace("golconda")!;
 test("the guide is given every fact and told not to invent", () => {
   const s = instructions(place, "hi-IN", "after");
-  for (const f of place.facts.filter((f) => !f.later)) expect(s).toContain(localFact(place.id, f.id, "hi-IN"));
+  for (const f of Object.values(CONTENT["hi-IN"]!.golconda.facts)) expect(s).toContain(f);
   expect(s).toContain("Never invent");
 });
 test("a fact that gives the answer away is kept from the guide until the visitor explains", () => {
@@ -24,7 +23,7 @@ test("the guide gets the facts in the language they speak", () => {
   expect(instructions(findPlace("hawa-mahal")!, "hi-IN", "after")).toContain("सवाई प्रताप सिंह");
   expect(instructions(findPlace("hawa-mahal")!, "en-IN", "after")).toContain("Sawai Pratap Singh");
 });
-test("Channamma is told at every stage that the real pillars are only for looking", () => {
+test("the guide is told at every stage that the real pillars are only for looking", () => {
   for (const s of ["before", "after"] as const) expect(instructions(findPlace("hampi")!, "en-IN", s)).toContain("only look");
 });
 test("with two halves, the count of ideas decides, not the model's own verdict", () => {
@@ -55,7 +54,7 @@ test("while the time is being read, the guide asks for the time and nothing coun
   const konark = PLACES.find((p) => p.id === "konark")!;
   expect(instructions(konark, "en-IN", "read")).toContain("what time the shadow");
   expect(instructions(konark, "en-IN", "read")).not.toContain(konark.answer);
-  for (const l of languagesOf(konark)) expect(mockReply(konark, l, "Who built this?", "read").say).not.toBe(mockReply(konark, l, "Who built this?", "before").say);
+  for (const l of openLanguages()) expect(mockReply(konark, l, "Who built this?", "read").say).not.toBe(mockReply(konark, l, "Who built this?", "before").say);
   expect(readReply(JSON.stringify({ say: "Look!", understood: "yes", facts: [] }), konark, "read").understood).toBe("not_an_answer");
 });
 test("after a right answer the guide does not ask anything more", () => {
@@ -113,19 +112,24 @@ test("practice replies follow the visitor's words, in every language of the plac
     for (const t of [right, wrong]) expect(mockReply(place, language, t, "after").say.length).toBeLessThanOrEqual(MAX_LINE);
   }
 });
-test("an old guide is not told about things after their time, but the visitor's guide lives today", () => {
-  expect(instructions(findPlace("hampi")!, "en-IN", "after")).not.toContain("solid granite");
+test("the guide lives today, so they know what scientists found", () => {
+  expect(instructions(findPlace("hampi")!, "en-IN", "after")).toContain("solid granite");
   expect(instructions(place, "en-IN", "after")).toContain("1687");
 });
+test("half an answer gets a line that asks for the other half", () => {
+  const r = (understood: "yes" | "partly" | "no" | "not_an_answer", ideas?: [boolean, boolean], say = "Hmm.") => settleTwo({ understood, ideas, say, facts: [] }).ready;
+  expect([r("partly", [true, false]), r("partly", [false, true]), r("no", [false, false]), r("not_an_answer"), r("not_an_answer", undefined, "I do not know. Why small ones?"), r("yes", [true, true])]).toEqual(["air", "unseen", "hint", "hint", null, null]);
+  for (const id of ["air", "unseen", "hint"]) expect(CONTENT["en-IN"]!["hawa-mahal"].lines).toHaveProperty(id);
+});
 test("every place has its own practice hint, in its own languages", () => {
-  const hints = PLACES.flatMap((p) => languagesOf(p).map((l) => {
+  const hints = PLACES.flatMap((p) => openLanguages().map((l) => {
     const wrong = mockReply(p, l, `${p.name} is magic`, "after"), right = mockReply(p, l, practiceWords(p), "after");
     expect(wrong.understood, p.name).toBe("no"); expect(right.understood, p.name).toBe("yes");
     expect(p.facts.map((f) => f.id)).toContain(right.facts[0]);
     for (const r of [wrong, right]) expect(r.say.length).toBeLessThanOrEqual(MAX_LINE);
     return wrong.say;
   }));
-  expect(new Set(hints).size).toBe(PLACES.flatMap(languagesOf).length);
+  expect(new Set(hints).size).toBe(PLACES.length * openLanguages().length);
 });
 test("practice answers for the other places are recognised in five languages, but not the place's own name", () => {
   const cases = {

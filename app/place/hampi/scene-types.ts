@@ -1,16 +1,18 @@
 /** What the picture should show now. Play.tsx decides it, Scene.tsx draws it. */
 export type Phase =
-  | "waiting" // language not picked yet: the pillared hall in evening light
-  | "greet"   // close to five stone columns, thin to thick. Channamma talks
-  | "listen"  // Channamma plays the tune. `lit` says which column sounds
+  | "waiting" // not started yet: the pillared hall in evening light
+  | "arrive"  // the same, while the guide says where we are
+  | "greet"   // close to five stone columns, thin to thick. The guide talks
+  | "listen"  // the guide plays the tune. `lit` says which column sounds
   | "play"    // the visitor taps columns to copy it
-  | "wrong"   // a wrong note: she laughs kindly
+  | "wrong"   // a wrong note: the guide is kind about it
   | "tune"    // the whole tune plays, and the carved dancers on the wall move
-  | "cheer"   // she is delighted, the dancers settle
-  | "why"     // she asks why the notes differ. The different thicknesses must be easy to see
+  | "cheer"   // the guide is delighted, the dancers settle
+  | "why"     // the guide asks why the notes differ. The different thicknesses must be easy to see
   | "done";   // the hall again, lit
 
 export type SceneProps = {
+  who: string; // which guide to draw, from app/guide/Figure.tsx
   phase: Phase;
   talking: "guide" | null;
   label: string; // description for screen readers

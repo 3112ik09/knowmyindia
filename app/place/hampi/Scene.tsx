@@ -1,12 +1,13 @@
 "use client";
 // The Hampi picture. Play.tsx says which moment it is, this file draws it.
-// One unit is one screen pixel. Channamma, the dancers and the hall are drawn in their own units and scaled.
+// One unit is one screen pixel. The dancers and the hall are drawn in their own units and scaled.
 import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
+import Figure, { type Pose } from "../../guide/Figure";
 import type { Phase, SceneProps } from "./scene-types";
 import "./scene.css";
 
 const INK = "#34102f", SALT = "#fff3dc", SEA = "#7fe8d6", RED = "#e5432d", LAMP = "#ffc83d", PEACH = "#ffd9a0";
-const PLUM = "#6b1d3f", WINE = "#8f2a48", ROSE = "#b8506a", GREEN = "#2b8073", LEAF = "#1f5f5c", SKIN = "#8a4a2b", FLAME = "#f28a2e";
+const PLUM = "#6b1d3f", WINE = "#8f2a48", ROSE = "#b8506a", GREEN = "#2b8073", LEAF = "#1f5f5c", FLAME = "#f28a2e";
 /** The same granite everywhere: light side, middle, shade. */
 const STONE = "#e2a078", PALE = "#f3c39c", SHADE = "#b86a52";
 const WALL = "#6a2a4c", HIGH = "#4d1b3d", FLOOR = "#3d1433";
@@ -28,50 +29,11 @@ function layoutFor(w: number, h: number, why: boolean) {
   const frieze = why && room < 200 ? 0 : Math.max(32, Math.min(room * (phone ? 0.26 : 0.24), slot * 1.7)), tall = Math.min(room - frieze - base - beam, slot * 4.4);
   const left = phone ? w - slot * 5 - 7 : w * 0.57 - slot * 2.5, foots = foot - base, top = foots - tall;
   const columns = THICK.map((t, i) => ({ x: round(left + slot * (i + 0.5)), w: round(slot * t) }));
-  // Channamma stands left of the columns, and her reach ends before the first one.
+  // The guide stands left of the columns, and their reach ends before the first one.
   const edge = columns[0].x - columns[0].w / 2, feet = h - (phone ? 5 : 16), zone = phone ? edge - 10 : 110 * 3.2;
   const k = Math.min((feet - (phone ? 80 : free)) / 132, zone / 93, h * 0.0043);
   return { w, h, phone, line, free, foot, slot, base, beam, frieze, tall, left, right: left + slot * 5, foots, top: round(top), columns, k, singer: { x: round(edge - (phone ? 58 : 66) * k), y: feet } };
 }
-
-type Mood = "hush" | "taps" | "waits" | "laughs" | "joy" | "talks";
-const Arm = ({ d, x, y }: { d: string; x: number; y: number }) => (
-  <g strokeLinecap="round" fill="none"><path d={d} stroke={INK} strokeWidth="13" /><path d={d} stroke={SKIN} strokeWidth="8" /><circle cx={x} cy={y} r="5.8" fill={SKIN} stroke={INK} strokeWidth="2.2" /></g>
-);
-/** Channamma. Feet at 0 0, about 130 tall. A green sari, a red blouse, white flowers in her bun. */
-const Channamma = memo(function Channamma({ mood, talking }: { mood: Mood; talking: boolean }) {
-  const glad = mood === "laughs" || mood === "joy";
-  return (
-    <g className={`hp-person${talking ? " hp-talking" : ""}${mood === "joy" ? " hp-hop" : mood === "laughs" ? " hp-shake" : ""}`} stroke={INK} strokeWidth="2.6" strokeLinejoin="round">
-      <path d="M-11-3h9M3-3h9" strokeWidth="8" strokeLinecap="round" /><path d="M-11-3h9M3-3h9" stroke={SKIN} strokeWidth="3.6" strokeLinecap="round" />
-      <path d="M-20-58Q-27-30-24-7 0 1 24-7 27-30 20-58Z" fill={GREEN} /><path d="M-25-15Q0-6 25-15L24-7Q0 1-24-7Z" fill={RED} />
-      <path d="M-4-56L-10-13 0-11 9-13 5-56Z" fill={LEAF} strokeWidth="2" /><path d="M-1-54L-4-12M3-54L5-13" fill="none" strokeWidth="1.6" />
-      <path d="M-18-78Q0-70 18-78L20-54Q0-47-20-54Z" fill={RED} />
-      {/* arms behind the sari's end */}
-      {mood === "joy" ? <><Arm d="M-17-73Q-33-82-30-103" x={-30} y={-106} /><Arm d="M17-73Q33-82 30-103" x={30} y={-106} /></>
-        : <Arm d={mood === "waits" ? "M-17-73Q-31-60-20-50" : "M-17-73Q-29-56-14-49"} x={mood === "waits" ? -18 : -12} y={-49} />}
-      <path d="M-19-79Q-6-70 6-73L21-53 16-40-3-44Q-20-60-19-79Z" fill={GREEN} /><path d="M-3-44L16-40 21-53" fill="none" stroke={RED} strokeWidth="3.4" /><path d="M-19-79Q-24-52-26-28L-15-24Q-14-52-10-72Z" fill={GREEN} /><path d="M-26-28L-15-24-14.6-30-25.4-34Z" fill={RED} strokeWidth="2" />
-      <g className="hp-head">
-        {/* the bun and its flowers */}
-        <circle cx="-15" cy="-112" r="10.5" fill={INK} />{range(6).map((i) => <circle key={i} cx={round(-15 + Math.cos(i * 0.72 + 2.2) * 11)} cy={round(-112 + Math.sin(i * 0.72 + 2.2) * 11)} r="3.6" fill={SALT} strokeWidth="1.5" />)}
-        <path d="M-19-94Q-20-118 0-118T19-94Q17-73 0-73T-19-94Z" fill={SKIN} />
-        <path d="M-19-93Q-21-119 0-119T19-93Q15-106 2-110-14-108-19-93Z" fill={INK} strokeWidth="1.5" /><path d="M5-117Q13-113 16-104" fill="none" stroke={SALT} strokeWidth="1.8" />
-        <circle cy="-102" r="2.7" fill={RED} stroke="none" />
-        {glad ? <path d="M-12-92q4-5.5 8.5 0M3.5-92q4-5.5 8.5 0" fill="none" strokeWidth="2.5" strokeLinecap="round" /> : <g className="hp-blink">{[-7, 7].map((e) => <circle key={e} cx={e + (mood === "hush" || mood === "waits" ? 1.2 : 0)} cy="-93" r="2.9" fill={INK} stroke="none" />)}</g>}
-        <path d={mood === "hush" || mood === "talks" ? "M-12-99q4-3 8-1M4-102q4-4 9-1" : "M-12-100q4-4 9-2M12-100q-4-4-9-2"} fill="none" strokeWidth="1.9" strokeLinecap="round" />
-        <path d="M0-91q-4 5 1 6" fill="none" strokeWidth="1.8" strokeLinecap="round" /><circle cx="4" cy="-85.5" r="1.7" fill={LEAF} strokeWidth="1" />
-        <path d="M-15-86q3 3 6 1M15-86q-3 3-6 1" fill="none" stroke={RED} strokeWidth="2.4" strokeLinecap="round" />
-        <circle cx="-18" cy="-84" r="3" fill={PEACH} strokeWidth="1.5" /><circle cx="18" cy="-84" r="3" fill={PEACH} strokeWidth="1.5" />
-        {talking || glad ? <g className="hp-mouth"><path d="M-7.5-82H7.500Q6-73.5 0-73.500T-7.5-82Z" fill={INK} strokeWidth="1.5" /><path d="M-5-81H5V-79H-5Z" fill={SALT} stroke="none" /></g> : <path d="M-6-81q6 6 13-1" fill="none" strokeWidth="2.2" strokeLinecap="round" />}
-      </g>
-      {mood === "hush" ? <><Arm d="M17-73Q33-62 12-74" x={9} y={-75} /><path d="M6-77L4-87" strokeWidth="6" strokeLinecap="round" /><path d="M6-77L4-87" stroke={SKIN} strokeWidth="2.8" strokeLinecap="round" /></>
-        : mood === "taps" ? <g className="hp-tap-arm"><Arm d="M17-73Q28-64 40-72" x={42} y={-73} /><path d="M45-75L51-77" strokeWidth="6" strokeLinecap="round" /><path d="M45-75L51-77" stroke={SKIN} strokeWidth="2.8" strokeLinecap="round" /></g>
-        : mood === "waits" ? <><Arm d="M17-73Q36-72 24-87" x={22} y={-89} /></>
-        : mood === "laughs" ? <Arm d="M17-73Q30-56 8-53" x={5} y={-53} />
-        : mood === "talks" ? <g className="hp-wave"><Arm d="M17-73Q30-58 36-74" x={37} y={-77} /></g> : null}
-    </g>
-  );
-});
 
 /** One carved dancer, feet at 0 0, 46 tall. Two poses, so she can dance. */
 const Dancer = memo(function Dancer({ pose }: { pose: number }) {
@@ -120,10 +82,10 @@ function Column({ x, w, l, lit }: { x: number; w: number; l: Layout; lit: boolea
   );
 }
 
-/** Close to the columns: the wall, the dancers, five stones and Channamma. */
-function Inside({ l, phase, talking, lit, beat, right, onColumn }: Omit<SceneProps, "label" | "talking"> & { l: Layout; talking: boolean }) {
+/** Close to the columns: the wall, the dancers, five stones and the guide. */
+function Inside({ l, who, phase, talking, lit, beat, right, onColumn }: Omit<SceneProps, "label" | "talking"> & { l: Layout; talking: boolean }) {
   const { w, h, phone, line, slot, left, top, tall, beam, base, foots, foot, columns } = l, tune = phase === "tune", why = phase === "why", play = phase === "play";
-  const mood: Mood = phase === "greet" ? "hush" : phase === "listen" ? "taps" : play ? "waits" : phase === "wrong" ? "laughs" : why ? "talks" : "joy";
+  const pose: Pose = phase === "listen" ? "show" : tune || phase === "cheer" ? "clap" : "rest";
   const wall = round(top - beam - l.frieze - (phone ? 7 : 14)), x0 = left - 4, x1 = l.right + 4, dot = beam * 0.27, floor = round(foot - base * 0.42), sound = lit === null ? null : columns[lit];
   // Rings start at the stone's own side and stay between the beam and the foot.
   const rings = sound ? [0.24, 0.46, 0.7].map((n) => Math.min(sound.w / 2 + slot * n, tall * 0.48)) : [];
@@ -155,7 +117,7 @@ function Inside({ l, phase, talking, lit, beat, right, onColumn }: Omit<ScenePro
       ))}
       <g pointerEvents="none">
         <ellipse cx={l.singer.x} cy={l.singer.y} rx={round(27 * l.k)} ry={round(4 * l.k)} fill={INK} />
-        <g transform={`translate(${l.singer.x} ${l.singer.y}) scale(${round(l.k * 100) / 100})`}><g key={mood === "taps" ? beat : mood}><Channamma mood={mood} talking={talking} /></g></g>
+        <g transform={`translate(${l.singer.x} ${l.singer.y}) scale(${round(l.k * 100) / 100})`}><Figure who={who} pose={pose} talking={talking} /></g>
       </g>
     </g>
   );
@@ -219,7 +181,7 @@ function Outside({ l, lit }: { l: Layout; lit: boolean }) {
   );
 }
 
-const OUT: Phase[] = ["waiting", "done"];
+const OUT: Phase[] = ["waiting", "arrive", "done"];
 export default function Scene({ label, talking, ...rest }: SceneProps) {
   const svg = useRef<SVGSVGElement>(null), [size, setSize] = useState(FIRST), why = rest.phase === "why", l = useMemo(() => layoutFor(size.w, size.h, why), [size, why]);
   useLayoutEffect(() => {
@@ -236,7 +198,7 @@ export default function Scene({ label, talking, ...rest }: SceneProps) {
   }, []);
   return (
     <svg ref={svg} className="hp-scene" viewBox={`0 0 ${l.w} ${l.h}`} preserveAspectRatio="xMidYMax slice" role="img" aria-label={label}>
-      {OUT.includes(rest.phase) ? <Outside l={l} lit={rest.phase === "done"} /> : <Inside l={l} talking={talking === "guide"} {...rest} />}
+      {OUT.includes(rest.phase) ? <><Outside l={l} lit={rest.phase === "done"} /><g aria-hidden="true" transform={`translate(${round(l.w * (l.phone ? 0.17 : 0.2))} ${round(l.h - (l.phone ? 6 : 14))}) scale(${round(Math.min(l.h * 0.4, l.w * 0.42) / 1.2) / 100})`}><Figure who={rest.who} talking={talking === "guide"} /></g></> : <Inside l={l} talking={talking === "guide"} {...rest} />}
     </svg>
   );
 }

@@ -3,6 +3,7 @@
 .gd-palms, .gd-bow { --shoulder: 17deg; --elbow: -121deg; --hand: -76deg }
 .gd-show .gd-right { --shoulder: 122deg; --elbow: 22deg }
 .gd-lamp .gd-right { --shoulder: 25deg; --elbow: 80deg }
+.gd-gasp { --shoulder: 45deg; --elbow: 155deg }
 .gd-shoulder { transform: rotate(var(--shoulder)) } .gd-elbow { transform: rotate(var(--elbow)) } .gd-hand { transform: rotate(var(--hand)) }
 .gd-top { transform-origin: 0 -36px } .gd-head { transform-origin: 0 -76px }
 /* Seen from the front, a bow brings the head down and closer. */

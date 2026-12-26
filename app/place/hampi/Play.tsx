@@ -1,34 +1,33 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { COMMON } from "@/lib/stories/common";
-import { COLUMNS, FACTS, readNotes, TUNE, UI, type HampiLanguage, type HampiLine } from "@/lib/stories/hampi";
-import Frame, { type Fact } from "../visit/Frame";
+import { COLUMNS, readNotes, TUNE } from "@/lib/stories/hampi";
+import Frame from "../visit/Frame";
+import type { Opened } from "../visit/open";
 import { noteSound } from "../visit/sounds";
-import { useVisit, type Lines } from "../visit/useVisit";
+import { useVisit } from "../visit/useVisit";
 import Scene from "./Scene";
 import type { Phase } from "./scene-types";
 
-type Props = { lines: Lines<HampiLanguage, HampiLine>; languages: HampiLanguage[]; facts: Fact[]; mapUrl: string; mock: boolean };
 /** Time between two notes, and how long a column stays lit. */
 const STEP = 750, RING = 600;
 
-export default function Play({ lines, languages, facts, mapUrl, mock }: Props) {
+export default function Play({ kit, facts, mapUrl, mock }: Opened) {
+  const { guide, words: all } = kit, ui = all.hampi.ui;
   const [sound, setSound] = useState<{ lit: number | null; beat: number }>({ lit: null, beat: 0 });
   const [right, setRightState] = useState(0);
   /** The round is decided, by a wrong note or the last one. Later taps wait for the next round. */
   const over = useRef(false);
   const rightNow = useRef(0), timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const setRight = (n: number) => { rightNow.current = n; setRightState(n); };
-  const visit = useVisit<Phase, HampiLanguage, HampiLine>({
-    place: "hampi", languages, lines, first: "greet", asks: "why", praise: "yes",
-    says: { greet: "greet", play: "job", wrong: "wrong", cheer: "cheer", why: "why", done: "bye" },
-    next: { greet: "listen", wrong: "listen", cheer: "why" },
+  const visit = useVisit({
+    place: "hampi", kit, first: "arrive" as Phase, asks: "why", praise: "yes",
+    says: { arrive: "arrive", greet: "greet", play: "job", wrong: "wrong", cheer: "cheer", why: "why", done: "bye" },
+    next: { arrive: "greet", greet: "listen", wrong: "listen", cheer: "why" },
     // The microphone must not take the notes for speech.
     want: (p) => (p === "listen" || p === "tune" || sound.lit !== null ? "nothing" : "talk"),
     onWords: (words): boolean => onWords(words),
   });
-  const { language, phase, go } = visit;
-  const t = (k: keyof typeof UI) => UI[k][language];
+  const { phase, go } = visit;
 
   const later = (ms: number, what: () => void) => { timers.current.push(setTimeout(what, ms)); };
   function quiet() { timers.current.forEach(clearTimeout); timers.current = []; setSound((s) => ({ ...s, lit: null })); }
@@ -38,7 +37,7 @@ export default function Play({ lines, languages, facts, mapUrl, mock }: Props) {
     later(RING, () => setSound((s) => ({ ...s, lit: null })));
   }
 
-  // Channamma's tune, and the visitor's tune in full at the end.
+  // The guide's tune, and the visitor's tune in full at the end.
   const latest = useRef({ ring, go });
   useEffect(() => { latest.current = { ring, go }; });
   useEffect(() => {
@@ -67,24 +66,24 @@ export default function Play({ lines, languages, facts, mapUrl, mock }: Props) {
   function listenAgain() { quiet(); setRight(0); visit.act("listen"); }
 
   return (
-    <Frame visit={{ ...visit, again: () => { quiet(); setRight(0); visit.again(); } }} begin={UI.begin} mapUrl={mapUrl} mock={mock}
-      words={{ title: t("title"), where: t("where"), thinking: t("thinking"), type: t("type"), stamp: t("stamp"), invented: phase === "done" ? `${visit.line?.text ?? ""} ${t("invented")}` : t("invented") }}
-      who={t("guide")}
-      doing={phase === "listen" ? t("hearing") : phase === "tune" ? t("playing") : undefined}
-      facts={facts.map((f) => ({ ...f, local: language === "en-IN" ? undefined : FACTS[f.id]?.[language] }))}
-      scene={<Scene phase={phase} talking={visit.speaker as "guide" | null} label={`${t("title")}. ${t("where")}`} lit={sound.lit} beat={sound.beat} right={right} onColumn={tap} />}
+    <Frame visit={{ ...visit, again: () => { quiet(); setRight(0); visit.again(); } }} kit={kit} begin={ui.begin} mapUrl={mapUrl} mock={mock} facts={facts}
+      words={{ ...ui, invented: phase === "done" ? `${visit.line?.text ?? ""} ${ui.invented}` : ui.invented }}
+      who={guide.name}
+      doing={phase === "listen" ? ui.hearing : phase === "tune" ? ui.playing : undefined}
+      scene={<Scene who={guide.theme} phase={phase} talking={visit.speaker as "guide" | null} label={`${ui.title}. ${ui.where}`} lit={sound.lit} beat={sound.beat} right={right} onColumn={tap} />}
       actions={<>
-        {(phase === "greet" || phase === "wrong") && <button className="go" onClick={listenAgain}>{t("repeat")}</button>}
+        {phase === "arrive" && <button onClick={() => { visit.voice.unlock(); go("greet"); }}>{all.common.skip}</button>}
+        {(phase === "greet" || phase === "wrong") && <button className="go" onClick={listenAgain}>{ui.repeat}</button>}
         {phase === "play" && <>
-          <span className="hampi-keys">{COLUMNS.map((_, i) => <button key={i} className="go" aria-label={`${t("column")} ${i + 1}`} onClick={() => tap(i)}>{i + 1}</button>)}</span>
-          <button onClick={listenAgain}>{t("repeat")}</button>
+          <span className="hampi-keys">{COLUMNS.map((_, i) => <button key={i} className="go" aria-label={`${ui.column} ${i + 1}`} onClick={() => tap(i)}>{i + 1}</button>)}</span>
+          <button onClick={listenAgain}>{ui.repeat}</button>
         </>}
         {visit.asksNow && <>
-          <button onClick={() => visit.pick("hint")}>{t("hollow")}</button>
-          <button onClick={() => visit.pick("yes")}>{t("yes")}</button>
-          <button onClick={() => visit.pick("hint")}>{t("bell")}</button>
+          <button onClick={() => visit.pick("hint")}>{ui.hollow}</button>
+          <button onClick={() => visit.pick("yes")}>{ui.yes}</button>
+          <button onClick={() => visit.pick("hint")}>{ui.bell}</button>
         </>}
-        {phase === "why" && visit.solved && <button className="go" onClick={() => go("done")}>{COMMON.finish[language]}</button>}
+        {phase === "why" && visit.solved && <button className="go" onClick={() => go("done")}>{all.common.finish}</button>}
       </>} />
   );
 }

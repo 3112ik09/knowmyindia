@@ -1,11 +1,9 @@
 import { z } from "zod";
-import { openLanguages } from "./content";
+import { isOpen } from "./content";
 import { GUIDES } from "./guides";
-import { isLanguage, type Language } from "./languages";
+import type { Language } from "./languages";
 
-/** One bulbul:v4-flash speaker for each language, from Sarvam's speaker list. A wrong name makes the voice fail. */
-const Voices = z.partialRecord(z.custom<Language>(isLanguage), z.string().regex(/^[a-z]+_(te|kn|or|mr|hi|en)_[a-z_]+$/));
-const Fact = z.object({ id: z.string(), text: z.string().min(10), source: z.url(), /** Happened after the guide's time, so only the last screen shows it. */ later: z.literal(true).optional(), /** Gives away the answer, so the guide learns it only when the visitor is explaining. */ spoils: z.literal(true).optional() });
+const Fact = z.object({ id: z.string(), text: z.string().min(10), source: z.url(), /** Gives away the answer, so the guide learns it only when the visitor is explaining. */ spoils: z.literal(true).optional() });
 export const Place = z.object({
   id: z.string().regex(/^[a-z-]+$/),
   name: z.string(),
@@ -14,9 +12,6 @@ export const Place = z.object({
   /** What to look for on Google Maps. Open the link and check it before changing this. */
   mapsQuery: z.string(),
   ready: z.boolean(),
-  /** `languages` and `guide` are only on places that still have their old guide. In the new flow (docs/NEW-FLOW.md) the visitor's own guide comes along. */
-  languages: z.array(z.custom<Language>(isLanguage)).min(2).max(3).optional(),
-  guide: z.object({ name: z.string(), role: z.string(), /** So that they speak of themselves the right way in Hindi and the other languages. */ is: z.enum(["man", "woman"]), invented: z.literal(true), voices: Voices }).optional(),
   /** The pretend story the visitor and the guide are in, so the guide can talk about it. */
   story: z.string().optional(),
   question: z.string(),
@@ -104,11 +99,7 @@ export const PLACES: Place[] = z.array(Place).parse([
   },
   {
     id: "hawa-mahal", name: "Hawa Mahal", city: "Jaipur, Rajasthan", doThis: "Open the windows", ready: true, mapsQuery: "Hawa Mahal, Jaipur, Rajasthan",
-    languages: ["hi-IN", "en-IN"],
-    guide: {
-      name: "Gulab", role: "a helper in the palace of winds", is: "woman", invented: true,
-      voices: { "hi-IN": "simran_hi_narration", "en-IN": "simran_en_narration" },
-    },
+    story: "You are a guide of today. For fun, you both imagine that you are in a hot room of the palace long ago, where a queen wants to watch the market. The queen is only made up for this game.",
     question: "Why use hundreds of small windows and not a few big ones?",
     answer: "Air can pass through all the small openings and keep the palace cool, while the stone screens still hide the people inside.",
     both: ["air, wind or coolness comes in", "people outside cannot see the people inside"],
@@ -120,31 +111,23 @@ export const PLACES: Place[] = z.array(Place).parse([
   },
   {
     id: "hampi", name: "Vitthala Temple", city: "Hampi, Karnataka", doThis: "Play the stone", ready: true, mapsQuery: "Vijaya Vittala Temple, Hampi, Karnataka",
-    languages: ["kn-IN", "hi-IN", "en-IN"],
-    guide: {
-      name: "Channamma", role: "a musician at the temple", is: "woman", invented: true,
-      voices: { "kn-IN": "suchitra_kn_narration", "hi-IN": "shilpa_hi_narration", "en-IN": "ishita_en_stories" },
-    },
+    story: "You are a guide of today. In this game the visitor plays a tune of three notes on five stone columns. The tune is only made up for the game.",
     question: "The columns are solid stone. How do they make different notes?",
     answer: "When a column is tapped it shakes (vibrates), and each column shakes at its own speed, so each has its own note. Saying that they shake differently, or that they differ in thickness or size, is right. They are not hollow and there is no bell inside.",
+    reason: "that the columns shake or vibrate, or that they differ in thickness or size",
     careful: "The visitor taps columns only in this game. If they ask about touching the real ones, say: please only look, do not tap. You do not know why the pillars were made. If they ask whether they are instruments, say only that you do not know: neither yes nor no. When you ask your question, never tell the visitor to tap, knock or touch: ask them to look. Never say that the columns shake or vibrate, or that they differ in thickness, unless the visitor said it first.",
     facts: [
       { id: "notes", text: "Some of the temple's pillars have separate columns that sound musical notes when struck with a finger.", source: pillars },
-      { id: "solid", text: "Scientists tested the columns and found that they are solid granite.", source: pillars, later: true },
-      { id: "age", text: "The temple is about 500 years old.", source: pillars, later: true },
+      { id: "solid", text: "Scientists tested the columns and found that they are solid granite.", source: pillars },
+      { id: "age", text: "The temple is more than 500 years old.", source: pillars },
     ],
   },
 ]);
 /** A plain Google Maps link. It needs no key. */
 export const mapsLink = (p: Place) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.mapsQuery)}`;
 export const findPlace = (id: string) => PLACES.find((p) => p.id === id);
-export const languagesOf = (p: Place): Language[] => p.languages ?? openLanguages();
-/** Undefined if this place's guide does not speak the language. */
-export const voiceOf = (p: Place, language: Language) => guideOf(p, language)?.speaker;
-/** Who talks with the visitor here, in this language. Undefined if nobody does. */
-export function guideOf(p: Place, language: Language) {
-  if (!languagesOf(p).includes(language)) return undefined;
-  if (p.guide) return { name: p.guide.name, role: p.guide.role, is: p.guide.is, speaker: p.guide.voices[language]! };
-  const g = GUIDES[language]!;
-  return { name: g.latin, role: "a friendly guide of today who travels around India with the visitor", is: g.is, speaker: g.speaker };
+/** Who talks with the visitor, in this language. Undefined if nobody does. */
+export function guideOf(language: Language) {
+  const g = isOpen(language) ? GUIDES[language]! : undefined;
+  return g && { name: g.latin, role: "a friendly guide of today who travels around India with the visitor", is: g.is, speaker: g.speaker };
 }

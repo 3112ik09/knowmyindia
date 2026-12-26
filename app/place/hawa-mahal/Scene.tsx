@@ -1,7 +1,8 @@
 "use client";
 // The Hawa Mahal picture. Play.tsx says which moment it is, this file draws it.
-// One unit is one screen pixel. Gulab, the people and the palace front are drawn in their own units and scaled.
+// One unit is one screen pixel. The people and the palace front are drawn in their own units and scaled.
 import { memo, useId, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import Figure from "../../guide/Figure";
 import type { Phase, SceneProps } from "./scene-types";
 import "./scene.css";
 
@@ -36,7 +37,7 @@ function layoutFor(w: number, h: number) {
   const nearK = Math.min((h - under - 6) / 88, w / (phone ? 146 : 108)), near = { x: phone ? Math.max(34 * nearK, w * 0.25) : w * 0.2, y: h + 38 * nearK, k: nearK };
   const zone = phone ? w - right - 8 : Math.min(w - right - 40, col * 2.4), rod = phone ? Math.max(free + 5, top - 4) : top - 6;
   const cloth = { x: right + (phone ? 6 : col * 0.35), y: rod, w: zone * 0.52, h: Math.min(floor - 8 - rod, zone * 4), swing: zone * 0.28 };
-  return { w, h, phone, free, floor, cx, col, row, half, leaf, top, left, right, cells, panes, big: bigger, wide, feet, k, gulab: { x: left - (phone ? 42 : 48) * k, y: feet, k }, near, zone, cloth, line: phone ? 2.4 : 4 };
+  return { w, h, phone, free, floor, cx, col, row, half, leaf, top, left, right, cells, panes, big: bigger, wide, feet, k, guide: { x: left - (phone ? 42 : 48) * k, y: feet, k }, near, zone, cloth, line: phone ? 2.4 : 4 };
 }
 
 /** The palace's own arch: straight sides and a pointed, curling top. */
@@ -96,48 +97,6 @@ function Starer({ n, x, y, k, points }: { n: number; x: number; y: number; k: nu
     </g></g>
   );
 }
-
-type Mood = "hot" | "shock" | "cool" | "talk";
-const Arm = ({ d, x, y, bx, by }: { d: string; x: number; y: number; bx: number; by: number }) => (
-  <g strokeLinecap="round" fill="none"><path d={d} stroke={INK} strokeWidth="12" /><path d={d} stroke={SKIN} strokeWidth="7.4" />
-    <path d={`M${bx - 4} ${by}h8M${bx - 4} ${by + 4}h8`} stroke={INK} strokeWidth="4.6" /><path d={`M${bx - 4} ${by}h8M${bx - 4} ${by + 4}h8`} stroke={SALT} strokeWidth="2.4" /><circle cx={x} cy={y} r="5.6" fill={SKIN} stroke={INK} strokeWidth="2.2" /></g>
-);
-/** Gulab. Feet at 0 0, about 128 tall. A wide skirt, a dotted scarf over her hair, white bangles. */
-const Gulab = memo(function Gulab({ talking, mood }: { talking: boolean; mood: Mood }) {
-  return (
-    <g className={talking ? "hm-talking" : undefined} stroke={INK} strokeWidth="2.6" strokeLinejoin="round">
-      <path d="M-12-3h9M3-3h9" strokeWidth="8" strokeLinecap="round" /><path d="M-12-3h9M3-3h9" stroke={SKIN} strokeWidth="3.6" strokeLinecap="round" />
-      {/* the scarf behind her back */}
-      <path d="M-20-104Q-31-70-28-34L-12-40H12L25-38Q29-72 20-104Z" fill={PEACH} />
-      <path d="M-12-62H12Q26-38 32-9 0 2-32-9-26-38-12-62Z" fill={PLUM} /><path d="M-30-17Q0-7 30-17L32-9Q0 2-32-9Z" fill={RED} /><path d="M-29-22Q0-12 29-22" fill="none" stroke={PEACH} strokeWidth="2.6" />
-      <path d="M-6-60Q-13-38-15-17M6-60Q13-38 15-17M0-60V-14" fill="none" strokeWidth="1.8" />
-      <path d="M-15-80Q0-72 15-80L14-60H-14Z" fill={GREEN} /><path d="M-14-62H14" stroke={PEACH} strokeWidth="3" />
-      {mood === "shock" ? null : <Arm d={mood === "talk" ? "M-15-74Q-27-60-24-48" : "M-15-74Q-27-58-13-52"} x={mood === "talk" ? -24 : -11} y={mood === "talk" ? -45 : -51} bx={mood === "talk" ? -25 : -20} by={-59} />}
-      <g className="hm-head">
-        <path d="M-22-78Q-30-126 0-126T22-78Q12-70 0-72-12-70-22-78Z" fill={PEACH} />
-        <path d="M-17-92Q-18-117 0-117T17-92Q16-74 0-74T-17-92Z" fill={SKIN} strokeWidth="2.2" />
-        <path d="M-17-94Q-17-117 0-117T17-94Q13-107 0-111-13-107-17-94Z" fill={INK} strokeWidth="1.5" />
-        <path d="M0-117V-109" stroke={SALT} strokeWidth="1.8" /><circle cy="-106.5" r="3" fill={SALT} strokeWidth="1.6" />
-        {[[-21, -108], [-25, -92], [-12, -121], [12, -121], [21, -108], [25, -92]].map(([x, y]) => <circle key={x} cx={x * 0.93} cy={y} r="1.7" fill={RED} stroke="none" />)}
-        {mood === "shock" ? [-7, 7].map((e) => <g key={e}><circle cx={e} cy="-94" r="5" fill={SALT} strokeWidth="1.8" /><circle cx={e + 1.4} cy="-94" r="2.2" fill={INK} stroke="none" /></g>)
-          : mood === "cool" && !talking ? <path d="M-11-93q4-5 8 0M3-93q4-5 8 0" fill="none" strokeWidth="2.4" strokeLinecap="round" />
-          : [-7, 7].map((e) => <g key={e} className="hm-blink"><circle cx={e} cy="-94" r="2.8" fill={INK} stroke="none" /></g>)}
-        <path d={mood === "shock" ? "M-12-102q5-4 8-1M12-102q-5-4-8-1" : mood === "hot" ? "M-11-101l7 -2M11-101l-7 -2" : "M-11-100q4-3 8-1M11-100q-4-3-8-1"} fill="none" strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M-1-92q-3 4 1 5" fill="none" strokeWidth="1.7" strokeLinecap="round" /><circle cx="3.4" cy="-88" r="1.5" fill={SALT} strokeWidth="1" />
-        <circle cx="-17" cy="-83" r="2.6" fill={SALT} strokeWidth="1.5" /><circle cx="17" cy="-83" r="2.6" fill={SALT} strokeWidth="1.5" />
-        {talking ? <path className="hm-mouth" d="M-6-83H6Q5-76 0-76T-6-83Z" fill={INK} strokeWidth="1.5" /> : mood === "shock" ? <ellipse cy="-80" rx="3.4" ry="4" fill={INK} stroke="none" />
-          : <path d={mood === "hot" ? "M-5-79q5-4 10 0" : "M-7-83q7 8 14 0"} fill="none" strokeWidth="2.2" strokeLinecap="round" />}
-        {mood === "hot" && <path className="hm-sweat" d="M-15-108q-5 7 0 8 5-1 0-8Z" fill={SALT} strokeWidth="1.5" />}
-      </g>
-      {/* the end of the scarf across her front */}
-      <path d="M-20-80Q-4-66 20-78L18-71Q6-62-2-61L-16-36-24-40-13-64Q-20-70-20-80Z" fill={PEACH} /><path d="M-9-66h.1M-13-54h.1M-17-44h.1M4-68h.1" stroke={RED} strokeWidth="3.4" strokeLinecap="round" />
-      {mood === "hot" ? (
-        <g className="hm-fan"><path d="M20-54V-96" strokeWidth="6" strokeLinecap="round" /><path d="M20-54V-96" stroke={PEACH} strokeWidth="2" /><path d="M22-98H42Q44-84 40-72H22Z" fill={RED} /><path d="M28-98V-72M35-98V-72" stroke={SALT} strokeWidth="2" /><Arm d="M15-74Q30-60 21-59" x={20} y={-60} bx={24} by={-70} /></g>
-      ) : mood === "shock" ? <><Arm d="M-15-74Q-34-68-20-82" x={-18} y={-83} bx={-26} by={-75} /><Arm d="M15-74Q34-68 20-82" x={18} y={-83} bx={26} by={-75} /></>
-        : mood === "talk" ? <g className="hm-wave"><Arm d="M15-74Q32-60 32-80" x={32} y={-83} bx={32} by={-75} /></g> : <Arm d="M15-74Q27-58 13-52" x={11} y={-51} bx={20} by={-59} />}
-    </g>
-  );
-});
 
 /** The thin cloth on its rod. `lift` is 0 when it hangs limp and 1 when it dances. */
 function Cloth({ l, lift }: { l: Layout; lift: number }) {
@@ -276,7 +235,7 @@ function Outside({ l, lit }: { l: Layout; lit: boolean }) {
   );
 }
 
-export default function Scene({ phase, talking, label, open, onSmall, onBig }: SceneProps) {
+export default function Scene({ guide, phase, talking, label, open, onSmall, onBig }: SceneProps) {
   const svg = useRef<SVGSVGElement>(null), [size, setSize] = useState(FIRST), drag = useRef<{ id: number; x: number; y: number; done: Set<number> } | null>(null);
   const l = useMemo(() => layoutFor(size.w, size.h), [size]), talk = talking === "guide";
   useLayoutEffect(() => {
@@ -295,8 +254,8 @@ export default function Scene({ phase, talking, label, open, onSmall, onBig }: S
     return () => { watch.disconnect(); el.removeEventListener("touchstart", hold); };
   }, []);
 
-  const outside = phase === "waiting" || phase === "done", works = phase === "greet" || phase === "room", seen = phase === "seen", cool = phase === "cool" || phase === "why", near = phase === "why";
-  const n = cool ? 12 : open.filter(Boolean).length, who = near ? l.near : l.gulab;
+  const outside = phase === "waiting" || phase === "arrive" || phase === "done", works = phase === "greet" || phase === "room", seen = phase === "seen", cool = phase === "cool" || phase === "why", near = phase === "why";
+  const n = cool ? 12 : open.filter(Boolean).length, who = near ? l.near : l.guide;
   /** Opens every shut small window between the last point of the finger and this one, so a quick swipe misses none. */
   const sweep = (e: PointerEvent) => {
     const d = drag.current;
@@ -319,14 +278,14 @@ export default function Scene({ phase, talking, label, open, onSmall, onBig }: S
   const stop = () => { drag.current = null; };
   return (
     <svg ref={svg} className="hm-scene" viewBox={`0 0 ${l.w} ${l.h}`} preserveAspectRatio="xMidYMax slice" role="img" aria-label={label} onPointerDown={start} onPointerMove={sweep} onPointerUp={(e) => { sweep(e); stop(); }} onPointerCancel={stop}>
-      {outside ? <Outside l={l} lit={phase === "done"} /> : (
+      {outside ? <><Outside l={l} lit={phase === "done"} /><g aria-hidden="true" transform={`translate(${round(l.w * (l.phone ? 0.17 : 0.2))} ${round(l.h - (l.phone ? 6 : 14))}) scale(${round(Math.min(l.h * 0.4, l.w * 0.42) / 1.2) / 100})`}><Figure who={guide} talking={talk} /></g></> : (
         <g aria-hidden="true">
           <Room l={l} step={cool ? 4 : seen ? 2 : Math.min(3, Math.ceil(n / 3))} />
           {seen ? <Stares l={l} /> : <Windows l={l} phase={phase} open={open} onBig={onBig} />}
           <g pointerEvents="none">
             <Cloth l={l} lift={seen ? 0.75 : n / 12} />
             {!near && <ellipse cx={round(who.x)} cy={round(who.y)} rx={round(30 * who.k)} ry={round(4 * who.k)} fill={INK} />}
-            <g key={near ? "near" : "far"} className={near ? "hm-near" : undefined} style={near ? { transformOrigin: `${round(who.x)}px ${l.h}px` } : undefined}><g transform={`translate(${round(who.x)} ${round(who.y)}) scale(${round(who.k * 100) / 100})`}><Gulab talking={talk} mood={seen ? "shock" : near ? "talk" : cool ? "cool" : "hot"} /></g></g>
+            <g key={near ? "near" : "far"} className={near ? "hm-near" : undefined} style={near ? { transformOrigin: `${round(who.x)}px ${l.h}px` } : undefined}><g transform={`translate(${round(who.x)} ${round(who.y)}) scale(${round(who.k * 100) / 100})`}><Figure who={guide} pose={seen ? "gasp" : "rest"} talking={talk} /></g></g>
           </g>
         </g>
       )}

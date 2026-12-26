@@ -2,7 +2,7 @@
 import { asksWay, readTurn, ROUTE, type Way } from "@/lib/stories/daulatabad";
 import Frame from "../visit/Frame";
 import type { Opened } from "../visit/open";
-import { linesOf, useVisit } from "../visit/useVisit";
+import { useVisit } from "../visit/useVisit";
 import Scene from "./Scene";
 import type { Phase } from "./scene-types";
 
@@ -13,9 +13,9 @@ const NEXT: Partial<Record<Phase, Phase>> = { arrive: "greet", greet: "job", job
 const clue = (turn: number) => `clue${turn + 1}` as "clue1" | "clue2" | "clue3" | "clue4";
 
 export default function Play({ kit, facts, mapUrl, mock }: Opened) {
-  const { language, guide, words: all } = kit, ui = all.daulatabad.ui;
+  const { guide, words: all } = kit, ui = all.daulatabad.ui;
   const visit = useVisit({
-    place: "daulatabad", kit, languages: [language], lines: linesOf(kit, "daulatabad"), first: "arrive" as Phase, asks: "why", praise: "yes",
+    place: "daulatabad", kit, first: "arrive" as Phase, asks: "why", praise: "yes",
     says: {
       arrive: "arrive", greet: "greet", job: "job", turn1: "clue1", turn2: "clue2", turn3: "clue3", turn4: "clue4",
       wall1: "wall", wall2: "wall", wall3: "wall", wall4: "wall", light: "light", why: "why",

@@ -3,20 +3,20 @@ import { useRef, useState } from "react";
 import { choices, hourText, nearestSpoke, readHour, sameTime } from "@/lib/stories/konark";
 import Frame from "../visit/Frame";
 import type { Opened } from "../visit/open";
-import { linesOf, useVisit } from "../visit/useVisit";
+import { useVisit } from "../visit/useVisit";
 import Scene from "./Scene";
 import type { Phase } from "./scene-types";
 
 const START = 7;
 
 export default function Play({ kit, facts, mapUrl, mock }: Opened) {
-  const { language, guide, words } = kit, ui = words.konark.ui;
+  const { guide, words } = kit, ui = words.konark.ui;
   const [hour, setHourState] = useState(START);
   const hourNow = useRef(START);
   const [moved, setMoved] = useState(false);
   const setHour = (h: number) => { hourNow.current = h; setHourState(h); };
   const visit = useVisit({
-    place: "konark", kit, languages: [language], lines: linesOf(kit, "konark"), first: "arrive" as Phase, asks: "why", praise: "yes",
+    place: "konark", kit, first: "arrive" as Phase, asks: "why", praise: "yes",
     says: { arrive: "arrive", ready: "ready", read: "read", why: "why" }, next: { arrive: "ready" },
     want: () => "talk", stage: { read: "read" },
     // A time that is said or typed is checked here. Anything else goes to the guide.

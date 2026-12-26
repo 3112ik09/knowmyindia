@@ -2,14 +2,14 @@
 import Frame from "../visit/Frame";
 import type { Opened } from "../visit/open";
 import { shoutSound, whisperSound } from "../visit/sounds";
-import { linesOf, useVisit } from "../visit/useVisit";
+import { useVisit } from "../visit/useVisit";
 import Scene from "./Scene";
 import type { Phase } from "./scene-types";
 
 export default function Play({ kit, facts, mapUrl, mock }: Opened) {
-  const { language, guide, words } = kit, ui = words["gol-gumbaz"].ui;
+  const { guide, words } = kit, ui = words["gol-gumbaz"].ui;
   const visit = useVisit({
-    place: "gol-gumbaz", kit, languages: [language], lines: linesOf(kit, "gol-gumbaz"), first: "arrive" as Phase, asks: "why", praise: "yes",
+    place: "gol-gumbaz", kit, first: "arrive" as Phase, asks: "why", praise: "yes",
     says: { arrive: "arrive", ready: "ready", heard: "heard", why: "why" },
     next: { arrive: "ready", heard: "why" },
     want: (p) => p === "ready" ? "whisper" : p === "shout" || p === "whisper" ? "nothing" : "talk",

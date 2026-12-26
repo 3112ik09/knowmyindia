@@ -3,14 +3,14 @@ import { saysYes } from "@/lib/stories/choice";
 import Frame from "../visit/Frame";
 import type { Opened } from "../visit/open";
 import { clapSound } from "../visit/sounds";
-import { linesOf, useVisit } from "../visit/useVisit";
+import { useVisit } from "../visit/useVisit";
 import Scene from "./Scene";
 import type { Phase } from "./scene-types";
 
 export default function Play({ kit, facts, mapUrl, mock }: Opened) {
-  const { language, guide, words } = kit, ui = words.golconda.ui;
+  const { guide, words } = kit, ui = words.golconda.ui;
   const visit = useVisit({
-    place: "golconda", kit, languages: [language], lines: linesOf(kit, "golconda"), first: "arrive" as Phase, asks: "top", praise: "yes",
+    place: "golconda", kit, first: "arrive" as Phase, asks: "top", praise: "yes",
     says: { arrive: "arrive", imagine: "imagine", messenger: "messenger", road: "road", fail: "fail", dome: "dome", top: "why" },
     next: { arrive: "imagine", imagine: "messenger", messenger: "road" },
     want: (p) => claps(p) ? "clap" : p === "clapRoad" || p === "clapDome" ? "nothing" : "talk",

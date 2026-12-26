@@ -6,10 +6,7 @@
 .kk-focus { opacity: 0 }
 .kk-sun:focus-visible .kk-focus { opacity: 1 }
 
-/* Values are in Madhav's own units: neck, shoulders. */
-.kk-mouth { transform-box: fill-box; transform-origin: center; transform: scaleY(.35) }
-.kk-head { transform-origin: 0 -72px }
-.kk-mallet { transform-origin: 16px -66px }
+/* Values are in a person's own units: neck, shoulders. */
 
 @media (prefers-reduced-motion: no-preference) {
   .kk-tone { transition: fill .35s linear }
@@ -18,15 +15,9 @@
   .kk-nudge { animation: kk-nudge 1.5s ease-in-out infinite }
   .kk-nudge.kk-back { animation-name: kk-back }
   .kk-reading { animation: kk-show .35s ease-out }
-  .kk-talking .kk-mouth { animation: kk-speak .3s ease-in-out infinite alternate }
-  .kk-talking .kk-head { animation: kk-nod 1.1s ease-in-out infinite alternate }
-  .kk-talking .kk-mallet { animation: kk-wave .8s ease-in-out infinite alternate }
 }
 @keyframes kk-near { from { transform: scale(.45); opacity: 0 } }
 @keyframes kk-far { from { transform: scale(1.5); opacity: 0 } }
 @keyframes kk-nudge { 0%, 45%, 100% { transform: rotate(0) } 70% { transform: rotate(-9deg) } }
 @keyframes kk-back { 0%, 45%, 100% { transform: rotate(0) } 70% { transform: rotate(9deg) } }
 @keyframes kk-show { from { opacity: 0 } }
-@keyframes kk-speak { to { transform: scaleY(1.5) } }
-@keyframes kk-nod { from { transform: rotate(-3deg) } to { transform: rotate(4deg) } }
-@keyframes kk-wave { from { transform: rotate(-3deg) } to { transform: rotate(8deg) } }

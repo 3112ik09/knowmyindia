@@ -347,5 +347,93 @@
         "guard"
       ]
     }
+  },
+  "hawa-mahal": {
+    "ui": {
+      "title": "The palace of winds",
+      "where": "Hawa Mahal, Jaipur",
+      "description": "Open the windows at Hawa Mahal and let the wind in.",
+      "begin": "Go to Hawa Mahal",
+      "small": "Open small windows",
+      "big": "Open the big window",
+      "shut": "Close it!",
+      "yes": "Air comes in, and we stay hidden",
+      "pretty": "Small ones look pretty",
+      "dust": "Less dust comes in",
+      "stamp": "You let the wind in",
+      "invented": "{guide}, the queen and this story are invented. The windows are simplified. The voices are AI. What you say is sent to Sarvam."
+    },
+    "lines": {
+      "arrive": "This is Hawa Mahal in Jaipur. Maharaja Sawai Pratap Singh built it in 1799.",
+      "greet": "Imagine we are inside, long ago. Uff, this heat! And the queen wants to see the market.",
+      "job": "Cool the room, but nobody outside must see us.",
+      "seen": "Nice air! But now the whole market is staring at us.",
+      "cool": "Feel that breeze? And nobody can see us.",
+      "why": "So why hundreds of small windows, and not a few big ones?",
+      "hint": "We needed two things: cool air, and one more.",
+      "yes": "Exactly! Air comes in, and eyes stay out.",
+      "air": "Yes, cool air! But one big window lets in air too. What else did the queen need?",
+      "unseen": "Yes, nobody can see us! And in this heat, what else did we need?"
+    },
+    "facts": {
+      "built": "Maharaja Sawai Pratap Singh built Hawa Mahal in 1799. Lal Chand Ustad designed it.",
+      "windows": "Its hundreds of windows help to keep the palace airy and cool in summer.",
+      "unseen": "Royal women could watch the market street from the windows without being seen."
+    }
+  },
+  "hampi": {
+    "ui": {
+      "title": "The stones that sing",
+      "where": "Vitthala Temple, Hampi",
+      "description": "Play a tune on the stone pillars of Hampi.",
+      "begin": "Go to Hampi",
+      "hearing": "Listen to the notes...",
+      "playing": "That is your tune!",
+      "repeat": "Play it again",
+      "column": "Column",
+      "yes": "Each one shakes in its own way",
+      "hollow": "They are hollow inside",
+      "bell": "There is a bell inside",
+      "stamp": "You made stone sing",
+      "invented": "{guide} and this story are invented. The notes were made for this game and are not recordings. The voices are AI. What you say is sent to Sarvam."
+    },
+    "lines": {
+      "arrive": "This is the Vitthala Temple at Hampi, Karnataka. It is more than 500 years old.",
+      "greet": "Shh. These stones can sing. Listen.",
+      "job": "Now you. Play the same three notes.",
+      "wrong": "Nice note, but not my song! Listen again.",
+      "cheer": "Wah! Even the stone dancers liked it.",
+      "why": "These columns are solid stone. So how do they make different notes?",
+      "hint": "Look at them. Are they all the same thickness?",
+      "close": "You are close! What is different about each column?",
+      "yes": "Yes! Each one shakes in its own way, so each has its own note.",
+      "bye": "At the real temple, only look. Please do not tap the pillars."
+    },
+    "facts": {
+      "notes": "Some of the temple's pillars have separate columns that sound musical notes when struck with a finger.",
+      "solid": "Scientists tested the columns and found that they are solid granite.",
+      "age": "The temple is more than 500 years old."
+    },
+    "heard": {
+      "reason": [
+        "shak",
+        "vibrat",
+        "thick",
+        "thin",
+        "size",
+        "wide",
+        "width",
+        "fat"
+      ],
+      "near": [
+        "stone",
+        "column",
+        "pillar",
+        "solid",
+        "differ",
+        "same",
+        "rock"
+      ]
+    }
   }
 }

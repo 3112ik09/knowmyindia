@@ -1,13 +1,12 @@
 import en from "@/content/en.json";
 import { existsSync } from "node:fs";
 import { expect, test } from "vitest";
-import { findPlace, languagesOf, mapsLink, PLACES, voiceOf } from "@/lib/places";
-import type { Language } from "@/lib/languages";
+import { findPlace, mapsLink, PLACES } from "@/lib/places";
+import { CONTENT, type StoryId } from "@/lib/content";
 import * as konark from "@/lib/stories/konark";
 import * as daulatabad from "@/lib/stories/daulatabad";
 import * as hawa from "@/lib/stories/hawa-mahal";
 import * as hampi from "@/lib/stories/hampi";
-import { MAX_LINE } from "@/lib/story";
 test("place and fact ids are unique", () => {
   expect(new Set(PLACES.map((p) => p.id)).size).toBe(PLACES.length);
   for (const p of PLACES) expect(new Set(p.facts.map((f) => f.id)).size).toBe(p.facts.length);
@@ -16,28 +15,15 @@ test("a place marked ready has a scene to open", () => {
   for (const p of PLACES.filter((p) => p.ready)) expect(existsSync(`app/place/${p.id}/page.tsx`)).toBe(true);
 });
 test("an unknown place is not found", () => expect(findPlace("atlantis")).toBeUndefined());
-test("every guide has a voice made for each of their languages, and no two guides share one", () => {
-  const all = PLACES.filter((p) => p.guide).flatMap((p) => p.languages!.map((l) => voiceOf(p, l)!));
-  expect(new Set(all).size).toBe(all.length);
-  for (const p of PLACES) for (const l of languagesOf(p)) expect(voiceOf(p, l)).toContain(`_${l === "od-IN" ? "or" : l.slice(0, 2)}_`);
-});
-const STORIES = {
-  "hawa-mahal": { story: hawa, other: {} }, hampi: { story: hampi, other: {} },
-};
-test("the second voice never sounds like the guide", () => {
-  for (const [id, { other }] of Object.entries(STORIES))
-    for (const [l, speaker] of Object.entries(other)) expect(voiceOf(findPlace(id)!, l as Language)).not.toBe(speaker);
-});
-test("every written line is short enough to say in 10 seconds", () => {
-  for (const { story } of Object.values(STORIES))
-    for (const words of Object.values(story.LINES)) for (const text of Object.values(words) as string[]) expect(text.length).toBeLessThanOrEqual(MAX_LINE);
-});
-test("every line, screen word and fact is in all three languages", () => {
-  for (const [id, { story }] of Object.entries(STORIES)) {
-    const place = findPlace(id)!;
-    for (const words of [...Object.values(story.LINES), ...Object.values(story.UI)]) expect(Object.keys(words)).toEqual(place.languages);
-    expect(Object.keys(story.FACTS).sort()).toEqual(place.facts.map((f) => f.id).sort());
+test("every place has its facts in every language, and the last words of a right answer", () => {
+  for (const p of PLACES) for (const c of Object.values(CONTENT)) {
+    const words = c[p.id as StoryId];
+    expect(Object.keys(words.facts).sort()).toEqual(p.facts.map((f) => f.id).sort());
+    expect(words.lines).toMatchObject({ arrive: expect.any(String), yes: expect.any(String), hint: expect.any(String) });
   }
+});
+test("the English facts are the ones we have a source for", () => {
+  for (const p of PLACES) for (const f of p.facts) expect((en[p.id as StoryId].facts as Record<string, string>)[f.id]).toBe(f.text);
 });
 test("Konark: the sun stops on wide spokes, and the right time is always offered", () => {
   for (let h = 6; h <= 18; h += 0.1) {

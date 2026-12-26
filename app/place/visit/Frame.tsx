@@ -1,21 +1,18 @@
 "use client";
-// The page around every scene: title, language and sound buttons, the one line being said, and the ways to answer.
+// The page around every scene: title, sound and guide buttons, the one line being said, and the ways to answer.
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
-import { tagOf, type Language } from "@/lib/languages";
 import type { Kit } from "@/lib/content";
-import { COMMON, NAMES } from "@/lib/stories/common";
 import type { Visit } from "./useVisit";
 import "./visit.css";
 
 export type Fact = { id: string; text: string; source: string };
-type Props<L extends Language> = {
+type Props = {
   visit: Visit;
-  /** The visitor's own guide. Places that still have their old guide have none. */
-  kit?: Kit;
+  kit: Kit;
   /** This place's own words, already in the visitor's language. */
-  words: { title: string; where: string; /** Only where the old guide still is. */ thinking?: string; type?: string; stamp: string; invented: string; mic?: string };
-  begin: Record<L, string> | string;
+  words: { title: string; where: string; stamp: string; invented: string; mic?: string };
+  begin: string;
   who: string;           // the name of the person speaking
   doing?: string;        // shown instead of a line while a sound travels
   scene: ReactNode;
@@ -26,39 +23,31 @@ type Props<L extends Language> = {
   mock: boolean;
 };
 
-export default function Frame<L extends Language>({ visit, kit, words, begin, who, doing, scene, actions, facts, mapUrl, mock }: Props<L>) {
-  const { language, phase, voice: v, status } = visit;
-  const t = (k: keyof typeof COMMON) => kit?.words.common[k] ?? COMMON[k][language];
-  const map = kit ? `/map?lang=${kit.guide.tag}` : "/map";
-  const type = words.type ?? t("type" as "mic"), begins = (l: Language) => typeof begin === "string" ? begin : begin[l as L];
-  const start = visit.begin as (l: Language) => void;
-  const said = status === "hearing" ? t("hearing") : status === "thinking" ? words.thinking ?? t("thinking" as "mic") : visit.note || doing || visit.line?.text || "";
+export default function Frame({ visit, kit, words, begin, who, doing, scene, actions, facts, mapUrl, mock }: Props) {
+  const { phase, voice: v, status } = visit;
+  const { guide, words: { common } } = kit, t = (k: keyof typeof common) => common[k], map = `/map?lang=${guide.tag}`;
+  const said = status === "hearing" ? t("hearing") : status === "thinking" ? t("thinking") : visit.note || doing || visit.line?.text || "";
   // The button that was pressed is often gone in the next moment. Keyboard users then carry on from the first new one.
   const page = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (phase !== "waiting" && document.activeElement === document.body) page.current?.querySelector<HTMLElement>(".talk .acts :is(button, a)")?.focus({ preventScroll: true });
   }, [phase, visit.solved]);
   return (
-    <div ref={page} className={`play at-${visit.place} p-${phase}`} data-phase={phase} data-asks={visit.asksNow} data-solved={visit.solved} data-settling={visit.settling} data-theme={kit?.guide.theme} lang={tagOf(language)}>
+    <div ref={page} className={`play at-${visit.place} p-${phase}`} data-phase={phase} data-asks={visit.asksNow} data-solved={visit.solved} data-settling={visit.settling} data-theme={guide.theme} lang={guide.tag}>
       <div className="stage">
         {scene}
         <header><h1>{words.title}</h1><p>{words.where}</p></header>
         <div className="tools">
           <Link href={map}>{t("map")}</Link>
-          {phase !== "waiting" && <>
-            <button aria-pressed={v.muted} onClick={() => v.setMuted(!v.muted)}>{v.muted ? t("soundOff") : t("soundOn")}</button>
-            {!kit && <div role="group" aria-label="Language">
-              {visit.languages.map((l) => <button key={l} lang={tagOf(l)} aria-pressed={l === language} onClick={() => start(l)}>{NAMES[l]}</button>)}
-            </div>}
-          </>}
-          {kit && <Link href={`/?lang=${kit.guide.tag}`} aria-label={`${kit.guide.own}. ${kit.words.common.change}`}>{kit.guide.own}</Link>}
+          {phase !== "waiting" && <button aria-pressed={v.muted} onClick={() => v.setMuted(!v.muted)}>{v.muted ? t("soundOff") : t("soundOn")}</button>}
+          <Link href={`/?lang=${guide.tag}`} aria-label={`${guide.own}. ${t("change")}`}>{guide.own}</Link>
         </div>
       </div>
 
       <section className="talk">
         {phase === "waiting" ? (
           <div className="start acts">
-            {kit ? <button className="go" onClick={() => start(language)}>{begins(language)}</button> : visit.languages.map((l, i) => <button key={l} lang={tagOf(l)} className={i ? "" : "go"} onClick={() => start(l)}>{NAMES[l]} <small>{begins(l)}</small></button>)}
+            <button className="go" onClick={visit.begin}>{begin}</button>
           </div>
         ) : phase === "done" ? (
           <div className="end">
@@ -77,15 +66,15 @@ export default function Frame<L extends Language>({ visit, kit, words, begin, wh
                   : v.mic === "on" ? <button type="button" className="mic on" aria-pressed="true" onClick={v.closeMic}>{t("micOn")}</button>
                   : v.mic === "refused" ? null
                   : <button type="button" className={visit.asksNow ? "mic go" : "mic"} disabled={v.mic === "asking"} onClick={() => { v.unlock(); v.openMic(); }}>{visit.asksNow ? t("speak") : words.mic ?? t("mic")}</button>}
-                <input name="words" aria-label={type} placeholder={type} value={visit.text} maxLength={400} autoComplete="off" onChange={(e) => visit.setText(e.target.value)} onFocus={visit.typing} />
+                <input name="words" aria-label={t("type")} placeholder={t("type")} value={visit.text} maxLength={400} autoComplete="off" onChange={(e) => visit.setText(e.target.value)} onFocus={visit.typing} />
                 <button disabled={!visit.text.trim()}>{t("send")}</button>
-                {visit.offer && kit && <Link className="other" lang={kit.offers[visit.offer]!.tag} href={`/?lang=${kit.offers[visit.offer]!.tag}`}>{kit.offers[visit.offer]!.ask}</Link>}
+                {visit.offer && <Link className="other" lang={kit.offers[visit.offer]!.tag} href={`/?lang=${kit.offers[visit.offer]!.tag}`}>{kit.offers[visit.offer]!.ask}</Link>}
                 {v.mic === "refused" && <p className="refused">{t("micNo")}</p>}
               </form>
             )}
           </>
         )}
-        <p className="note">{words.invented}{mock ? ` ${kit?.words.common.practice ?? "Practice mode: no Sarvam voice yet."}` : ""}</p>
+        <p className="note">{words.invented}{mock ? ` ${t("practice")}` : ""}</p>
       </section>
     </div>
   );
