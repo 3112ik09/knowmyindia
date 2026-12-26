@@ -272,6 +272,15 @@ const PRACTICE: Record<string, Practice> = {
       "te-IN": { yes: "అవును! ప్రతి స్తంభం తనదైన తీరులో కంపిస్తుంది.", no: "స్తంభాలను చూడు. అన్నీ ఒకేలా ఉన్నాయా?" },
     },
   },
+  "taj-mahal": {
+    heard: "They fall away from the tomb",
+    right: /\b(away|f(a|e)ll(s|ing)? (out\w*|to the (out|other) ?side)|other (side|way)|(door|dur|bahar|baahar) (ki taraf )?gir\w*|d(oo|u)sri taraf)\b|दूर|बाहर (की (तरफ़?|ओर) )?(ही )?गिर|दूसरी (तरफ|ओर)/i,
+    fact: "towers",
+    says: {
+      "en-IN": { yes: "Yes! They fall away from the tomb.", no: "Look at the table. Where did the towers land this time?" },
+      "hi-IN": { yes: "हाँ! वे मकबरे से दूर गिरती हैं।", no: "मेज़ को देखो। इस बार मीनारें कहाँ गिरीं?" },
+    },
+  },
 };
 const TRY_FIRST: Record<Language, string> = {
   "en-IN": "Good question! Try it first, and you will see for yourself.",

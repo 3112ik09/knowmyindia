@@ -52,6 +52,7 @@
     "go-daulatabad": "Shall we go to Daulatabad Fort?",
     "go-hawa-mahal": "Shall we go to Hawa Mahal?",
     "go-hampi": "Shall we go to the temple at Hampi?",
+    "go-taj-mahal": "Shall we go to the Taj Mahal?",
     "where": "Where to, then? Say a name, or tap a place.",
     "all": "You have seen every place! Tap one to go again.",
     "unclear": "I did not catch that. Say a name, or tap a place."
@@ -103,6 +104,15 @@
       "called": [
         "hampi",
         "vitthala"
+      ]
+    },
+    "taj-mahal": {
+      "name": "Taj Mahal",
+      "do": "Shake the towers",
+      "called": [
+        "taj mahal",
+        "taj",
+        "agra"
       ]
     }
   },
@@ -440,6 +450,61 @@
         "differ",
         "same",
         "rock"
+      ]
+    }
+  },
+  "taj-mahal": {
+    "ui": {
+      "title": "The four towers",
+      "where": "Taj Mahal, Agra",
+      "description": "Shake a clay model of the Taj Mahal and keep the tomb safe.",
+      "begin": "Go to the Taj Mahal",
+      "in": "Lean in",
+      "straight": "Straight",
+      "out": "Lean out",
+      "shake": "The table is shaking!",
+      "yes": "They fall away from the tomb",
+      "strong": "Leaning towers are stronger",
+      "pretty": "It looks prettier",
+      "stamp": "You kept the tomb safe",
+      "invented": "{guide} and the clay model are invented. The model's towers lean far more than the real ones. The voices are AI. What you say is sent to Sarvam."
+    },
+    "lines": {
+      "arrive": "This is the Taj Mahal in Agra. Shah Jahan built it in memory of his wife, Mumtaz Mahal.",
+      "greet": "People tell a story about its four towers. Let us test it on my little clay model.",
+      "choose": "I am going to shake the table! How should the towers stand, so that the tomb stays safe?",
+      "fellIn": "Oh no, right on top of the tomb! Good thing it is only clay. Try another way.",
+      "fellAny": "Oops! A straight tower can fall any way, and this one hit the tomb. Try again.",
+      "safe": "The towers fell, but look, the tomb is safe!",
+      "why": "So why was it safer when the towers leaned outward?",
+      "hint": "Think about where the towers landed this time.",
+      "close": "Yes, the tomb is safe! But which way did the towers fall?",
+      "yes": "Exactly, away from the tomb! Many people say the builders planned it, but we have not found proof."
+    },
+    "facts": {
+      "built": "The Mughal emperor Shah Jahan built it in memory of his wife, Mumtaz Mahal.",
+      "years": "Work began in 1632, and the main tomb was finished in 1648.",
+      "towers": "Four towers stand apart from the tomb, one at each corner of its platform.",
+      "lean": "In 2012 the Archaeological Survey of India said the four towers were stable, and their tilt had hardly changed."
+    },
+    "heard": {
+      "reason": [
+        "away",
+        "fell out",
+        "fall out",
+        "falls out",
+        "falling out",
+        "other side",
+        "other way",
+        "not on the tomb",
+        "not on top"
+      ],
+      "near": [
+        "safe",
+        "saved",
+        "did not hit",
+        "didn't hit",
+        "not hit"
       ]
     }
   }

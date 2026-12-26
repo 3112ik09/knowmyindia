@@ -2,7 +2,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 vi.mock("@/lib/content", () => {
   const names = (golconda: string, hampi: string, konark: string) => ({ places: { golconda: { name: golconda, called: [golconda] }, hampi: { name: hampi, called: [hampi] }, konark: { name: konark, called: [konark] } } });
-  return { CONTENT: { "en-IN": names("golconda", "hampi", "konark"), "ta-IN": names("கோல்கொண்டா", "ஹம்பி", "கோனார்க்"), "te-IN": names("గోల్కొండ", "హంపి", "కోణార్క్"), "kn-IN": names("ಗೋಲ್ಕೊಂಡ", "ಹಂಪಿ", "ಕೋನಾರ್ಕ್") }, isOpen: () => true, openLanguages: () => ["hi-IN", "en-IN", "ta-IN", "te-IN"] };
+  return { CONTENT: { "en-IN": names("golconda", "hampi", "konark"), "ta-IN": names("கோல்கொண்டா", "ஹம்பி", "கோனார்க்"), "te-IN": names("గోల్కొండ", "హంపి", "కోణార్క్"), "kn-IN": names("ಗೋಲ್ಕೊಂಡ", "ಹಂಪಿ", "ಕೋನಾರ್ಕ್") }, isOpen: () => true, working: () => true, openLanguages: () => ["hi-IN", "en-IN", "ta-IN", "te-IN"] };
 });
 import { plainMap } from "@/lib/map-talk";
 import { otherLanguage } from "@/lib/spoken";

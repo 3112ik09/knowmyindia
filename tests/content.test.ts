@@ -4,19 +4,25 @@ import en from "@/content/en.json";
 import { CONTENT, HELLO, kitFor, languageOfTag, openLanguages } from "@/lib/content";
 import { GUIDES } from "@/lib/guides";
 import type { Language } from "@/lib/languages";
-import { PLACES } from "@/lib/places";
+import { PLACES, shown } from "@/lib/places";
 import { MAX_LINE } from "@/lib/story";
 afterEach(() => vi.unstubAllEnvs());
 
 const languages = Object.keys(CONTENT) as Language[];
 /** Every key, with its text. The words in a list are the visitor's own, so languages may have more or fewer. */
 const flat = (x: unknown, at = ""): [string, unknown][] => x && typeof x === "object" && !Array.isArray(x) ? Object.entries(x).flatMap(([k, v]) => flat(v, `${at}/${k}`)) : [[at, x]];
+/** A place that is not finished may still have no words at all in some languages. Hindi and English always have them. */
+const missing = (l: Language) => PLACES.filter((p) => !p.ready && !shown(p, l)).map((p) => p.id);
+const needs = (l: Language) => flat(en).filter(([k]) => !missing(l).some((id) => k.split("/").some((x) => x === id || x === `go-${id}`)));
+test("every place has its words in Hindi and English, and a finished one in every language", () => {
+  for (const l of languages) for (const p of PLACES) if (p.ready || l === "hi-IN" || l === "en-IN") expect(shown(p, l), `${l} ${p.id}`).toBe(true);
+});
 test("every language has every word that English has, and nothing is empty", () => {
   for (const l of languages) {
     const words = flat(CONTENT[l]);
-    expect(words.map(([k]) => k).sort(), l).toEqual(flat(en).map(([k]) => k).sort());
+    expect(words.map(([k]) => k).sort(), l).toEqual(needs(l).map(([k]) => k).sort());
     for (const [k, v] of words) if (k !== "/checked") expect(v, `${l} ${k}`).toSatisfy((x: string | string[]) => x.length > 0 && [x].flat().every((y) => y.trim()));
-    for (const [k, v] of flat(en)) if (String(v).includes("{guide}")) expect(String(words.find(([w]) => w === k)![1]), `${l} ${k}`).toContain("{guide}");
+    for (const [k, v] of needs(l)) if (String(v).includes("{guide}")) expect(String(words.find(([w]) => w === k)![1]), `${l} ${k}`).toContain("{guide}");
   }
 });
 test("no other script appears in a guide's words", () => {
@@ -41,7 +47,7 @@ test("each guide has their own voices, made for their language", () => {
   for (const l of languages) for (const s of [GUIDES[l]!.speaker, GUIDES[l]!.second]) expect(s).toContain(`_${GUIDES[l]!.tag}_`);
 });
 test("the guide can suggest every place", () => {
-  for (const l of languages) for (const p of PLACES) { expect(kitFor(l).lines[`go-${p.id}`]).toBeDefined(); expect(CONTENT[l]!.places).toHaveProperty(p.id); }
+  for (const l of languages) for (const p of PLACES.filter((p) => shown(p, l))) { expect(kitFor(l).lines[`go-${p.id}`]).toBeDefined(); expect(CONTENT[l]!.places).toHaveProperty(p.id); }
 });
 test("on the public site, a language that nobody has read is closed", () => {
   expect(openLanguages()).toEqual(languages);

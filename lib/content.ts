@@ -11,11 +11,12 @@ import type { Language } from "./languages";
 import type { SignedLine } from "./story";
 
 export type Content = typeof en;
-export const CONTENT: Partial<Record<Language, Content>> = { "hi-IN": hi, "en-IN": en, "ta-IN": ta, "te-IN": te, "kn-IN": kn };
+/** A place that is not `ready` may still have no words in some languages. Those guides do not know it: see `shown` in lib/places.ts. */
+export const CONTENT: Partial<Record<Language, Content>> = { "hi-IN": hi, "en-IN": en, "ta-IN": ta as Content, "te-IN": te as Content, "kn-IN": kn as Content };
 export const HELLO: Partial<Record<Language, { guide: string; text: string }>> = hello;
 
-/** A language nobody has read yet is shown only while we work on it, never on the public site. */
-const working = () => process.env.NODE_ENV !== "production" || process.env.VERCEL_ENV === "preview";
+/** A language nobody has read yet, or a place that is not finished, is shown only while we work on it, never on the public site. */
+export const working = () => process.env.NODE_ENV !== "production" || process.env.VERCEL_ENV === "preview";
 export const openLanguages = () => (Object.keys(GUIDES) as Language[]).filter((l) => CONTENT[l] && HELLO[l] && (CONTENT[l].checked || working()));
 export const isOpen = (l: Language) => openLanguages().includes(l);
 

@@ -1,7 +1,7 @@
 /* The home page. One map unit is --u. Tall screens put some monuments below the map, wide screens put them in the sea. */
 .mm {
-  --rows: 1900; --top: 195; /* --top: room above the map, in map units */
-  position: relative; max-width: none; height: max(100dvh, 780px); margin: 0; padding: 0; overflow: clip;
+  --rows: 2145; --top: 410; /* --top: room above the map, in map units */
+  position: relative; max-width: none; height: max(100dvh, 844px); margin: 0; padding: 0; overflow: clip;
   display: flex; flex-direction: column; background: var(--ground); isolation: isolate;
 }
 /* The guide's words are under the map on a phone and beside it on a wide screen. */

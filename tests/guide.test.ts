@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { instructions, mockReply, ownLetters, practiceWords, readReply, sendsOn, settle, settleTwo, shorten, signed, signLine, visitorWords } from "@/lib/guide";
 import { CONTENT, openLanguages } from "@/lib/content";
-import { findPlace, PLACES } from "@/lib/places";
+import { findPlace, PLACES, shown } from "@/lib/places";
 import { MAX_LINE } from "@/lib/story";
 const place = findPlace("golconda")!;
 test("the guide is given every fact and told not to invent", () => {
@@ -126,14 +126,14 @@ test("half an answer gets a line that asks for the other half, and a right one g
   for (const id of ["yes", "air", "unseen", "hint"]) expect(CONTENT["en-IN"]!["hawa-mahal"].lines).toHaveProperty(id);
 });
 test("every place has its own practice hint, in its own languages", () => {
-  const hints = PLACES.flatMap((p) => openLanguages().map((l) => {
+  const hints = PLACES.flatMap((p) => openLanguages().filter((l) => shown(p, l)).map((l) => {
     const wrong = mockReply(p, l, `${p.name} is magic`, "after"), right = mockReply(p, l, practiceWords(p), "after");
     expect(wrong.understood, p.name).toBe("no"); expect(right.understood, p.name).toBe("yes");
     expect(p.facts.map((f) => f.id)).toContain(right.facts[0]);
     for (const r of [wrong, right]) expect(r.say.length).toBeLessThanOrEqual(MAX_LINE);
     return wrong.say;
   }));
-  expect(new Set(hints).size).toBe(PLACES.length * openLanguages().length);
+  expect(new Set(hints).size).toBe(PLACES.reduce((n, p) => n + openLanguages().filter((l) => shown(p, l)).length, 0));
 });
 test("practice answers for the other places are recognised in many languages, but not the place's own name", () => {
   const cases = {
@@ -142,6 +142,7 @@ test("practice answers for the other places are recognised in many languages, bu
     daulatabad: [["it confuses the enemy", "they get lost", "दुश्मन भटक जाए", "शत्रू अडकतो", "to trap attackers", "எதிரிங்க குழம்பிடுவாங்க", "வழி தெரியாம போயிடும்", "శత్రువులు దారి తప్పుతారు"], ["ரொம்ப இருட்டு", "చీకటిగా ఉంది", "Daulatabad Fort is old", "magic", "अंधेरा है", "it is a short cut"]],
     "hawa-mahal": [["air comes in and nobody can see us", "cool, and we stay hidden", "हवा आती है और कोई देख नहीं सकता", "thandi hawa aur koi dekh nahi sakta", "காத்து வரும், யாருக்கும் தெரியாது", "గాలి వస్తుంది, మనం ఎవరికీ కనిపించం"], ["காத்து வரும்", "గాలి వస్తుంది", "Hawa Mahal is magic", "हवा महल सुंदर है", "it is pretty", "only air", "we can hide"]],
     hampi: [["they shake differently", "one is thicker", "हर एक अलग काँपता है", "ಒಂದು ದಪ್ಪ ಇದೆ", "ஒவ்வொண்ணும் வேற மாதிரி அதிருது", "ஒண்ணு தடிமனா இருக்கு", "ఒకటి లావుగా ఉంది", "వేరుగా కంపిస్తాయి"], ["உள்ள மணி இருக்கு", "లోపల గంట ఉంది", "Vitthala Temple is magic", "they are hollow", "there is a bell inside"]],
+    "taj-mahal": [["they fall away from the tomb", "they fell outside", "it falls to the other side", "मकबरे से दूर गिरती हैं", "बाहर की तरफ़ गिरती हैं", "door girti hai"], ["the tomb is safe", "it is stronger", "Taj Mahal is magic", "they leaned out", "मकबरा बच गया", "ताज महल सुंदर है"]],
   };
   for (const [id, [right, wrong]] of Object.entries(cases)) {
     const p = findPlace(id)!;
@@ -196,4 +197,17 @@ test("after a right answer the guide does not start anything new", () => {
   expect(sendsOn("అవును, నువ్వు సరిగ్గా చెప్పావు.")).toBe(false);
   expect(sendsOn("Yes, you can see the sound bounce.")).toBe(false);
   expect(sendsOn("అవును, ఎవరు వస్తారో చెప్పు.")).toBe(true);
+});
+test("Taj Mahal: a safe tomb is only half the answer, and the guide never states the plan as proven", () => {
+  for (const l of ["en-IN", "hi-IN"] as const) {
+    const { heard, lines } = CONTENT[l]!["taj-mahal"], r = (understood: "yes" | "partly" | "no", reason: boolean, say = "Hmm?") => ({ understood, say, reason, facts: [] });
+    const [right, half, wrong] = l === "en-IN" ? ["they fell away from it", "the tomb is safe", "it looks nice"] : ["वे दूर गिरीं", "मकबरा बच गया", "सुंदर लगता है"];
+    expect(settle(r("yes", true), right, [], heard)).toEqual({ understood: "yes", ready: null });
+    expect(settle(r("partly", true), right, [], heard)).toEqual({ understood: "yes", ready: "yes" });
+    expect(settle(r("yes", false), half, [], heard)).toEqual({ understood: "partly", ready: "close" });
+    expect(settle(r("no", false, right), wrong, [], heard)).toEqual({ understood: "no", ready: "hint" }); // the model gave it away
+    expect(lines).toHaveProperty("close");
+  }
+  for (const s of ["before", "after"] as const) expect(instructions(findPlace("taj-mahal")!, "en-IN", s)).toContain("have not found proof");
+  expect(instructions(findPlace("taj-mahal")!, "en-IN", "before")).not.toContain(findPlace("taj-mahal")!.answer);
 });

@@ -3,7 +3,7 @@ import { GUIDES } from "@/lib/guides";
 import { practiceWords } from "@/lib/guide";
 import { isLanguage } from "@/lib/languages";
 import { problem, tooMany } from "@/lib/limit";
-import { findPlace } from "@/lib/places";
+import { findPlace, shown } from "@/lib/places";
 import { isMock, listen } from "@/lib/sarvam";
 
 /** `place` is a place's id, or "map". `language` is the visitor's. Without it, Sarvam finds it out. */
@@ -15,6 +15,7 @@ export async function POST(req: Request) {
   const place = findPlace(id);
   if (!(audio instanceof Blob) || !(place || id === "map") || audio.size < 500 || audio.size > 3_000_000) return problem("I could not use that recording.", 400);
   if (language !== undefined && !(isLanguage(language) && isOpen(language))) return problem("No guide speaks that language.", 400);
+  if (place && language && !shown(place, language)) return problem("I could not use that recording.", 400);
   // Practice mode cannot hear. The map has no mic then, because a made-up answer would send the visitor somewhere they did not ask for.
   if (isMock()) return Response.json({ text: place ? practiceWords(place) : "", language: "en-IN", mock: true });
   const names = language ? CONTENT[language]!.places : undefined;

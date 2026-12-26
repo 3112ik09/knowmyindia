@@ -25,6 +25,12 @@ export const whisperSound = (muted: boolean) =>
 /** One loud "ho!" that keeps coming back. */
 export const shoutSound = (muted: boolean) =>
   noise(muted, [0, 0.3, 0.55, 0.85, 1.1, 1.4, 1.65].map((at, i) => ({ at, volume: 1 / (1 + i * 0.6), length: 0.25, tone: 420, fade: 0.4 })));
+/** Clay rattling on a shaking table. */
+export const rattleSound = (muted: boolean) =>
+  noise(muted, Array.from({ length: 16 }, (_, i) => ({ at: 0.25 + i * 0.09, volume: i % 2 ? 0.3 : 0.5, length: 0.07, tone: i % 3 ? 900 : 260, fade: 0.25 })));
+/** Clay towers landing, half a second after they start to fall. */
+export const crashSound = (muted: boolean) =>
+  noise(muted, [[0.45, 1, 220], [0.5, 0.8, 1300], [0.6, 0.5, 700], [0.74, 0.35, 1700], [0.9, 0.2, 1100]].map(([at, volume, tone]) => ({ at, volume, tone, length: 0.22, fade: 0.25 })));
 /** Notes like a tapped stone: a clear tone with a short high ring that dies away. `at` is in seconds. */
 export function noteSound(muted: boolean, notes: { pitch: number; at: number }[]) {
   if (muted) return;

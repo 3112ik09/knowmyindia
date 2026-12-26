@@ -20,4 +20,5 @@ export const SPOTS: Record<string, [number, number]> = {
   "gol-gumbaz": [264.2,759.4], // 16.830 N, 75.736 E
   hampi: [288.8,814.4], // 15.342 N, 76.475 E
   konark: [623,645.9], // 19.888 N, 86.095 E
+  "taj-mahal": [350.4,386.1], // 27.175 N, 78.042 E
 };

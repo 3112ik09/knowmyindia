@@ -130,7 +130,30 @@ function Hampi({ lit }: { lit: boolean }) {
   );
 }
 
-const ART: Record<string, (p: { lit: boolean }) => ReactNode> = { "hawa-mahal": HawaMahal, daulatabad: Daulatabad, golconda: Golconda, "gol-gumbaz": GolGumbaz, konark: Konark, hampi: Hampi };
+/** The white tomb with its four towers, all standing straight. */
+function TajMahal({ lit }: { lit: boolean }) {
+  const pane = lit ? LAMP : INK, onion = (x: number, y: number, r: number, h: number) => `M${x - r * 0.7} ${y}C${x - r * 1.4} ${y - h * 0.35} ${x - r * 0.9} ${y - h * 0.7} ${x} ${y - h}C${x + r * 0.9} ${y - h * 0.7} ${x + r * 1.4} ${y - h * 0.35} ${x + r * 0.7} ${y}z`;
+  const tower = (x: number, y: number, top: number) => (
+    <g key={x} strokeWidth="3.500">
+      <path d={`M${x - 7} ${y}L${x - 5} ${top}H${x + 5}L${x + 7} ${y}z`} fill={SALT} /><path d={onion(x, top - 1, 8, 15)} fill={SALT} />
+      {[0, 0.34, 0.68].map((f) => <path key={f} d={`M${x - 9} ${top + (y - top) * f}h18`} strokeWidth="5" />)}
+    </g>
+  );
+  return (
+    <>
+      {tower(42, 172, 82)}{tower(198, 172, 82)}
+      <path d="M98 84V68H142V84z" fill={SALT} /><path d="M100 68C70 50 84 22 120 6C156 22 170 50 140 68z" fill={SALT} /><path className="mm-flat" d="M130 13C154 28 162 50 140 66H128Q146 44 130 13z" fill={PEACH} /><path d="M120 6V-3" />
+      {[76, 164].map((x) => <g key={x} strokeWidth="3.500"><path d={`M${x - 9} 92V80h18v12z`} fill={SALT} /><path d={onion(x, 80, 12, 20)} fill={SALT} /></g>)}
+      <path d="M56 174V90H184V174z" fill={SALT} />
+      {[72, 168].flatMap((x) => [130, 168].map((y) => <path key={`${x} ${y}`} d={arch(x, y, 17, 28)} fill={STONE} strokeWidth="3" />))}
+      <path d="M92 174V78H148V174z" fill={SALT} /><path d={arch(120, 174, 40, 80)} fill={STONE} strokeWidth="3.500" /><path d={arch(120, 174, 21, 46)} fill={pane} strokeWidth="3" />
+      <path d="M6 192V173H234V192z" fill={SALT} /><path d="M30 183h26M74 183h26M140 183h26M184 183h26" stroke={SHADE} strokeWidth="5" className="mm-line" />
+      {tower(18, 176, 66)}{tower(222, 176, 66)}
+    </>
+  );
+}
+
+const ART: Record<string, (p: { lit: boolean }) => ReactNode> = { "hawa-mahal": HawaMahal, daulatabad: Daulatabad, golconda: Golconda, "gol-gumbaz": GolGumbaz, konark: Konark, hampi: Hampi, "taj-mahal": TajMahal };
 export default function Monument({ id, lit }: { id: string; lit: boolean }) {
   const Art = ART[id];
   return (

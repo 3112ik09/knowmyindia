@@ -1,0 +1,27 @@
+.tj-scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #bfeee3; overflow: hidden; user-select: none; -webkit-user-select: none }
+/* The server draws a wide picture. On a phone, wait for the real size instead of showing it cropped. */
+@media (max-width: 700px) { .tj-scene:not([data-ready]) { visibility: hidden } }
+
+/* Values are in the model's own units. A tower turns at its foot, and its top piece where it snaps. */
+.tj-tower { transform: rotate(var(--turn)) }
+.tj-joint { transform-origin: 0 -69px } .tj-tower .tj-joint { transform: rotate(var(--bend)) }
+.tj-before { visibility: hidden }
+.tj-puff { opacity: 0 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tj-tower { transition: transform .5s cubic-bezier(.55, 0, .9, .5) var(--late) }
+  .tj-tower .tj-joint { transition: transform .16s ease-in .42s }
+  /* The tomb breaks when the tower lands, not before. */
+  .tj-before { animation: tj-whole .5s step-end } .tj-after { animation: tj-hidden .5s step-end }
+  .tj-puff { animation: tj-puff .6s ease-out .5s both }
+  .tj-shake { animation: tj-shake .16s linear 9 .25s }
+  .tj-wobble .tj-tower { animation: tj-wobble .3s ease-in-out .45s 4 alternate }
+}
+@keyframes tj-whole { from { visibility: visible } }
+@keyframes tj-hidden { from { visibility: hidden } }
+@keyframes tj-puff { from { opacity: 1; transform: scale(.3) } to { opacity: 0; transform: scale(1.9) } }
+@keyframes tj-shake { 25% { transform: translate(-6px, 1px) } 75% { transform: translate(6px, -1px) } }
+@keyframes tj-wobble { from { transform: rotate(calc(var(--turn) - 3.5deg)) } to { transform: rotate(calc(var(--turn) + 3.5deg)) } }
+
+/* the three ways to stand, side by side on a phone */
+@media (max-width: 700px) { .play .tj-way { flex: 1 1 0; padding: 6px 4px; font-size: 17px; white-space: nowrap } .at-taj-mahal .acts:has(.tj-way) { gap: 8px } }

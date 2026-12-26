@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isOpen } from "./content";
+import { CONTENT, isOpen, working } from "./content";
 import { GUIDES } from "./guides";
 import type { Language } from "./languages";
 
@@ -25,6 +25,8 @@ export const Place = z.object({
   both: z.tuple([z.string(), z.string()]).optional(),
   /** Set when naming a thing is not enough: what the visitor must have said about it. The server then checks the model's verdict. */
   reason: z.string().optional(),
+  /** A right answer always gets the written line, because it says something every visitor must hear. */
+  written: z.literal(true).optional(),
   /** What this guide must never get wrong, told to the guide at every stage. */
   careful: z.string().optional(),
   facts: z.array(Fact).min(3),
@@ -40,6 +42,7 @@ const konark = "https://www.incredibleindia.gov.in/en/odisha/puri/konark-temple"
 const daulatabad = "https://maharashtratourism.gov.in/?p=8191";
 const hawa = "https://www.incredibleindia.gov.in/en/rajasthan/jaipur/hawa-mahal";
 const pillars = "https://physicstoday.aip.org/news/musical-pillars-made-of-solid-granite";
+const unesco = "https://whc.unesco.org/en/list/252";
 const arts = "https://artsandculture.google.com/story/QQWBA0GilmjVKA";
 
 export const PLACES: Place[] = z.array(Place).parse([
@@ -124,14 +127,31 @@ export const PLACES: Place[] = z.array(Place).parse([
       { id: "age", text: "The temple is more than 500 years old.", source: pillars },
     ],
   },
+  {
+    id: "taj-mahal", name: "Taj Mahal", city: "Agra, Uttar Pradesh", doThis: "Shake the towers", ready: false, mapsQuery: "Taj Mahal, Agra, Uttar Pradesh", street: { lat: 27.1735, lng: 78.0421, heading: 0, pitch: 12 },
+    story: "You are a guide of today. In this game you and the visitor test a small clay model of the Taj Mahal by shaking the table. The model and the shaking are only made up for the game. The real Taj Mahal is not damaged.",
+    question: "Why was it safer when the towers leaned outward?",
+    answer: "If a tower that leans outward falls, it falls away from the tomb, so the tomb is not hit. Saying that it falls outward, away, or on the other side is right. Saying only that the tomb is safe, or that it is stronger, without saying which way the tower falls, is only partly right. Saying only that the towers leaned outward repeats your question, so it is \"partly\": they must say where the towers fell. Any other cause, such as the looks, the wind, soft clay, magic or what somebody liked, is \"no\". The four clay towers are now lying on the table, and the clay tomb is whole.",
+    reason: "that the tower falls away, outward or to the other side, or that the tower does not fall on the tomb. \"The tomb is safe\", \"the tomb was not hit\", \"it is safer\", \"it is stronger\" or \"because they leaned outward\" alone is false",
+    written: true,
+    careful: "People say that the real towers lean outward on purpose. If they ask whether the builders planned it, say that many people say so, and that the official Taj Mahal website says the towers were built so that they would fall away from the tomb, but we have not found proof from that time. Never say it as a proven fact, and never say how much the real towers lean. Do not tell the visitor which way a leaning tower falls, or which way of standing is safest, unless they said it first. Do not tell stories about workers' hands being cut off or about a black Taj Mahal as facts: say that they are legends. Only the clay model ever breaks.",
+    facts: [
+      { id: "built", text: "The Mughal emperor Shah Jahan built it in memory of his wife, Mumtaz Mahal.", source: unesco },
+      { id: "years", text: "Work began in 1632, and the main tomb was finished in 1648.", source: unesco },
+      { id: "towers", text: "Four towers stand apart from the tomb, one at each corner of its platform.", source: unesco },
+      { id: "lean", text: "In 2012 the Archaeological Survey of India said the four towers were stable, and their tilt had hardly changed.", source: "https://www.indiatvnews.com/news/india/asi-tells-sc-no-significant-tilt-in-taj-mahal-039-s-minar-13900.html" },
+    ],
+  },
 ]);
 /** A plain Google link: Street View where there is one, or else the map. It needs no key. */
 export const mapsLink = ({ street: s, mapsQuery }: Place) =>
   s ? `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${s.lat}%2C${s.lng}&heading=${s.heading}&pitch=${s.pitch}`
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`;
 export const findPlace = (id: string) => PLACES.find((p) => p.id === id);
+/** May this guide take the visitor there? They need the words for it, and a place that is not `ready` is only for us. */
+export const shown = (p: Place, language: Language) => (p.ready || working()) && Object.hasOwn(CONTENT[language]?.places ?? {}, p.id);
 /** The place named in a link (/?place=konark). Only our own ids get through, so a link cannot send anyone elsewhere. */
-export const placeInLink = (id: unknown) => PLACES.find((p) => p.ready && p.id === id)?.id;
+export const placeInLink = (id: unknown) => PLACES.find((p) => (p.ready || working()) && p.id === id)?.id;
 /** Who talks with the visitor, in this language. Undefined if nobody does. */
 export function guideOf(language: Language) {
   const g = isOpen(language) ? GUIDES[language]! : undefined;

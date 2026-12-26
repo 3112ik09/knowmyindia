@@ -1,12 +1,13 @@
 import en from "@/content/en.json";
 import { existsSync } from "node:fs";
 import { expect, test } from "vitest";
-import { findPlace, mapsLink, PLACES } from "@/lib/places";
+import { findPlace, mapsLink, PLACES, shown } from "@/lib/places";
 import { CONTENT, type StoryId } from "@/lib/content";
 import * as konark from "@/lib/stories/konark";
 import * as daulatabad from "@/lib/stories/daulatabad";
 import * as hawa from "@/lib/stories/hawa-mahal";
 import * as hampi from "@/lib/stories/hampi";
+import { readLean } from "@/lib/stories/taj-mahal";
 test("place and fact ids are unique", () => {
   expect(new Set(PLACES.map((p) => p.id)).size).toBe(PLACES.length);
   for (const p of PLACES) expect(new Set(p.facts.map((f) => f.id)).size).toBe(p.facts.length);
@@ -16,7 +17,7 @@ test("a place marked ready has a scene to open", () => {
 });
 test("an unknown place is not found", () => expect(findPlace("atlantis")).toBeUndefined());
 test("every place has its facts in every language, and the last words of a right answer", () => {
-  for (const p of PLACES) for (const c of Object.values(CONTENT)) {
+  for (const p of PLACES) for (const [l, c] of Object.entries(CONTENT)) if (shown(p, l as keyof typeof CONTENT)) {
     const words = c[p.id as StoryId];
     expect(Object.keys(words.facts).sort()).toEqual(p.facts.map((f) => f.id).sort());
     expect(words.lines).toMatchObject({ arrive: expect.any(String), yes: expect.any(String), hint: expect.any(String) });
@@ -141,4 +142,14 @@ test("questions and refusals are not taken for choices", async () => {
   for (const w of ["not 9 o'clock", "it is not nine o'clock", "नौ बजे नहीं", "ಒಂಬತ್ತು ಗಂಟೆ ಅಲ್ಲ", "ஒன்பது மணி இல்லை", "తొమ్మిది గంటలు కాదు"]) expect(konark.readHour(w), w).toBeNull();
   for (const w of ["I am not sure, maybe 9 o'clock", "9 o'clock, isn't it", "ಮುಂಜಾನೆ ಒಂಬತ್ತು", "ಒಂಬತ್ತು ಇರಬೇಕು", "ಒಂಬತ್ ಗಂಟೆ"]) expect(konark.readHour(w), w).toBe(9);
   expect(konark.readHour("ಮಧ್ಯಾಹ್ನದ ಮೂರು")).toBe(3); expect(hampi.readNotes("ಎರಡು ನಾಕು ಒಂದು")).toEqual([1, 3, 0]); expect(hampi.readNotes("ಐದನೇ ಕಂಬ ತಟ್ಟು")).toEqual([4]);
+});
+test("Taj Mahal: how the towers should stand, in five languages", () => {
+  const say = {
+    in: ["in", "In.", "lean in", "Lean in!", "make them lean in", "inward", "inside", "lean them towards the inside", "not out, in", "let's try in", "I think they should lean in please", "अंदर", "अंदर झुकाओ", "मीनारें अंदर की तरफ़ झुकाओ", "अन्दर", "andar jhukao", "बाहर नहीं, अंदर", "உள்ளே", "உள்பக்கம் சாய்க்கலாம்", "లోపలికి వంచు", "లోపల", "ಒಳಗೆ", "ಒಳಗಡೆ ಬಾಗಿಸು"],
+    straight: ["straight", "keep them straight", "stand them up straight", "upright", "not in, straight", "सीधा", "सीधा रखो", "सीधी मीनारें", "seedha rakho", "அது நேரா இருக்கட்டும்", "நேராக", "నిటారుగా", "నేరుగా ఉంచు", "ನೇರವಾಗಿ", "ನೆಟ್ಟಗೆ ಇರಲಿ"],
+    out: ["out", "lean out", "lean outward", "outwards", "outside", "tilt them out", "not in, out", "don't lean in, lean out", "the towers should lean to the outside", "बाहर", "बाहर झुकाओ", "बाहर की ओर", "bahar", "अंदर नहीं, बाहर", "வெளியே", "வெளிப்பக்கம்", "உள்ளே வேண்டாம், வெளியே", "బయటకి", "బయటికి వంచు", "లోపలికి వద్దు, బయటికి", "ಹೊರಗೆ", "ಹೊರಗಡೆ", "ಒಳಗೆ ಬೇಡ, ಹೊರಗೆ"],
+  };
+  for (const [way, list] of Object.entries(say)) for (const w of list) expect(readLean(w), w).toBe(way);
+  for (const w of ["", "in the morning", "I live in Agra", "we were in Delhi", "come in", "find out", "I ran out of time", "the towers fell in the river", "lean in the morning", "straight away", "go straight home", "in or out?", "lean in or lean out", "what is inside?", "why should they lean out?", "not in", "not straight", "don't lean out", "can we go inside", "who built it",
+    "अंदर या बाहर?", "अंदर क्या है?", "अंदर चलें", "चलो बाहर चलते हैं", "मैं बाहर हूँ", "सीधे चलो", "अंदर नहीं", "बाहर मत झुकाओ", "क्या सीधा रखना है", "உள்ளேயா வெளியேயா?", "உள்ளே என்ன இருக்கு?", "உள்ளே போகலாம்", "வெளியே வேண்டாம்", "வெளிச்சம்", "நேரம் என்ன", "లోపలా బయటా?", "లోపల ఏముంది ఏంటి?", "లోపలికి వెళ్దాం", "బయటికి వద్దు", "ಒಳಗೆ ಅಥವಾ ಹೊರಗೆ?", "ಒಳಗೆ ಏನಿದೆ?", "ಒಳಗೆ ಹೋಗೋಣ", "ಹೊರಗೆ ಬೇಡ", "ಒಳ್ಳೆಯದು"]) expect(readLean(w), w).toBeNull();
 });

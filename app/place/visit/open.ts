@@ -2,13 +2,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { kitFor, type StoryId } from "@/lib/content";
-import { findPlace, mapsLink } from "@/lib/places";
+import { findPlace, mapsLink, shown as open } from "@/lib/places";
 import { isMock } from "@/lib/sarvam";
 import { chosenLanguage, type Search } from "@/lib/visitor";
 
 export async function titleOf(id: StoryId, search: Search): Promise<Metadata> {
   const l = await chosenLanguage(search);
-  if (!l) return {};
+  if (!l || !open(findPlace(id)!, l)) return {};
   const { words } = kitFor(l), ui = words[id].ui;
   const about = { title: `${ui.title} | ${words.app.title}`, description: ui.description };
   // The preview picture and its question are about Hawa Mahal, so the other places show their own words when a link is posted.
@@ -18,6 +18,7 @@ export async function titleOf(id: StoryId, search: Search): Promise<Metadata> {
 export async function openPlace(id: StoryId, shown: string[], search: Search) {
   const language = await chosenLanguage(search);
   if (!language) redirect(`/?place=${id}`);
+  if (!open(findPlace(id)!, language)) redirect("/map");
   const kit = kitFor(language), place = findPlace(id)!, words = kit.words[id].facts as Record<string, string>;
   return { kit, facts: place.facts.filter((f) => shown.includes(f.id)).map((f) => ({ ...f, local: words[f.id] })), mapUrl: mapsLink(place), mock: isMock() };
 }

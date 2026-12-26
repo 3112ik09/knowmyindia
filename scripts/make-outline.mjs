@@ -113,6 +113,7 @@ export const SPOTS: Record<string, [number, number]> = {
   "gol-gumbaz": ${JSON.stringify(spot(16.83, 75.736))}, // 16.830 N, 75.736 E
   hampi: ${JSON.stringify(spot(15.342, 76.475))}, // 15.342 N, 76.475 E
   konark: ${JSON.stringify(spot(19.888, 86.095))}, // 19.888 N, 86.095 E
+  "taj-mahal": ${JSON.stringify(spot(27.175, 78.042))}, // 27.175 N, 78.042 E
 };
 `);
 console.log({ size: `${W} x ${H}`, bytes: d.length, shapes: land.length, dots: dots.length, holes: holes.length, checks: { delhi: spot(28.61, 77.21), kanyakumari: spot(8.08, 77.55), indiraPoint: spot(6.76, 93.83) } });
