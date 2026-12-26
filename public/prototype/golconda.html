@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The fort that hears</title>
+<meta name="claude:search" content="A playable demo of Know My India, set at Golconda Fort in Hyderabad. The player stands as a gate guard, picks where to clap, watches the sound travel up to the hilltop pavilion, then explains why it works. Flat matchbox-label illustration in vermilion, aubergine and turquoise, in English and Hindi. An interactive history lesson and prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;700&family=Yatra+One&display=swap">
+<style>
+:root{color-scheme:light;--red:#e5432d;--ink:#34102f;--salt:#fff3dc;--sea:#7fe8d6;--lamp:#ffc83d}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--salt);font:500 18px/1.45 Mukta,system-ui,sans-serif;overflow-x:clip}
+button{font:700 17px Mukta,system-ui,sans-serif;min-height:46px;padding:6px 18px;border-radius:8px;border:2.5px solid var(--ink);background:var(--salt);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid #0a7d8c;outline-offset:3px}button:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{min-height:100%;display:grid;grid-template-rows:minmax(400px,1fr) auto}
+#stage{position:relative;background:var(--red);overflow:hidden}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+#head{position:absolute;left:max(4vw,18px);top:18px;max-width:min(46vw,520px)}
+h1{font:400 clamp(36px,6vw,68px)/1 "Yatra One",Mukta,serif;margin:0;color:var(--salt)}
+#head p{margin:8px 0 0;font-weight:700;color:#fff}
+#lang{position:absolute;right:max(3vw,14px);top:16px}
+#talk{background:var(--salt);color:var(--ink);padding:18px max(4vw,18px) 20px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px 36px;align-items:center;border-top:8px double var(--ink)}
+#line{font-size:clamp(19px,2vw,23px);line-height:1.35;margin:0;min-height:3.9em}
+#who{font-weight:700;margin:0;color:#b52a18}
+#acts{display:flex;flex-wrap:wrap;gap:10px}
+#acts .go{background:var(--red);color:#fff;border-color:var(--ink);font-size:21px;padding:8px 30px}
+#acts [aria-pressed=true]{background:var(--ink);color:var(--salt)}
+#note{grid-column:1/-1;font-size:14px;margin:0}#note a{color:inherit}
+.spot{cursor:pointer}.clap .l{animation:l .22s 3}.clap .r{animation:r .22s 3}
+@keyframes l{50%{transform:translateX(9px)}}@keyframes r{50%{transform:translateX(-9px)}}
+@media(max-width:700px){#app{grid-template-rows:minmax(490px,1fr) auto}#scene{top:92px;height:calc(100% - 92px)}#head{top:14px}h1{font-size:33px}#talk{grid-template-columns:minmax(0,1fr)}#head{max-width:74vw}#line{min-height:5.4em}}
+</style>
+<div id="app">
+ <div id="stage"><svg id="scene" role="img" aria-label="Golconda Fort at dusk: a domed gate below, walls climbing a hill, and a pavilion at the top"></svg>
+  <div id="head"><h1 id="t"></h1><p id="s"></p></div><button id="lang"></button></div>
+ <div id="talk"><div><p id="who"></p><p id="line" aria-live="polite"></p></div><div id="acts"></div>
+  <p id="note"></p></div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),X={
+ t:['The fort that hears','सुनने वाला क़िला'],s:['Golconda, Hyderabad, around 1590','गोलकोंडा, हैदराबाद, लगभग 1590'],
+ who:['Bashir, guard at the gate','बशीर, दरवाज़े का पहरेदार'],
+ start:['Riders are coming, and the king\u2019s men are at the top of that hill, almost a kilometre away. I can\u2019t shout that far. But I can clap. Where should I stand?','घुड़सवार आ रहे हैं, और राजा के सिपाही उस पहाड़ी के ऊपर हैं, लगभग एक किलोमीटर दूर। इतनी दूर मेरी आवाज़ नहीं जाएगी। पर मैं ताली बजा सकता हूँ। कहाँ खड़ा होऊँ?'],
+ spots:[['On the road','सड़क पर'],['Under the dome','गुंबद के नीचे'],['In the courtyard','आँगन में']],
+ clap:['Clap!','ताली बजाओ!'],
+ fail:[['Out here my clap spreads in every direction and fades. Nobody up there moved. Try somewhere else.','यहाँ मेरी ताली हर तरफ़ फैलकर खो जाती है। ऊपर कोई नहीं हिला। कहीं और कोशिश करो।'],0,['Too open. The sound flies up into the sky. Look around: what is different about the gate?','यहाँ सब खुला है। आवाज़ आसमान में उड़ जाती है। ध्यान से देखो: दरवाज़े में क्या अलग है?']],
+ going:['Listen... it is climbing the hill.','सुनो... आवाज़ पहाड़ी चढ़ रही है।'],
+ ask:['The lamp is lit! They heard me. About three seconds, bottom to top. Now you tell me: why did it work here and not on the road?','दीया जल गया! उन्होंने सुन लिया। नीचे से ऊपर, लगभग तीन सेकंड। अब तुम बताओ: यहाँ क्यों काम किया, सड़क पर क्यों नहीं?'],
+ why:[['The dome bounces the sound together','गुंबद आवाज़ को समेटता है'],['I clapped louder here','यहाँ ताली ज़ोर से बजी'],['The wind carried it','हवा ले गई']],
+ no:[0,['Same hands, same clap. Look up. What is above my head here that was not there on the road?','वही हाथ, वही ताली। ऊपर देखो। यहाँ मेरे सिर के ऊपर क्या है, जो सड़क पर नहीं था?'],['There is no wind tonight, look at the flag. What is above my head?','आज हवा नहीं है, झंडा देखो। मेरे सिर के ऊपर क्या है?']],
+ yes:['Yes! The curved stone sends the sound back together instead of letting it scatter. A warning, with no phone and no wires. Just a dome and two hands.','हाँ! गोल पत्थर आवाज़ को बिखरने नहीं देता, उसे इकट्ठा करके भेजता है। न फ़ोन, न तार। बस एक गुंबद और दो हाथ।'],
+ again:['Play again','फिर से खेलो'],
+ note:['Bashir is invented. The clap and its use as a warning come from the <a href="https://www.indianculture.gov.in/node/2801275">Indian Culture portal</a>. The sound path is simplified. Prewritten demo, with no Sarvam voice yet.','बशीर काल्पनिक है। ताली और चेतावनी की जानकारी <a href="https://www.indianculture.gov.in/node/2801275">Indian Culture पोर्टल</a> से है। आवाज़ का रास्ता आसान करके दिखाया गया है। यह तैयार जवाबों वाला डेमो है, इसमें अभी Sarvam की आवाज़ नहीं है।']};
+let L=0,W=1100,H=700,at=0,st='start',lit=0,busy=0,run=0;const T=a=>a[L];
+const spotX=()=>[W*.07,W*.225,W*.40],px=()=>W*.74,py=196,gy=612;
+function wall(a,b,y,h,f,s=24){let d=`M${a} ${y+h}V${y}`;const n=Math.max(2,Math.round((b-a)/s)),w=(b-a)/n;for(let i=0;i<n;i++)d+=`h${w*.18}v-9q${w*.32}-13 ${w*.64} 0v9h${w*.18}`;return `<path d="${d}V${y+h}Z" fill="${f}"/>`}
+const arch=(x,y,w,h,f)=>`<path d="M${x-w/2} ${y}v${-h*.6}q0-${h*.25} ${w/2}-${h*.4}q${w/2} ${h*.15} ${w/2} ${h*.4}v${h*.6}z" fill="${f}"/>`;
+function guard(){const c='#8a4a2b';return `<g id="g" transform="translate(${spotX()[at]} ${gy})"><path d="M-15 0l3-36h24l3 36h-10l-5-24-5 24z" fill="#1f7f7a"/><path d="M-20-32q-2-44 20-46 22 2 20 46z" fill="#fff3dc"/><path d="M-20-44h40v8h-40z" fill="#e5432d"/><circle cy="-92" r="19" fill="${c}"/><path d="M-22-98q-2-24 22-24t22 24q-22-9-44 0z" fill="#7fe8d6"/><circle cx="13" cy="-120" r="5" fill="#ffc83d"/><circle cx="-6" cy="-93" r="2.7" fill="#34102f"/><circle cx="8" cy="-93" r="2.7" fill="#34102f"/><path d="M-10-82q6-6 11-1 6-5 11 1-6 3-11 1-6 3-11-1z" fill="#34102f"/><g class="l"><path d="M-17-66q-13 16 10 17" fill="none" stroke="#fff3dc" stroke-width="9" stroke-linecap="round"/><circle cx="-4" cy="-50" r="6" fill="${c}"/></g><g class="r"><path d="M17-66q13 16-8 17" fill="none" stroke="#fff3dc" stroke-width="9" stroke-linecap="round"/><circle cx="7" cy="-50" r="6" fill="${c}"/></g></g>`}
+function draw(){const r=$('scene').getBoundingClientRect();W=Math.max(520,Math.min(1500,H*r.width/r.height));const s=$('scene');s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.setAttribute('preserveAspectRatio','xMidYMax slice');
+ const p=px(),x=spotX(),g=x[1],n=W*.36;let o='';
+ o+=`<circle cx="${p}" cy="205" r="172" fill="#ffd9a0"/><circle cx="${p}" cy="205" r="142" fill="#fff3dc"/>`;
+ o+=`<path d="M0 520Q${W*.2} 420 ${W*.42} 480T${W} 430V700H0Z" fill="#c22f2a"/>`;
+ o+=`<path d="M${p-n*1.35} 640Q${p-n*.75} 470 ${p-n*.42} 380Q${p-n*.2} 262 ${p-70} 262H${p+72}Q${p+n*.3} 290 ${p+n*.55} 430T${W+40} 560V700H${p-n*1.35}Z" fill="#6b1d3f"/>`;
+ o+=`<path d="M${p+20} 262H${p+72}Q${p+n*.3} 290 ${p+n*.55} 430T${W+40} 560V700H${p+60}Q${p+110} 470 ${p+20} 262Z" fill="#521638"/>`;
+ o+=wall(p-n*.33,p+n*.36,352,34,'#8f2a48')+wall(p-n*.55,p+n*.62,436,40,'#a33550')+wall(p-n*.85,W+20,528,48,'#8f2a48');
+ [[-.18,352],[.2,352],[-.4,436],[.1,436],[.45,436],[-.6,528],[-.1,528],[.4,528]].forEach(([a,y])=>{const w=y>500?46:36,q=p+n*a;o+=`<path d="M${q-w/2} ${y+w*1.25}V${y-8}q${w/2}-${w*.55} ${w} 0v${w*1.25+8}z" fill="#b8415a"/><path d="M${q} ${y+w*1.25}V${y-8-w*.27}q${w*.3} 0 ${w/2} ${w*.27}v${w*1.25+8}z" fill="#8a2745"/>`});
+ o+=`<path d="M${p-n*.72} 600L${p-n*.3} 515 ${p-n*.46} 470 ${p-n*.12} 420 ${p-n*.2} 380 ${p-6} 300V262" fill="none" stroke="#ffd9a0" stroke-width="5" stroke-dasharray="3 9"/>`;
+ // pavilion
+ const l=lit?'#ffc83d':'#34102f';o+=`<g><path d="M${p-66} 264v-66h132v66z" fill="#34102f"/>${wall(p-72,p+72,194,8,'#34102f',18)}<path d="M${p-38} 184v-46h76v46z" fill="#4b1a43"/>${wall(p-43,p+43,134,7,'#4b1a43',16)}${[-42,0,42].map(d=>arch(p+d,262,28,50,lit?'#ffc83d':'#7a2a55')).join('')}${[-18,18].map(d=>arch(p+d,182,22,36,lit?'#ffe08a':'#7a2a55')).join('')}<path d="M${p} 124V78" stroke="#34102f" stroke-width="4"/><path d="M${p} 80q16 5 14 22-7-6-14-3z" fill="#e5432d"/></g>`;
+ if(lit)o+=`<g transform="translate(${p} 262) scale(.42)"><path d="M-17 0v-50q17-24 34 0V0z" fill="#fff3dc"/><circle cy="-76" r="19" fill="#8a4a2b"/><path d="M-22-82q0-24 22-24t22 24q-22-9-44 0z" fill="#e5432d"/><path d="M-15-48l-26-44M15-48l26-44" stroke="#fff3dc" stroke-width="10" stroke-linecap="round"/></g>`;
+ // ground and gate
+ o+=`<path d="M0 606Q${W*.3} 588 ${W} 604V700H0Z" fill="#34102f"/><path d="M0 640Q${W*.3} 616 ${W*.62} 632T${W} 628" stroke="#6b1d3f" stroke-width="5" fill="none"/>`;
+ const k=Math.min(1,W/900);o+=`<g transform="translate(${g} 612) scale(${k} 1)">${wall(-128,128,-190,190,'#2a7f86')}<path d="M60-190h68V0H84z" fill="#1d5f69"/><path d="M-74-204q-8-86 74-108 82 22 74 108z" fill="#f2b28a"/><path d="M8-310q74 26 66 106H30q12-60-22-106z" fill="#d98560"/><path d="M0-312v-26" stroke="#34102f" stroke-width="5"/><circle cy="-342" r="7" fill="#ffc83d"/><path d="M-84-206h168v14h-168z" fill="#fff3dc"/>${arch(0,0,150,176,'#fff3dc')}${arch(0,0,126,158,'#34102f')}${[-128,128].map((d,i)=>`<path d="M${d-27} 0v-214q27-34 54 0V0z" fill="${i?'#1d5f69':'#3a99a0'}"/><path d="M${d-27}-196h54v9h-54z" fill="#fff3dc"/>`).join('')}</g>`;
+ x.forEach((q,i)=>o+=`<g class="spot" data-i="${i}"><rect x="${q-60}" y="470" width="120" height="180" fill="#fff" fill-opacity="0"/><ellipse cx="${q}" cy="616" rx="40" ry="9" fill="${i==at?'#7fe8d6':'#fff3dc'}" fill-opacity="${i==at?1:.38}"/></g>`);
+ s.innerHTML=o+guard()+'<g id="fx" fill="none" stroke="#7fe8d6" stroke-linecap="round"></g>';
+ s.querySelectorAll('.spot').forEach(e=>e.onclick=()=>pick(+e.dataset.i))}
+function ui(k){st=k||st;$('t').textContent=T(X.t);$('s').textContent=T(X.s);$('who').textContent=T(X.who);$('note').innerHTML=T(X.note);$('lang').textContent=L?'English':'हिन्दी';document.documentElement.lang=L?'hi':'en';
+ const [a,b]=st.split(':'),m=b===undefined?X[a]:X[a][b];$('line').textContent=T(m);const A=$('acts');A.innerHTML='';
+ const add=(t,f,c,p)=>{const e=document.createElement('button');e.textContent=T(t);e.onclick=f;if(c)e.className=c;if(p!==undefined)e.setAttribute('aria-pressed',p);e.disabled=!!busy;A.append(e)};
+ if(a=='ask'||a=='no')X.why.forEach((w,i)=>add(w,()=>ui(i?'no:'+i:'yes')));else if(a=='yes')add(X.again,()=>{lit=0;at=0;draw();ui('start')},'go');
+ else{X.spots.forEach((w,i)=>add(w,()=>pick(i),'',i==at));add(X.clap,clap,'go')}}
+function pick(i){if(busy||lit)return;at=i;draw();ui('start')}
+let ac;function snd(v=1,w=0){try{ac=ac||new (window.AudioContext||webkitAudioContext)();for(let n=0;n<(v<1?1:2);n++){const z=ac.sampleRate*.09,b=ac.createBuffer(1,z,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<z;i++)c[i]=(Math.random()*2-1)*Math.exp(-i/(z*.13));const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=v<1?800:1500;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(ac.destination);s.start(ac.currentTime+w+n*.24)}}catch(e){}}
+function clap(){if(busy)return;const me=++run,ok=at==1;busy=1;lit=0;draw();ui(ok?'going':'start');$('g').classList.add('clap');snd();if(ok)snd(.35,3);
+ const x0=spotX()[at],y0=at==1?500:560,t0=performance.now(),D=ok?3000:1300,x1=px(),y1=170,cx=(x0+x1)/2-40,cy=y0-330;
+ const q=t=>[(1-t)**2*x0+2*(1-t)*t*cx+t*t*x1,(1-t)**2*y0+2*(1-t)*t*cy+t*t*y1];
+ (function f(n){if(me!=run)return;const u=Math.min(1,(n-t0)/D),fx=$('fx');let o='';
+  if(ok){for(let i=0;i<7;i++){const t=u-i*.035;if(t<=0)continue;const [a,b]=q(t),[c,d]=q(Math.min(1,t+.01)),an=Math.atan2(d-b,c-a)*180/Math.PI,r=26-i*2;o+=`<path transform="translate(${a} ${b}) rotate(${an})" d="M-6 ${-r}Q10 0-6 ${r}" stroke-width="${8-i}" opacity="${1-i*.12}"/>`}
+   const [a,b]=q(u);o+=`<text x="${a+30}" y="${b-18}" fill="#fff3dc" stroke="#34102f" stroke-width="6" paint-order="stroke" font-size="26" font-weight="700" font-family="Mukta">${(u*3).toFixed(1)} s</text>`}
+  else for(let i=0;i<4;i++){const t=u-i*.13;if(t>0)o+=`<circle cx="${x0}" cy="${y0}" r="${t*190}" stroke-width="${7*(1-t)}" opacity="${1-t}"/>`}
+  fx.innerHTML=o;if(u<1)return requestAnimationFrame(f);busy=0;if(ok){lit=1;draw();ui('ask')}else{fx.innerHTML='';$('g').classList.remove('clap');ui('fail:'+at)}})(t0)}
+$('lang').onclick=()=>{L^=1;ui()};
+const ro=new ResizeObserver(()=>{if(!busy)draw()});ro.observe($('stage'));draw();ui();
+}
+</script></body></html>

@@ -1,0 +1,14 @@
+:root { --red: #e5432d; --ink: #34102f; --salt: #fff3dc; --sea: #7fe8d6; --lamp: #ffc83d }
+* { box-sizing: border-box; min-width: 0 }
+body { margin: 0; min-height: 100vh; background: var(--red); color: var(--salt); font: 500 18px/1.45 system-ui, sans-serif }
+main { max-width: 1040px; margin: auto; padding: 32px 18px 60px }
+h1 { font-size: clamp(40px, 8vw, 84px); line-height: 1; margin: 0 }
+a { color: inherit }
+.places { list-style: none; padding: 0; margin: 40px 0 0; border-top: 4px solid var(--ink) }
+.places li { display: flex; flex-wrap: wrap; gap: 6px 24px; align-items: baseline; justify-content: space-between; padding: 20px 0; border-bottom: 4px solid var(--ink) }
+.places strong { font-size: 28px } .soon { color: #fff }
+button, select, input { font: inherit; min-height: 46px; border: 2.5px solid var(--ink); border-radius: 8px; padding: 6px 16px; background: var(--salt); color: var(--ink) }
+button { font-weight: 700; cursor: pointer } button:disabled { opacity: .5 }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 } .row input { flex: 1 1 240px }
+.said { background: var(--salt); color: var(--ink); padding: 18px; border-radius: 8px; font-size: 22px; min-height: 100px }
+:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px }
