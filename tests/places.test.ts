@@ -39,6 +39,9 @@ test("Konark: a time is understood in the visitor's words", () => {
   for (const words of ["Why is it round?", "nine or three", "मुझे नहीं पता", "who are you", "What is the height of the temple?", "Is this one real?", "Why three hours?", "Do seven horses pull it?", "दोस्त, यह पहिया किसने बनाया?", "मेरे विचार से यह सुंदर है", "ଗୋଟିଏ ପ୍ରଶ୍ନ ଅଛି", "It has 24 wheels", "What happens at nine o'clock?"]) expect(konark.readHour(words), words).toBeNull();
   expect(konark.sameTime(3, 15)).toBe(true);
   expect(konark.sameTime(9, 15)).toBe(false);
+  // The wrong half of the day is a wrong answer, but only when it is said.
+  for (const [words, hour] of [["6 in the evening", 6], ["6 p.m.", 6], ["शाम छह बजे", 6], ["மாலை ஆறு மணி", 6], ["సాయంత్రం ఆరు గంటలు", 6], ["6 am", 18], ["सुबह 6 बजे", 18], ["காலையில ஆறு மணி", 18], ["ఉదయం ఆరు", 18], ["9 at night", 9]] as const) expect(konark.wrongHalf(words, hour), words).toBe(true);
+  for (const [words, hour] of [["6", 6], ["six o'clock", 18], ["6am", 6], ["6 in the evening", 18], ["शाम छह बजे", 18], ["दोपहर के 3 बजे", 15], ["12 noon", 12], ["रात 12", 12], ["I am sure it is 6 am", 6]] as const) expect(konark.wrongHalf(words, hour), words).toBe(false);
 });
 test("every place links to Google Maps with a plain, safe address", () => {
   for (const p of PLACES) {
@@ -77,4 +80,31 @@ test("Hampi: column numbers are understood, and nothing else is taken for them",
 test("Hawa Mahal: asking how many windows there are does not open them", () => {
   expect(hawa.readWindow("छोटी खिड़कियाँ कितनी हैं?")).toBeNull();
   expect(hawa.readWindow("छोटी खिड़कियाँ खोलो")).toBe("small");
+});
+test("Konark: a time is understood in Tamil and Telugu, with any ending", () => {
+  for (const [words, hour] of [
+    ["ஒன்பது மணி", 9], ["ஒம்போது மணி ஆச்சு", 9], ["ஒன்பது மணியாச்சு", 9], ["இப்ப மூணு மணி", 3], ["மணி ஆறு", 6], ["பன்னெண்டு மணி", 12], ["மதியம்", 12], ["மதியம் மூணு மணி", 3], ["ஒரு மணி", 1], ["ஒரு ஒன்பது மணி இருக்கும்", 9],
+    ["ஒன்பதரை மணி", 9.5], ["ஒன்றரை", 1.5], ["ஒன்பதுதான்", 9], ["ஒன்பது மணின்னு நினைக்கிறேன்", 9], ["௯ மணி", 9], ["9 மணி", 9], ["9மணிக்கு", 9], ["காலைல ஆறு மணி", 6], ["onbathu mani", 9],
+    ["తొమ్మిది గంటలు", 9], ["తొమ్మిది", 9], ["తొమ్మిదయింది", 9], ["తొమ్మిదైంది", 9], ["మూడు గంటలైంది", 3], ["మధ్యాహ్నం మూడు గంటలకు", 3], ["మధ్యాహ్నం", 12], ["ఒంటి గంట", 1], ["ఒంటిగంట", 1], ["పన్నెండు గంటలు అయింది", 12],
+    ["తొమ్మిదిన్నర", 9.5], ["మూడున్నర", 3.5], ["ఒకటిన్నర", 1.5], ["ఆరింటికి", 6], ["ఉదయం ఆరు గంటలు", 6], ["౯ గంటలు", 9], ["9 గంటలు అనుకుంటున్నాను", 9], ["tommidi gantalu", 9],
+  ] as const) expect(konark.readHour(words), words).toBe(hour);
+  for (const words of ["இத யாரு கட்டினாங்க?", "ஏன் மூணு மணி?", "எத்தனை மணி?", "மூணு மணி நேரம்", "ஒரு கேள்வி இருக்கு", "ஒன்பதா மூணா", "எனக்கு தெரியாது", "ఇది ఎవరు కట్టారు?", "ఎన్ని గంటలు?", "ఒక ప్రశ్న ఉంది", "మూడా తొమ్మిదా", "నాకు తెలియదు", "ఏడు గుర్రాలు ఉన్నాయి"]) expect(konark.readHour(words), words).toBeNull();
+});
+test("Daulatabad: left and right in Tamil and Telugu, with endings, no and questions", () => {
+  const say = {
+    left: ["இடது பக்கம்", "இடதுபக்கம் போகலாம்", "இடதுபுறம்", "இடப்பக்கம்", "லெஃப்ட்", "இடது பக்கமா போங்க", "வலது இல்ல, இடது", "வலது பக்கம் போக வேண்டாம், இடது", "வௌவால் வலது பக்கம் இருக்கு, இடது பக்கம் போலாம்", "ఎడమవైపు", "ఎడమ వైపుకు వెళ్దాం", "ఎడమకి", "లెఫ్ట్", "కుడి కాదు, ఎడమ", "కుడి వైపు వద్దు, ఎడమ వైపు", "గబ్బిలాలు కుడివైపు ఉన్నాయి, ఎడమకి వెళ్దాం", "edama vaipu"],
+    right: ["வலது பக்கம்", "வலதுபுறமா போலாம்", "வலப்பக்கம்", "ரைட்", "காத்து வலது பக்கம் வருது, அதனால வலது", "இடது பக்கம் போகாதீங்க, வலது பக்கம்", "కుడివైపు", "కుడి వైపుకి పోదాం", "కుడికి", "రైట్", "ఎడమ వద్దు, కుడి", "గాలి కుడి నుంచి వస్తోంది, కుడికి వెళ్దాం", "kudi vaipu"],
+  };
+  for (const [way, list] of Object.entries(say)) for (const w of list) expect(daulatabad.readTurn(w), w).toBe(way);
+  for (const w of ["இடதா வலதா?", "இடது பக்கமா அல்லது வலது பக்கமா?", "இடதா இல்ல வலதா?", "இடது பக்கம் வேண்டாம்", "இடது பக்கம் போக வேண்டாம்", "வலது பக்கம் என்ன இருக்கு?", "வௌவால் வலது பக்கம் இருக்கு", "எனக்கு பயமா இருக்கு", "ఎడమా కుడా?", "ఎడమ వైపా కుడి వైపా?", "ఎడమ లేదా కుడి?", "ఎడమ వద్దు", "ఎడమ వైపు వెళ్లొద్దు", "కుడివైపు ఏముంది? ఏంటి అది?", "గబ్బిలాలు కుడి వైపు ఉన్నాయి", "భయంగా ఉంది"]) expect(daulatabad.readTurn(w), w).toBeNull();
+  for (const w of ["எந்தப் பக்கம் போகணும்?", "எந்த பக்கம்?", "எங்க போகணும்?", "இடதா வலதா?", "எனக்கு உதவி பண்ணுங்க", "ఏ వైపు వెళ్లాలి?", "ఎటు వెళ్దాం?", "ఎడమా కుడా?", "ఎడమ లేదా కుడి?", "ఎక్కడికి వెళ్లాలి?", "సాయం చెయ్యి"]) expect(daulatabad.asksWay(w), w).toBe(true);
+  for (const w of ["இதை யாரு கட்டினாங்க?", "நாம எங்க இருக்கோம்?", "பயமா இருக்கு", "ఇది ఎవరు కట్టారు?", "మనం ఎక్కడ ఉన్నాం?", "ఇది ఎటువంటి కోట?"]) expect(daulatabad.asksWay(w), w).toBe(false);
+});
+test("Hawa Mahal and Hampi: sizes and numbers in Tamil and Telugu", () => {
+  for (const w of ["சின்ன ஜன்னல்", "சின்னது", "சின்னதா இருக்கிறத திறங்க", "சிறிய ஜன்னல்களை திற", "பெரிசு வேண்டாம், சின்னது", "చిన్న కిటికీలు తెరువు", "చిన్నవి", "పెద్దది కాదు, చిన్నవి"]) expect(hawa.readWindow(w), w).toBe("small");
+  for (const w of ["பெரிய ஜன்னல்", "பெருசு", "பெரியதை திறங்க", "పెద్ద కిటికీ", "పెద్దది తెరువు"]) expect(hawa.readWindow(w), w).toBe("big");
+  for (const w of ["சின்னதா பெருசா?", "சின்னது ஏன்?", "பெரிசு வேண்டாம்", "எத்தனை சின்ன ஜன்னல்?", "చిన్నదా పెద్దదా?", "చిన్నవి ఎన్ని ఉన్నాయి?", "పెద్దది వద్దు"]) expect(hawa.readWindow(w), w).toBeNull();
+  for (const w of ["ரெண்டு, நாலு, ஒண்ணு", "இரண்டு நான்கு ஒன்று", "ரெண்டு அப்புறம் நாலு அப்புறம் ஒண்ணு", "௨௪௧", "రెండు, నాలుగు, ఒకటి", "రెండో నాలుగో ఒకటో", "రెండు తర్వాత నాలుగు తర్వాత ఒకటి", "౨ ౪ ౧"]) expect(hampi.readNotes(w), w).toEqual([1, 3, 0]);
+  for (const w of ["மூணு", "மூன்று", "మూడు"]) expect(hampi.readNotes(w), w).toEqual([2]);
+  for (const w of ["ஒண்ணு தடிமனா இருக்கு", "ஏன் அஞ்சு தூண்?", "ఒకటి లావుగా ఉంది", "ఐదు ఎందుకు?"]) expect(hampi.readNotes(w), w).toBeNull();
 });

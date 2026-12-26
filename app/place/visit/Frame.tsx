@@ -1,7 +1,7 @@
 "use client";
 // The page around every scene: title, sound and guide buttons, the one line being said, and the ways to answer.
 import Link from "next/link";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { Kit } from "@/lib/content";
 import type { Visit } from "./useVisit";
 import "./visit.css";
@@ -22,6 +22,25 @@ type Props = {
   mapUrl: string;
   mock: boolean;
 };
+
+/** The round stamp. Its words shrink until the longest one fits, because words differ a lot in length between languages. */
+function Stamp({ text }: { text: string }) {
+  const el = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    let on = true;
+    const fit = () => {
+      const words = el.current, ring = words?.parentElement;
+      if (!on || !words || !ring) return;
+      words.style.fontSize = "";
+      // Three lines need more room at the corners of the circle than two.
+      const room = ring.clientWidth * (words.offsetHeight > ring.clientHeight * 0.5 ? 0.72 : 0.84);
+      if (words.offsetWidth > room) words.style.fontSize = `${room / words.offsetWidth}em`;
+    };
+    fit(); document.fonts?.ready.then(fit); window.addEventListener("resize", fit);
+    return () => { on = false; window.removeEventListener("resize", fit); };
+  }, [text]);
+  return <p className="stamp"><span ref={el}>{text}</span></p>;
+}
 
 export default function Frame({ visit, kit, words, begin, who, doing, scene, actions, facts, mapUrl, mock }: Props) {
   const { phase, voice: v, status } = visit;
@@ -44,14 +63,16 @@ export default function Frame({ visit, kit, words, begin, who, doing, scene, act
         </div>
       </div>
 
-      <section className="talk">
+      {/* The same guard as in visit.css, for a key that is pressed twice or held down. */}
+      <section className="talk" onClickCapture={(e) => { if (visit.settling) { e.preventDefault(); e.stopPropagation(); } }}
+        onKeyDownCapture={(e) => { if (e.repeat && e.key === "Enter") e.preventDefault(); }}>
         {phase === "waiting" ? (
           <div className="start acts">
             <button className="go" onClick={visit.begin}>{begin}</button>
           </div>
         ) : phase === "done" ? (
           <div className="end">
-            <p className="stamp">{words.stamp}</p>
+            <Stamp text={words.stamp} />
             <div className="known"><ul>{facts.map((f) => <li key={f.id}>{f.local ?? f.text} <a href={f.source} target="_blank" rel="noreferrer">{t("source")}</a></li>)}</ul>
               <a className="real" href={mapUrl} target="_blank" rel="noreferrer">{t("real")} <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2H10V8M10 2L2 10" /></svg></a></div>
             <div className="acts"><Link className="go" href={map}>{t("map")}</Link><button onClick={visit.again}>{t("again")}</button></div>

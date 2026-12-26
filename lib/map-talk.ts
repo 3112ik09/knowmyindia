@@ -3,7 +3,7 @@ import { z } from "zod";
 import { CONTENT } from "./content";
 import { LANGUAGES, type Language } from "./languages";
 import { PLACES } from "./places";
-import { NO, OTHER, saysYes, wordsIn } from "./stories/choice";
+import { family, NO, OTHER, refuses, saysYes, SOUTH_ASKS, wordsIn } from "./stories/choice";
 
 export type MapReply = { do: "visit" | "next" | "unclear"; place: string | null };
 const Reply = z.object({ do: z.enum(["visit", "next", "unclear"]), place: z.string().nullish() });
@@ -33,15 +33,21 @@ export function readMap(text: string, offered: string | null): MapReply {
   return { do: r.do === "visit" && !place ? "unclear" : r.do, place };
 }
 
-const SEEN = new Set(["already", "seen", "been", "visited", "done", "देखा", "देख", "देखी", "गया", "गई"]);
+const SEEN = family("already seen been visited done देखा देख देखी गया गई போனேன் போயாச்சு முன்னாடியே ముందే ఆల్రెడీ",
+  "ஏற்கனவே ஏற்கெனவே ஆல்ரெடி பார்த்த பாத்த போயிருக்க போயிட்ட போய்ட்ட முடிஞ்ச முடிச்ச ఇప్పటికే చూశా చూసా చూసేశ చూసేస వెళ్లాను వెళ్ళాను వెళ్లొచ్చా వెళ్ళొచ్చా అయిపోయ");
+/** Tamil and Telugu join "to" to the name, as in ஹம்பிக்கு and హంపికి, and may change its last letter. So for those only the start must match. */
+function says(said: string, name: string) {
+  const n = wordsIn(name), start = n.replace(/(ம்|்|్|ం)$/, "");
+  return /[\u0b80-\u0bff\u0c00-\u0c7f]$/.test(n) ? ` ${said}`.includes(` ${start}`) : ` ${said} `.includes(` ${n} `);
+}
 /** A plain yes, no or name needs no model, so it works at once and in practice mode. Null means it is not that plain. */
 export function plainMap(text: string, language: Language, offered: string | null): MapReply | null {
   const said = wordsIn(text), words = said.split(" ").filter(Boolean);
   if (!words.length || words.length > 6) return null;
   if (offered && saysYes(said)) return { do: "visit", place: offered };
-  const no = words.some((w) => NO.has(w));
-  const named = PLACES.filter((p) => (["en-IN", language] as const).some((l) => namesIn(l)[p.id]?.called.some((n) => ` ${said} `.includes(` ${wordsIn(n)} `))));
-  if (named.length === 1 && !no && words.length <= 4 && !words.some((w) => SEEN.has(w))) return { do: "visit", place: named[0].id };
+  const no = words.some(refuses);
+  const named = PLACES.filter((p) => (["en-IN", language] as const).some((l) => namesIn(l)[p.id]?.called.some((n) => says(said, n))));
+  if (named.length === 1 && !no && words.length <= 4 && !words.some((w) => SEEN.has(w) || SOUTH_ASKS.has(w))) return { do: "visit", place: named[0].id };
   if (named.length || !offered) return null;
   if (words.every((w) => NO.has(w) || OTHER.has(w))) return { do: "next", place: null };
   return null;

@@ -91,7 +91,7 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
 
   /** `quiet`: show the line but do not say it, because the visitor is about to type. */
   async function go(p: Phase, quiet = false) {
-    drop(); setNote(""); setText(""); v.stop(); setPhase(p);
+    drop(); setNote(""); v.stop(); setPhase(p);
     if (p === "done") { v.closeMic(); addStamp(o.place); }
     const id = o.says[p], after = o.next[p], soon = after && o.says[after];
     if (soon) v.prefetch(lineOf(soon));
@@ -112,7 +112,9 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
     words = words.trim().slice(0, 400);
     if (!words) return;
     v.stop(); drop();
-    if (o.onWords?.(words)) return setText("");
+    // Only the words that were sent go away. The visitor may already be typing the next ones.
+    const sent = () => setText((t) => (t.trimStart().startsWith(words) ? t.trimStart().slice(words.length).trimStart() : t));
+    if (o.onWords?.(words)) return sent();
     const stage = phaseNow.current === o.asks ? "after" : o.stage?.[phaseNow.current] ?? "before";
     const mine = (asking.current = new AbortController());
     const slow = setTimeout(() => mine.abort("slow"), 14_000);
@@ -126,7 +128,7 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
       if (asking.current !== mine) return;
       if (!r.ok) throw new Error(a.error);
       earlier.current = [...earlier.current, words].slice(-6);
-      setThinking(false); setText(""); setOffer(a.speaks && o.kit.offers[a.speaks] ? a.speaks : null);
+      setThinking(false); sent(); setOffer(a.speaks && o.kit.offers[a.speaks] ? a.speaks : null);
       if (stage === "after" && a.understood === "yes") {
         if (phaseNow.current !== o.asks) setPhase(o.asks); // explained before being asked
         lastId.current = o.praise; setDone(true);
@@ -142,9 +144,9 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
 
   /** A ready answer was tapped. */
   function pick(id: Id) { drop(); v.unlock(); if (id === o.praise) setDone(true); sayId(id); }
-  function again() { setDone(false); earlier.current = []; void go(o.first); }
-  /** The visitor is about to type, so the guide goes quiet. */
-  function typing() { if (!moveOn(true)) v.stop(); }
+  function again() { setDone(false); setText(""); earlier.current = []; void go(o.first); }
+  /** The visitor is about to type, so the guide goes quiet. A moment without words, such as a tune, would take the text box away, so it waits. */
+  function typing() { const p = o.next[phaseNow.current]; if (!p || !o.says[p] || !moveOn(true)) v.stop(); }
 
   useEffect(() => () => { asking.current?.abort(); clearTimeout(settle.current); }, []);
   // The tap on the map already started the visit. A page opened from a link has had no tap yet, so the browser would block the voice.

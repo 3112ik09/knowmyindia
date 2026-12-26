@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import "./figure.css";
 
-const INK = "#34102f", SALT = "#fff3dc", SEA = "#7fe8d6", RED = "#e5432d", PEACH = "#ffd9a0", ROSE = "#b83a63", HAIR = "#2a0d27";
+const INK = "#34102f", SALT = "#fff3dc", SEA = "#7fe8d6", RED = "#e5432d", PEACH = "#ffd9a0", ROSE = "#b83a63", SKY = "#8dbdf0", LEAF = "#7f9a3c", PLUM = "#74305c", HAIR = "#2a0d27";
 /** "rest", "palms" together, "bow", "clap", "show" with one arm up towards something, "lamp" with one hand held out, or "gasp" with both hands on the cheeks. */
 export type Pose = "rest" | "palms" | "bow" | "clap" | "show" | "lamp" | "gasp";
 type Look = { skin: string; sleeve: string; legs: ReactNode; behind: ReactNode; body: ReactNode; hair: ReactNode; /** Over the clothes and under the arms. */ over?: ReactNode };
@@ -44,6 +44,45 @@ const LOOKS: Record<string, Look> = {
       <>
         <path d="M-18.500-88Q-22-116 2-116Q22-114 18.500-88Q18-102 8-108Q-2-96-15-98Q-18-94-18.500-88z" fill={HAIR} stroke={HAIR} strokeWidth="2" strokeLinejoin="round" />
         <g className="gd-glasses" fill="none" stroke={INK} strokeWidth="1.700"><circle cx="-7" cy="-92.500" r="6" /><circle cx="7" cy="-92.500" r="6" /><path d="M-1-93q1-1.200 2 0" /></g>
+      </>
+    ),
+  },
+  kathir: {
+    skin: "#96573a", sleeve: SKY,
+    legs: <><path d="M-13-36H13L12-3H2L0-24L-2-3H-12z" fill="#454a86" {...line} /><path d="M-14-2h12M2-2h12" stroke={SALT} strokeWidth="6" strokeLinecap="round" /><path d="M-14 1h12M2 1h12" stroke={INK} strokeWidth="2" strokeLinecap="round" /></>,
+    behind: <path d="M-17-96q-6 0-5 6q1 5 6 5M17-96q6 0 5 6q-1 5-6 5" fill="#96573a" {...line} />,
+    body: <><path d="M-11-77H11Q20-74 18-54V-31H-18V-54Q-20-74-11-77z" fill={SALT} {...line} /><path d="M-7-76Q0-68 7-76" fill="none" stroke={INK} strokeWidth="2" /></>,
+    over: (
+      <>
+        <path d="M-11-77Q-20-74-18-54V-29H-6V-62L-9-77zM11-77Q20-74 18-54V-29H6V-62L9-77z" fill={SKY} {...line} />
+        <path d="M-12-69V-31M12-69V-31M-17-58H-7M7-58H17M-17-45H-7M7-45H17" stroke="#454a86" strokeWidth="2" />
+        <path d="M-9-78L-3-68L-9-63L-14-74zM9-78L3-68L9-63L14-74z" fill={SKY} {...line} strokeWidth="2" />
+      </>
+    ),
+    hair: (
+      <>
+        <path d="M-18.500-93Q-23-111-12-114Q-6-121 6-118Q19-118 18.500-93Q15-96 14.500-102Q3-101-6-106Q-12-104-14.500-101Q-15-96-18.500-93z" fill={HAIR} stroke={HAIR} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M-10.500-97.500q3.500-2 7 0M3.500-97.500q3.500-2 7 0" fill="none" stroke={HAIR} strokeWidth="2.200" strokeLinecap="round" />
+      </>
+    ),
+  },
+  lakshmi: {
+    skin: "#a06038", sleeve: PLUM,
+    legs: (
+      <>
+        <path d="M-9-1h7M2-1h7" stroke={INK} strokeWidth="6" strokeLinecap="round" />
+        <path d="M-13-40H13Q17-20 18-3Q0 1-18-3Q-17-20-13-40z" fill={LEAF} {...line} />
+        <path d="M-17.500-9Q0-5 17.500-9L18-3Q0 1-18-3z" fill={PEACH} stroke={INK} strokeWidth="1.500" strokeLinejoin="round" />
+        <path d="M-5-34L-7-7M0-34V-6M5-34L7-7" stroke={INK} strokeWidth="1.600" strokeLinecap="round" />
+      </>
+    ),
+    behind: <circle cx="14" cy="-109" r="8.500" fill={HAIR} {...line} />,
+    body: <><path d="M-10-77H10Q18-74 16-54L15-34Q0-29-15-34L-16-54Q-18-74-10-77z" fill={PLUM} {...line} /><path d="M-7-77Q0-66 7-77z" fill="#a06038" {...line} strokeWidth="2" /></>,
+    over: <><path d="M5-78L16-75Q19-62 16-50L15-33Q0-28-15-33L-16-50Q0-58 5-78z" fill={LEAF} {...line} /><path d="M5-78Q0-58-16-50L-15.500-44Q6-52 11-76.500z" fill={PEACH} stroke={INK} strokeWidth="1.500" strokeLinejoin="round" /></>,
+    hair: (
+      <>
+        <path d="M-18.500-87Q-23-114 0-115Q23-114 18.500-87Q17-99-5-109Q-13-100-18.500-87z" fill={HAIR} stroke={HAIR} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M-18-84v4M18-84v4" stroke={INK} strokeWidth="6" strokeLinecap="round" /><path d="M-18-84v4M18-84v4" stroke={PEACH} strokeWidth="3" strokeLinecap="round" />
       </>
     ),
   },

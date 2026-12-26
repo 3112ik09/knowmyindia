@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { choices, hourText, nearestSpoke, readHour, sameTime } from "@/lib/stories/konark";
+import { choices, hourText, nearestSpoke, readHour, sameTime, wrongHalf } from "@/lib/stories/konark";
 import Frame from "../visit/Frame";
 import type { Opened } from "../visit/open";
 import { useVisit } from "../visit/useVisit";
@@ -24,7 +24,7 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
       if (visit.phaseNow.current !== "read") return false;
       const said = readHour(words);
       if (said === null) return false;
-      answer(sameTime(said, hourNow.current));
+      answer(sameTime(said, hourNow.current) && !wrongHalf(words, hourNow.current));
       return true;
     },
   });

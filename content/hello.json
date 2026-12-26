@@ -6,5 +6,13 @@
   "en-IN": {
     "guide": "Asha",
     "text": "Hello, my name is Asha. Come travel around India with me."
+  },
+  "te-IN": {
+    "guide": "Lakshmi",
+    "text": "నమస్కారం, నా పేరు లక్ష్మి. నాతో కలిసి ఇండియా చుట్టూ తిరుగుదాం."
+  },
+  "ta-IN": {
+    "guide": "Kathir",
+    "text": "வணக்கம், என் பெயர் கதிர். நீங்க என்கூட சேர்ந்து இந்தியா முழுக்க சுத்திப் பாக்கலாமா?"
   }
 }

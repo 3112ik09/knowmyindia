@@ -23,12 +23,28 @@ function fill(en, old, at) {
   return old || undefined;
 }
 const words = fill(master, had, ""), drafts = missing.length;
-await Promise.all([1, 2, 3, 4].map(async () => {
-  for (let m = missing.shift(); m; m = missing.shift()) {
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Sarvam allows only so many calls in a minute, so a refused or slow one waits and tries again. */
+async function draft(text, tries = 6) {
+  try { return await translate(text, language, guide.is === "man" ? "Male" : "Female"); }
+  catch (e) { if (![429, 0].includes(e.status) || !tries) throw e; await wait(8000); return draft(text, tries - 1); }
+}
+/** A few lines go in one call. If they do not come back as the same number of lines, each goes alone. */
+async function translated(lines) {
+  const back = (await draft(lines.join("\n"))).split("\n").map((x) => x.trim()).filter(Boolean);
+  return back.length === lines.length ? back : Promise.all(lines.map((l) => draft(l)));
+}
+const groups = [];
+for (const m of missing) { const last = groups.at(-1); if (last && last.length < 8 && last.reduce((n, x) => n + x.en.length, 0) + m.en.length < 700) last.push(m); else groups.push([m]); }
+await Promise.all([1, 2, 3].map(async () => {
+  for (let g = groups.shift(); g; g = groups.shift()) {
     // The guide's name goes in and comes out again, because the marker itself would be translated.
-    const text = await translate(m.en.replaceAll("{guide}", guide.latin), language, guide.is === "man" ? "Male" : "Female");
-    m.out[m.k] = m.en.includes("{guide}") ? text.replaceAll(guide.name, "{guide}") : text;
-    console.log(`${m.at}: ${m.out[m.k]}${m.en.includes("{guide}") && !m.out[m.k].includes("{guide}") ? "   <- put {guide} back by hand" : ""}`);
+    const texts = await translated(g.map((m) => m.en.replaceAll("{guide}", guide.latin)));
+    g.forEach((m, i) => {
+      m.out[m.k] = m.en.includes("{guide}") ? texts[i].replaceAll(guide.name, "{guide}") : texts[i];
+      console.log(`${m.at}: ${m.out[m.k]}${m.en.includes("{guide}") && !m.out[m.k].includes("{guide}") ? "   <- put {guide} back by hand" : ""}`);
+    });
+    writeFileSync(path, JSON.stringify(words, null, 2) + "\n"); // so that a failure loses nothing
   }
 }));
 words.checked = drafts === 0 && had.checked === true;

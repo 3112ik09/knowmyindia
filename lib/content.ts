@@ -1,6 +1,8 @@
 // Every word the visitor sees or hears, by language. English is the master. Drafts come from scripts/words.mjs.
 import en from "@/content/en.json";
 import hi from "@/content/hi.json";
+import ta from "@/content/ta.json";
+import te from "@/content/te.json";
 import hello from "@/content/hello.json";
 import { fixedLines, type Fixed } from "./fixed";
 import { GUIDES, type Guide } from "./guides";
@@ -8,7 +10,7 @@ import type { Language } from "./languages";
 import type { SignedLine } from "./story";
 
 export type Content = typeof en;
-export const CONTENT: Partial<Record<Language, Content>> = { "hi-IN": hi, "en-IN": en };
+export const CONTENT: Partial<Record<Language, Content>> = { "hi-IN": hi, "en-IN": en, "ta-IN": ta, "te-IN": te };
 export const HELLO: Partial<Record<Language, { guide: string; text: string }>> = hello;
 
 /** A language nobody has read yet is shown only while we work on it, never on the public site. */

@@ -232,8 +232,9 @@ const Sun = ({ r, fill }: { r: number; fill: string }) => (
 );
 
 /** The reading, on a plate by the shadow's tip. It is moved inwards if it would leave the picture. */
-function Reading({ l, hour, text }: { l: Layout; hour: Hour; text: string }) {
-  const el = useRef<SVGTextElement>(null), size = !l.phone ? 32 : l.h < 300 ? 16 : 19;
+/** How wide a text really is, because letters differ a lot between scripts. A guess until the browser has measured it. */
+function useWide(text: string, size: number) {
+  const el = useRef<SVGTextElement>(null);
   const [measured, setMeasured] = useState({ text: "", size: 0, w: 0 });
   useLayoutEffect(() => {
     const read = () => { const w = el.current?.getComputedTextLength() ?? 0; if (w) setMeasured((m) => (m.w === w && m.text === text && m.size === size ? m : { text, size, w })); };
@@ -242,7 +243,21 @@ function Reading({ l, hour, text }: { l: Layout; hour: Hour; text: string }) {
     document.fonts?.ready.then(() => { if (on) read(); });
     return () => { on = false; };
   }, [text, size]);
-  const wide = measured.text === text && measured.size === size ? measured.w : [...text].length * size * 0.55;
+  return { el, wide: measured.text === text && measured.size === size ? measured.w : [...text].length * size * 0.55 };
+}
+/** The hour at one end of the arc, or at the bottom of the wheel. */
+function Badge({ x, y, size, text, fill, ink, round: circle, line }: { x: number; y: number; size: number; text: string; fill: string; ink: string; round: boolean; line: number }) {
+  const font = round(size * (circle ? 1.25 : 1.1)), { el, wide } = useWide(text, font);
+  const W = round(circle ? size * 2 : Math.max(size * 4.8, wide + size * 1.4));
+  return (
+    <g transform={`translate(${round(x)} ${round(y)})`}>
+      <rect x={round(-W / 2)} y={-size} width={W} height={size * 2} rx={size} fill={fill} stroke={INK} strokeWidth={line} />
+      <text ref={el} y={round(size * 0.43)} textAnchor="middle" fontSize={font} fontWeight="700" fill={ink}>{text}</text>
+    </g>
+  );
+}
+function Reading({ l, hour, text }: { l: Layout; hour: Hour; text: string }) {
+  const size = !l.phone ? 32 : l.h < 300 ? 16 : 19, { el, wide } = useWide(text, size);
   const W = round(wide + size * 1.1), H = round(size * 1.7), d = sunDir(hour);
   // Beside the tip when the shadow lies flat, so the tip stays in view.
   const y = round(clamp(l.cy - d.y * l.R * 1.02 + Math.abs(d.x) * H * (hour > 16.5 ? -0.95 : 0.95), H / 2 + 6, l.h - H / 2 - 5));
@@ -368,11 +383,8 @@ export default function Scene({ who, phase, talking, label, sunLabel, hour, ends
                 <circle r="11" fill={PEACH} strokeWidth="2.6" /><circle r="4" fill={RED} strokeWidth="2" />
               </g>
             </g>
-            {([[-1, 0, ends[0], PEACH, INK], [0, 1, "12", SALT, INK], [1, 0, ends[1], PLUM, SALT]] as const).map(([x, y, t, fill, ink]) => !(why && y && goal === 12) && (
-              <g key={x} transform={`translate(${round(cx + x * R * 0.925)} ${round(cy + y * R * 0.925)})`}>
-                <rect x={round(-badge * (y ? 1 : 2.4))} y={-badge} width={round(badge * (y ? 2 : 4.8))} height={badge * 2} rx={badge} fill={fill} stroke={INK} strokeWidth={line} />
-                <text y={round(badge * 0.43)} textAnchor="middle" fontSize={round(badge * (y ? 1.25 : 1.1))} fontWeight="700" fill={ink}>{t}</text>
-              </g>
+            {([[-1, 0, ends[0], PEACH, INK], [0, 1, "12", SALT, INK], [1, 0, ends[1], PLUM, SALT]] as const).map(([x, y, t, fill, ink]) => !(why && y && goal === 12) && !(x === 1 && goal < 7.5) && !(x === -1 && goal > 16.5) && ( // nor under the sun
+              <Badge key={x} x={cx + x * R * 0.925} y={cy + y * R * 0.925} size={badge} text={t} fill={fill} ink={ink} round={!!y} line={line} />
             ))}
             <ellipse cx={l.mx} cy={l.feet} rx={round(27 * l.k)} ry={round(4.5 * l.k)} fill={PLUM} />
             <g transform={`translate(${l.mx} ${l.feet}) scale(${l.k})`}><Figure who={who} talking={talk} /></g>

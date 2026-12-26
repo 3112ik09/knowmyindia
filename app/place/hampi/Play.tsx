@@ -73,7 +73,7 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
       scene={<Scene who={guide.theme} phase={phase} talking={visit.speaker as "guide" | null} label={`${ui.title}. ${ui.where}`} lit={sound.lit} beat={sound.beat} right={right} onColumn={tap} />}
       actions={<>
         {phase === "arrive" && <button onClick={() => { visit.voice.unlock(); go("greet"); }}>{all.common.skip}</button>}
-        {(phase === "greet" || phase === "wrong") && <button className="go" onClick={listenAgain}>{ui.repeat}</button>}
+        {(phase === "greet" || phase === "wrong") && <button className="go" onClick={listenAgain}>{phase === "greet" ? ui.play : ui.repeat}</button>}
         {phase === "play" && <>
           <span className="hampi-keys">{COLUMNS.map((_, i) => <button key={i} className="go" aria-label={`${ui.column} ${i + 1}`} onClick={() => tap(i)}>{i + 1}</button>)}</span>
           <button onClick={listenAgain}>{ui.repeat}</button>

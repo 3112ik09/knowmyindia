@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { instructions, mockReply, ownLetters, practiceWords, readReply, settle, settleTwo, shorten, signed, signLine, visitorWords } from "@/lib/guide";
+import { instructions, mockReply, ownLetters, practiceWords, readReply, sendsOn, settle, settleTwo, shorten, signed, signLine, visitorWords } from "@/lib/guide";
 import { CONTENT, openLanguages } from "@/lib/content";
 import { findPlace, PLACES } from "@/lib/places";
 import { MAX_LINE } from "@/lib/story";
@@ -93,18 +93,22 @@ test("a long line keeps only the whole sentences that fit", () => {
   expect(shorten(hindi + "फिर " + "वह चलता रहा ".repeat(15) + "।")).toBe(hindi);
 });
 test("one sentence that is too long is cut between words and ends cleanly", () => {
-  for (const [word, end] of [["listen, ", "."], ["आवाज़ ", "।"], ["చప్పుడు ", "."]]) {
+  for (const [word, end] of [["listen, ", "."], ["आवाज़ ", "।"], ["చప్పుడు ", "."], ["சத்தம் ", "."]]) {
     const cut = shorten(word.repeat(60) + "!");
     expect(cut.length).toBeLessThanOrEqual(MAX_LINE);
     expect(cut.length).toBeGreaterThan(MAX_LINE - 20);
     expect(cut.endsWith(word.replace(/[, ]/g, "") + end)).toBe(true);
   }
+  // Tamil and Telugu sentences end with a full stop, never a danda.
+  expect(shorten("సూర్యుడు కదిలాడు. " + "నీడ కూడా ".repeat(20))).toBe("సూర్యుడు కదిలాడు.");
+  expect(shorten("சூரியன் நகருது! " + "நிழலும் ".repeat(20))).toBe("சூரியன் நகருது!");
   expect(shorten("అ".repeat(300)).length).toBeLessThanOrEqual(MAX_LINE);
 });
 test("practice replies follow the visitor's words, in every language of the place", () => {
   for (const [language, right, wrong] of [
     ["en-IN", "because of the curved roof", "Golconda is loud"], ["hi-IN", "गुंबद की वजह से", "गोलकोंडा में हवा थी"],
     ["hi-IN", "gumbad ne awaaz ko roka", "hawa le gayi"],
+    ["ta-IN", "குவிமாடத்துல சத்தம் பட்டு திரும்புது", "கோல்கொண்டாவுல காத்து"], ["te-IN", "గుమ్మటం వల్ల", "గోల్కొండలో గాలి"],
   ] as const) {
     expect(mockReply(place, language, right, "after").understood).toBe("yes");
     expect(mockReply(place, language, wrong, "after").understood).toBe("no");
@@ -131,13 +135,13 @@ test("every place has its own practice hint, in its own languages", () => {
   }));
   expect(new Set(hints).size).toBe(PLACES.length * openLanguages().length);
 });
-test("practice answers for the other places are recognised in five languages, but not the place's own name", () => {
+test("practice answers for the other places are recognised in many languages, but not the place's own name", () => {
   const cases = {
-    "gol-gumbaz": [["it runs along the wall", "because it is round", "गोल दीवार की वजह से", "deewar ke saath", "ಗೋಡೆ ಬಾಗಿದೆ", "କାନ୍ଥ ପାଇଁ", "గోడ గుండ్రంగా ఉంది"], ["Gol Gumbaz is big", "गोल गुम्बज़ बड़ा है", "magic", "ಗಾಳಿ"]],
-    konark: [["the sun moves", "because of the shadow", "सूरज चलता है", "परछाईं से", "ಸೂರ್ಯನ ನೆರಳು", "ସୂର୍ଯ୍ୟ ଘୁଞ୍ଚେ", "నీడ కదులుతుంది"], ["it is the Sun Temple", "कोणार्क सूर्य मंदिर", "magic", "ଯାଦୁ"]],
-    daulatabad: [["it confuses the enemy", "they get lost", "दुश्मन भटक जाए", "शत्रू अडकतो", "to trap attackers"], ["Daulatabad Fort is old", "magic", "अंधेरा है", "it is a short cut"]],
-    "hawa-mahal": [["air comes in and nobody can see us", "cool, and we stay hidden", "हवा आती है और कोई देख नहीं सकता", "thandi hawa aur koi dekh nahi sakta"], ["Hawa Mahal is magic", "हवा महल सुंदर है", "it is pretty", "only air", "we can hide"]],
-    hampi: [["they shake differently", "one is thicker", "हर एक अलग काँपता है", "ಒಂದು ದಪ್ಪ ಇದೆ"], ["Vitthala Temple is magic", "they are hollow", "there is a bell inside"]],
+    "gol-gumbaz": [["it runs along the wall", "because it is round", "गोल दीवार की वजह से", "deewar ke saath", "ಗೋಡೆ ಬಾಗಿದೆ", "କାନ୍ଥ ପାଇଁ", "గోడ గుండ్రంగా ఉంది", "சுவர் வளைஞ்சு இருக்கு", "வட்டமா இருக்கிறதால"], ["கோல் கும்பஸ் பெருசு", "గోల్ గుంబజ్ పెద్దది", "Gol Gumbaz is big", "गोल गुम्बज़ बड़ा है", "magic", "ಗಾಳಿ"]],
+    konark: [["the sun moves", "because of the shadow", "सूरज चलता है", "परछाईं से", "ಸೂರ್ಯನ ನೆರಳು", "ସୂର୍ଯ୍ୟ ଘୁଞ୍ଚେ", "నీడ కదులుతుంది", "சூரியன் நகருது", "நிழல் நகருது"], ["கோனார்க் சூரியன் கோயில்", "சூரியக் கோவில்", "కోణార్క్ సూర్య దేవాలయం", "సూర్యాలయం", "it is the Sun Temple", "कोणार्क सूर्य मंदिर", "magic", "ଯାଦୁ"]],
+    daulatabad: [["it confuses the enemy", "they get lost", "दुश्मन भटक जाए", "शत्रू अडकतो", "to trap attackers", "எதிரிங்க குழம்பிடுவாங்க", "வழி தெரியாம போயிடும்", "శత్రువులు దారి తప్పుతారు"], ["ரொம்ப இருட்டு", "చీకటిగా ఉంది", "Daulatabad Fort is old", "magic", "अंधेरा है", "it is a short cut"]],
+    "hawa-mahal": [["air comes in and nobody can see us", "cool, and we stay hidden", "हवा आती है और कोई देख नहीं सकता", "thandi hawa aur koi dekh nahi sakta", "காத்து வரும், யாருக்கும் தெரியாது", "గాలి వస్తుంది, మనం ఎవరికీ కనిపించం"], ["காத்து வரும்", "గాలి వస్తుంది", "Hawa Mahal is magic", "हवा महल सुंदर है", "it is pretty", "only air", "we can hide"]],
+    hampi: [["they shake differently", "one is thicker", "हर एक अलग काँपता है", "ಒಂದು ದಪ್ಪ ಇದೆ", "ஒவ்வொண்ணும் வேற மாதிரி அதிருது", "ஒண்ணு தடிமனா இருக்கு", "ఒకటి లావుగా ఉంది", "వేరుగా కంపిస్తాయి"], ["உள்ள மணி இருக்கு", "లోపల గంట ఉంది", "Vitthala Temple is magic", "they are hollow", "there is a bell inside"]],
   };
   for (const [id, [right, wrong]] of Object.entries(cases)) {
     const p = findPlace(id)!;
@@ -168,4 +172,28 @@ test("at Golconda naming the dome is not yet the reason, and a hint never gives 
 test("a reply in the wrong letters is noticed", () => {
   expect(ownLetters("Yes, it bounces.", "en-IN")).toBe(true); expect(ownLetters("हाँ!", "en-IN")).toBe(false);
   expect(ownLetters("हाँ, यही बात है!", "hi-IN")).toBe(true); expect(ownLetters("Yes, it bounces.", "hi-IN")).toBe(false);
+  expect(ownLetters("ஆமாங்க, அதேதான்! Sound திரும்பி வருது.", "ta-IN")).toBe(true); expect(ownLetters("అవును, అదే!", "te-IN")).toBe(true);
+  for (const s of ["Yes, it bounces.", "हाँ, यही बात है!", "అవును, అదే!"]) expect(ownLetters(s, "ta-IN"), s).toBe(false);
+  for (const s of ["Yes, it bounces.", "हाँ, यही बात है!", "ஆமாங்க, அதேதான்!"]) expect(ownLetters(s, "te-IN"), s).toBe(false);
+  expect(ownLetters("ஆமாங்க!", "en-IN")).toBe(false);
+});
+test("half an answer is followed by a question in the guide's own language", () => {
+  const p = findPlace("hawa-mahal")!, half = JSON.stringify({ asks: false, ideas: [true, false], say: "ம்.", understood: "partly", facts: [] });
+  const more = openLanguages().map((l) => readReply(half, p, "after", l).say);
+  expect(new Set(more).size).toBe(more.length);
+  for (const [i, l] of openLanguages().entries()) expect(ownLetters(more[i].slice(3), l), l).toBe(true);
+});
+test("Tamil and Telugu guides are asked for fewer words, because their words are longer", () => {
+  expect(instructions(place, "ta-IN", "before")).toContain("at most 13 words"); expect(instructions(place, "te-IN", "before")).toContain("at most 13 words");
+  for (const l of ["hi-IN", "en-IN"] as const) expect(instructions(place, l, "before")).toContain("at most 20 words");
+});
+test("after a right answer the guide does not start anything new", () => {
+  const said = (say: string) => readReply(JSON.stringify({ say, understood: "yes", facts: [], reason: true }), findPlace("golconda")!, "after", "te-IN").say;
+  expect(said("అవును, రాయికి తగిలి శబ్దం తిరిగి వస్తుంది. ఇప్పుడు ఆ పెద్ద గోడల వైపు చూడు.")).toBe("అవును, రాయికి తగిలి శబ్దం తిరిగి వస్తుంది.");
+  expect(said("हाँ, आवाज़ लौटती है। अब ऊपर देखो, वहाँ क्या है।")).toBe("हाँ, आवाज़ लौटती है।");
+  expect(said("Yes! It bounces back. Now look at the hill. What do you see?")).toBe("Yes! It bounces back.");
+  expect(said("ஆமா! சத்தம் திரும்பி வருது. சபாஷ்!")).toBe("ஆமா! சத்தம் திரும்பி வருது. சபாஷ்!");
+  expect(sendsOn("అవును, నువ్వు సరిగ్గా చెప్పావు.")).toBe(false);
+  expect(sendsOn("Yes, you can see the sound bounce.")).toBe(false);
+  expect(sendsOn("అవును, ఎవరు వస్తారో చెప్పు.")).toBe(true);
 });

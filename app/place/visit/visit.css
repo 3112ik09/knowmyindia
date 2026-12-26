@@ -2,7 +2,7 @@
 .play .stage { position: relative; overflow: hidden; background: var(--red) }
 .play header { position: absolute; left: max(4vw, 18px); top: 18px; max-width: min(46vw, 520px); pointer-events: none }
 .play h1 { font-size: clamp(33px, 6vw, 68px); line-height: 1.05; color: var(--salt) }
-.play:is(:lang(te), :lang(kn), :lang(or), :lang(od)) h1 { font-weight: 700; line-height: 1.2 }
+.play:is(:lang(ta), :lang(te), :lang(kn), :lang(or), :lang(od)) h1 { font-weight: 700; line-height: 1.2 }
 .play header p { margin: 6px 0 0; font-weight: 700; font-size: 19px; color: #fff }
 .play .tools { position: absolute; right: max(3vw, 14px); top: 16px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px }
 .play .tools div { display: flex } .play .tools button { padding: 4px 12px; min-height: 44px; font-size: 16px }
@@ -11,6 +11,8 @@
 .play button[aria-pressed=true] { background: var(--ink); color: var(--salt) }
 .play .talk { background: var(--salt); color: var(--ink); border-top: 8px double var(--ink); padding: 16px max(4vw, 18px) 14px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px 36px; align-items: center }
 .play .who { margin: 0; font-weight: 700; color: var(--deep) }
+/* Telugu puts parts of a letter far below the line. */
+.play:lang(te) .who { line-height: 1.75 } .play:lang(te) .line { line-height: 1.46 }
 .play .line { margin: 0; font-size: clamp(19px, 2vw, 24px); line-height: 1.38; min-height: 2.8em }
 .play .acts { display: flex; flex-wrap: wrap; gap: 10px }
 .play .go { background: var(--go); color: #fff; font-size: 21px; padding: 8px 28px }
@@ -20,7 +22,7 @@
 .play .start button { font-size: 22px; min-height: 58px; padding: 8px 30px }
 .play .start small { display: block; font-size: 15px; font-weight: 500 }
 .play[data-settling=true] .talk { pointer-events: none }
-.play .reply { display: flex; flex-wrap: wrap; gap: 10px } .play .reply input { flex: 1 1 150px; background: #fff }
+.play .reply { display: flex; flex-wrap: wrap; gap: 10px } .play .reply input { flex: 1 1 150px; background: #fff; text-overflow: ellipsis }
 .play .mic.on { background: var(--accent); color: var(--ink) } .play .refused { flex-basis: 100%; margin: 0; font-size: 16px }
 .play .note { margin: 0; font-size: 14px }
 .play .talk :focus-visible { outline-color: #0a7d8c }
@@ -30,11 +32,14 @@
 .play .end ul { margin: 0; padding: 0; list-style: none; font-size: 17px } .play .end li + li { margin-top: 6px }
 .play .real { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; margin-top: 10px; padding: 4px 16px; border: 2.5px solid var(--ink); border-radius: 8px; background: var(--accent); color: var(--ink); font-weight: 700; text-decoration: none }
 .play .real svg { width: .75em; height: .75em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
-.play .stamp { margin: 0; width: 132px; height: 132px; display: grid; place-content: center; text-align: center; border: 6px double var(--deep); border-radius: 50%; color: var(--deep); font-weight: 700; font-size: 20px; line-height: 1.15; padding: 10px; transform: rotate(-9deg) }
+.play .stamp { margin: 0; width: 132px; height: 132px; display: grid; place-content: center; text-align: center; border: 6px double var(--deep); border-radius: 50%; color: var(--deep); font-weight: 700; font-size: 20px; line-height: 1.2; transform: rotate(-9deg) }
+.play .stamp span { width: min-content }
 @media (max-width: 700px) {
   .play { grid-template-rows: minmax(min(380px, 40dvh), 1fr) auto }
   .play header { max-width: 74vw; top: 12px } .play header p { margin-top: 2px }
   .play:not(.p-waiting) header { top: 14px; max-width: 44vw } .play:not(.p-waiting) h1, .play[data-theme]:not(.p-waiting) h1 { font-size: 24px; line-height: 1.1 } .play:not(.p-waiting) header p { display: none }
+  /* Tamil words are long. */
+  .play:lang(ta):not(.p-waiting) h1 { font-size: 20px; line-height: 1.2 } .play:lang(ta) .line { font-size: 17.5px } .play:lang(ta) .acts button:not(.go), .play:lang(ta) .end .acts .go { font-size: 16px; padding-inline: 12px } .play:lang(ta) .mic { padding-inline: 18px }
   .play .tools { max-width: 212px; top: 10px; right: 10px }
   .play .tools button, .play .tools a { font-size: 15px; padding: 4px 10px }
   .play .start button { flex: 1 1 100%; min-height: 50px; font-size: 19px; padding: 6px 14px; display: flex; gap: 12px; align-items: center; text-align: left }

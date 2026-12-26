@@ -1,5 +1,5 @@
 // Makes each guide's hello (words and audio) and the audio of every line that never changes. Run it after changing a spoken line.
-// node scripts/voices.mjs    Only what is missing is made, so nothing is paid for twice.
+// node scripts/voices.mjs, or for one language: node scripts/voices.mjs ta    Only what is missing is made, so nothing is paid for twice.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import env from "@next/env";
 import { fixedLines } from "../lib/fixed.ts";
@@ -10,7 +10,12 @@ env.loadEnvConfig(process.cwd(), true, { info() {}, error: console.error });
 
 const HELLO = "content/hello.json", HELLO_SECONDS = 6, LINE_SECONDS = 10;
 const hello = existsSync(HELLO) ? JSON.parse(readFileSync(HELLO, "utf8")) : {};
-const record = async (text, language, speaker) => Buffer.from(await new Response(await speak(text, language, speaker)).arrayBuffer());
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Sarvam allows only so many calls in a minute, so a refused or slow one waits and tries again. */
+async function record(text, language, speaker, tries = 6) {
+  try { return Buffer.from(await new Response(await speak(text, language, speaker)).arrayBuffer()); }
+  catch (e) { if (![429, 0].includes(e.status) || !tries) throw e; await wait(8000); return record(text, language, speaker, tries - 1); }
+}
 
 /** Length of an MP3 with a steady bitrate, from its first frame. */
 function seconds(mp3) {
@@ -25,7 +30,7 @@ function seconds(mp3) {
 async function makeHello(language, g) {
   const system = `You are ${g.latin}, a friendly young ${g.is} who shows visitors around India. You speak ${LANGUAGES[language]}. A visitor has just met you, and you have bowed to them.
 Write what you say out loud: exactly two short sentences, at most 14 words in total. First say hello and tell them your name, written exactly as "${g.name}". Then invite them to travel around India together with you.
-Sound natural and warm, the way people really talk. Say only that. No emoji, and no words from another language.
+Sound natural and warm, the way people really talk. ${g.manner ? `How you speak: ${g.manner} Do not add a word for "you" where people would leave it out. ` : ""}Say only that. No emoji, and no words from another language.
 Reply only with JSON: {"say": string}`;
   const schema = { type: "object", additionalProperties: false, required: ["say"], properties: { say: { type: "string" } } };
   for (let n = 0; n < 6; n++) {
@@ -40,7 +45,8 @@ Reply only with JSON: {"say": string}`;
   throw new Error(`No usable hello for ${g.latin}. Run this again.`);
 }
 
-for (const [language, g] of Object.entries(GUIDES)) {
+const only = process.argv[2];
+for (const [language, g] of Object.entries(GUIDES).filter(([, g]) => !only || g.tag === only)) {
   const words = JSON.parse(readFileSync(`content/${g.tag}.json`, "utf8")), folder = `public/audio/${g.tag}`;
   mkdirSync(folder, { recursive: true });
   let fresh = null;

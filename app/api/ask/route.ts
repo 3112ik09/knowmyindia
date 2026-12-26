@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { heardWords, isOpen, kitFor } from "@/lib/content";
-import { instructions, mockReply, ownLetters, readReply, replySchema, settle, settleTwo, signLine, STAGES, visitorWords } from "@/lib/guide";
+import { instructions, mockReply, ownLetters, readReply, replySchema, sendsOn, settle, settleTwo, signLine, STAGES, visitorWords } from "@/lib/guide";
 import { isLanguage, type Language } from "@/lib/languages";
 import { problem, tooMany } from "@/lib/limit";
 import { mapInstructions, mapSchema, plainMap, readMap } from "@/lib/map-talk";
@@ -39,11 +39,12 @@ export async function POST(req: Request) {
     const kit = kitFor(language), after = stage === "after";
     if (slipped && !(after && kit.lines[`${place.id}-hint`])) throw new Error("The reply was in the wrong language");
     let line: SignedLine = signLine("guide", reply.say, language, guide.speaker);
-    if (after && (place.reason || place.both || slipped)) {
+    if (after) {
       const { understood, ready } = place.reason ? settle(reply, text, earlier, heardWords(place.id)) : place.both ? settleTwo(reply) : { understood: reply.understood, ready: null };
       reply = { ...reply, understood };
-      const id = ready ?? (slipped ? (understood === "yes" ? "yes" : "hint") : null);
-      if (id) line = kit.lines[`${place.id}-${id}`];
+      // A right answer that still sends them on, in its only sentence, gets the written line.
+      const id = ready ?? (slipped ? (understood === "yes" ? "yes" : "hint") : understood === "yes" && sendsOn(reply.say) ? "yes" : null);
+      if (id && kit.lines[`${place.id}-${id}`]) line = kit.lines[`${place.id}-${id}`];
     }
     const sources = place.facts.filter((f) => reply.facts.includes(f.id)).map((f) => ({ text: f.text, source: f.source }));
     return Response.json({ ...reply, say: line.text, sources, line, speaks, mock });
