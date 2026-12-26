@@ -10,7 +10,7 @@ const telugu = Anek_Telugu({ subsets: ["telugu"], variable: "--telugu", preload:
 const tamil = Anek_Tamil({ subsets: ["tamil"], variable: "--tamil", preload: false });
 const kannada = Anek_Kannada({ subsets: ["kannada"], variable: "--kannada", preload: false });
 const odia = Anek_Odia({ subsets: ["oriya"], variable: "--odia", preload: false });
-export const metadata: Metadata = { title: "Know My India", description: "India's monuments do things. Try them with a guide who speaks your language." };
+export const metadata: Metadata = { title: "Know My India", description: "Clap, whisper and play your way through India's monuments, with a guide who speaks your language." };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#34102f" };
 export default function Layout({ children }: { children: ReactNode }) {
   return <html lang="en" className={[latin, devanagari, tamil, telugu, kannada, odia].map((f) => f.variable).join(" ")}><body>{children}</body></html>;

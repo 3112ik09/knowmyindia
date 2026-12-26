@@ -1,6 +1,6 @@
 # Know My India
 
-India's monuments do things. Pick one on the map, try it, then explain to the guide why it works, in your own language.
+Clap, whisper and play your way through India's monuments. Pick one on the map, try it, then explain to the guide why it works, in your own language.
 
 **Try it: [knowmyindia-eight.vercel.app](https://knowmyindia-eight.vercel.app)**
 
