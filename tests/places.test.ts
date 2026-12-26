@@ -43,11 +43,13 @@ test("Konark: a time is understood in the visitor's words", () => {
   for (const [words, hour] of [["6 in the evening", 6], ["6 p.m.", 6], ["शाम छह बजे", 6], ["மாலை ஆறு மணி", 6], ["సాయంత్రం ఆరు గంటలు", 6], ["6 am", 18], ["सुबह 6 बजे", 18], ["காலையில ஆறு மணி", 18], ["ఉదయం ఆరు", 18], ["9 at night", 9], ["रात 12", 12], ["రాత్రి పన్నెండు గంటలు", 12], ["பிற்பகல் ஒன்பது மணி", 9], ["முற்பகல் மூணு மணி", 15]] as const) expect(konark.wrongHalf(words, hour), words).toBe(true);
   for (const [words, hour] of [["6", 6], ["six o'clock", 18], ["6am", 6], ["6 in the evening", 18], ["शाम छह बजे", 18], ["दोपहर के 3 बजे", 15], ["12 noon", 12], ["I am sure it is 6 am", 6]] as const) expect(konark.wrongHalf(words, hour), words).toBe(false);
 });
-test("every place links to Google Maps with a plain, safe address", () => {
+test("every place links to Street View, or to Google Maps where there is none", () => {
   for (const p of PLACES) {
     const u = new URL(mapsLink(p));
-    expect(u.origin + u.pathname).toBe("https://www.google.com/maps/search/");
-    expect(u.searchParams.get("query")).toBe(p.mapsQuery);
+    expect(u.origin).toBe("https://www.google.com");
+    expect(u.pathname).toBe(p.street ? "/maps/@" : "/maps/search/");
+    if (p.street) expect([u.searchParams.get("map_action"), u.searchParams.get("viewpoint")]).toEqual(["pano", `${p.street.lat},${p.street.lng}`]);
+    else expect(u.searchParams.get("query")).toBe(p.mapsQuery);
   }
 });
 test("Daulatabad: left and right are understood in many languages", () => {

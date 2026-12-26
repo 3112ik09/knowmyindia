@@ -11,6 +11,8 @@ export const Place = z.object({
   doThis: z.string(),
   /** What to look for on Google Maps. Open the link and check it before changing this. */
   mapsQuery: z.string(),
+  /** Where to stand and look in Street View. Open the link and look before changing this. None was found near Daulatabad. */
+  street: z.object({ lat: z.number(), lng: z.number(), heading: z.number().min(0).max(360), pitch: z.number().min(-90).max(90) }).optional(),
   ready: z.boolean(),
   /** The pretend story the visitor and the guide are in, so the guide can talk about it. */
   story: z.string().optional(),
@@ -42,7 +44,7 @@ const arts = "https://artsandculture.google.com/story/QQWBA0GilmjVKA";
 
 export const PLACES: Place[] = z.array(Place).parse([
   {
-    id: "golconda", name: "Golconda Fort", city: "Hyderabad, Telangana", doThis: "Clap at the gate", ready: true, mapsQuery: "Golconda Fort, Hyderabad, Telangana",
+    id: "golconda", name: "Golconda Fort", city: "Hyderabad, Telangana", doThis: "Clap at the gate", ready: true, mapsQuery: "Golconda Fort, Hyderabad, Telangana", street: { lat: 17.38344, lng: 78.40169, heading: 270, pitch: 5 },
     story: "You are a guide of today. For fun, you and the visitor are playing a game: you both pretend to be guards at the outer gate long ago, a messenger says that riders are coming, and you must warn the men at the top of the hill. If they ask who you are, you are their guide. The messenger, the riders and the lamp are only made up for the game. If they ask about any of them, say that it is only our game.",
     question: "Why did the clap carry from under the dome, but not from the open road?",
     answer: "The stone building around them reflects (bounces) the sound, so it can be heard far away. On the open road it only spreads out and fades. Saying that the sound bounces, echoes, or is kept in by the stone, the dome, the walls or the roof is right. Naming the dome or the stone without saying what it does to the sound is only partly right.",
@@ -56,7 +58,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "gol-gumbaz", name: "Gol Gumbaz", city: "Vijayapura, Karnataka", doThis: "Whisper to the wall", ready: true, mapsQuery: "Gol Gumbaz, Vijayapura, Karnataka",
+    id: "gol-gumbaz", name: "Gol Gumbaz", city: "Vijayapura, Karnataka", doThis: "Whisper to the wall", ready: true, mapsQuery: "Gol Gumbaz, Vijayapura, Karnataka", street: { lat: 16.82877, lng: 75.73668, heading: 340, pitch: 15 },
     story: "You are a guide of today. For fun, you both imagine that a friend of yours stands on the far side of the round gallery, and the visitor whispers to him. The friend is only made up for this game. If they ask about him, say so.",
     question: "How did a whisper reach someone so far across the gallery?",
     answer: "The sound travels along the smooth round wall instead of spreading out into the middle. Saying that it runs, slides or bounces along the curved wall, or that the round wall guides or carries it, is right. Only saying that the dome is big, or that it echoes, is only partly right.",
@@ -70,7 +72,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "konark", name: "Konark Sun Temple", city: "Konark, Odisha", doThis: "Move the sun", ready: true, mapsQuery: "Konark Sun Temple, Konark, Odisha",
+    id: "konark", name: "Konark Sun Temple", city: "Konark, Odisha", doThis: "Move the sun", ready: true, mapsQuery: "Konark Sun Temple, Konark, Odisha", street: { lat: 19.8876, lng: 86.09453, heading: 278, pitch: 15 },
     story: "You are a guide of today, standing with the visitor beside one of the stone wheels. In this game they can move the sun with a finger. If they ask about that, say it works only in our game.",
     reading: "The visitor has moved the sun and stopped it. You asked them what time the shadow on the wheel shows. Shadow on the left is morning, straight down is noon, and each wide spoke is three hours. You cannot see the shadow, so do not tell them the time or say if a time is right. End your reply by asking them again what time it shows.",
     question: "This wheel never turns, so how can it show the time?",
@@ -98,7 +100,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "hawa-mahal", name: "Hawa Mahal", city: "Jaipur, Rajasthan", doThis: "Open the windows", ready: true, mapsQuery: "Hawa Mahal, Jaipur, Rajasthan",
+    id: "hawa-mahal", name: "Hawa Mahal", city: "Jaipur, Rajasthan", doThis: "Open the windows", ready: true, mapsQuery: "Hawa Mahal, Jaipur, Rajasthan", street: { lat: 26.92389, lng: 75.827, heading: 270, pitch: 20 },
     story: "You are a guide of today. For fun, you both imagine that you are in a hot room of the palace long ago, where a queen wants to watch the market. The queen is only made up for this game.",
     question: "Why use hundreds of small windows and not a few big ones?",
     answer: "Air can pass through all the small openings and keep the palace cool, while the stone screens still hide the people inside.",
@@ -110,7 +112,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "hampi", name: "Vitthala Temple", city: "Hampi, Karnataka", doThis: "Play the stone", ready: true, mapsQuery: "Vijaya Vittala Temple, Hampi, Karnataka",
+    id: "hampi", name: "Vitthala Temple", city: "Hampi, Karnataka", doThis: "Play the stone", ready: true, mapsQuery: "Vijaya Vittala Temple, Hampi, Karnataka", street: { lat: 15.34312, lng: 76.47564, heading: 135, pitch: 0 },
     story: "You are a guide of today. In this game the visitor plays a tune of three notes on five stone columns. The tune is only made up for the game.",
     question: "The columns are solid stone. How do they make different notes?",
     answer: "When a column is tapped it shakes (vibrates), and each column shakes at its own speed, so each has its own note. Saying that they shake differently, or that they differ in thickness or size, is right. They are not hollow and there is no bell inside.",
@@ -123,8 +125,10 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
 ]);
-/** A plain Google Maps link. It needs no key. */
-export const mapsLink = (p: Place) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.mapsQuery)}`;
+/** A plain Google link: Street View where there is one, or else the map. It needs no key. */
+export const mapsLink = ({ street: s, mapsQuery }: Place) =>
+  s ? `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${s.lat}%2C${s.lng}&heading=${s.heading}&pitch=${s.pitch}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`;
 export const findPlace = (id: string) => PLACES.find((p) => p.id === id);
 /** The place named in a link (/?place=konark). Only our own ids get through, so a link cannot send anyone elsewhere. */
 export const placeInLink = (id: unknown) => PLACES.find((p) => p.ready && p.id === id)?.id;
