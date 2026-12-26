@@ -34,11 +34,11 @@ export function readMap(text: string, offered: string | null): MapReply {
 }
 
 const SEEN = family("already seen been visited done देखा देख देखी गया गई போனேன் போயாச்சு முன்னாடியே ముందే ఆల్రెడీ",
-  "ஏற்கனவே ஏற்கெனவே ஆல்ரெடி பார்த்த பாத்த போயிருக்க போயிட்ட போய்ட்ட முடிஞ்ச முடிச்ச ఇప్పటికే చూశా చూసా చూసేశ చూసేస వెళ్లాను వెళ్ళాను వెళ్లొచ్చా వెళ్ళొచ్చా అయిపోయ");
-/** Tamil and Telugu join "to" to the name, as in ஹம்பிக்கு and హంపికి, and may change its last letter. So for those only the start must match. */
+  "ஏற்கனவே ஏற்கெனவே ஆல்ரெடி பார்த்த பாத்த போயிருக்க போயிட்ட போய்ட்ட முடிஞ்ச முடிச்ச ఇప్పటికే చూశా చూసా చూసేశ చూసేస వెళ్లాను వెళ్ళాను వెళ్లొచ్చా వెళ్ళొచ్చా అయిపోయ ಈಗಾಗಲೇ ಈಗಾಗ್ಲೇ ಆಲ್ರೆಡಿ ನೋಡಿದ್ದ ನೋಡಿದೆ ನೋಡಿಬಿಟ್ಟ ನೋಡಿ ನೋಡಾಯ್ತು ಹೋಗಿದ್ದ ಹೋಗಿಬಂದ ಮುಗಿದ ಮುಗೀತು");
+/** Tamil, Telugu and Kannada join "to" to the name, as in ஹம்பிக்கு, హంపికి and ಹಂಪಿಗೆ, and may change its last letter. So for those only the start must match. */
 function says(said: string, name: string) {
-  const n = wordsIn(name), start = n.replace(/(ம்|்|్|ం)$/, "");
-  return /[\u0b80-\u0bff\u0c00-\u0c7f]$/.test(n) ? ` ${said}`.includes(` ${start}`) : ` ${said} `.includes(` ${n} `);
+  const n = wordsIn(name), start = n.replace(/(ம்|்|్|ం|್)$/, "");
+  return /[\u0b80-\u0bff\u0c00-\u0cff]$/.test(n) ? ` ${said}`.includes(` ${start}`) : ` ${said} `.includes(` ${n} `);
 }
 /** A plain yes, no or name needs no model, so it works at once and in practice mode. Null means it is not that plain. */
 export function plainMap(text: string, language: Language, offered: string | null): MapReply | null {

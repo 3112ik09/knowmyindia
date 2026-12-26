@@ -5,10 +5,11 @@ import type { Language } from "./languages";
 import { isMock, think } from "./sarvam";
 
 const NAME = (l: Language) => new Intl.DisplayNames("en", { type: "language" }).of(l.slice(0, 2))!;
-/** Tamil and Telugu written in other letters were often misread without these. Added only when a guide speaks the language. */
+/** Tamil, Telugu and Kannada written in other letters were often misread without these. Added only when a guide speaks the language. */
 const EXAMPLES: Record<string, string> = {
   Tamil: `Tamil has small words like enakku, enna, illa, inga, irukku. "इदु एन्ना, एंगे पोगणुम" and "ఇదు ఎన్న, ఎంగ పోగణుం" are Tamil: idhu enna, enga poganum. "மேரே கோ சமஜ் நஹி ஆயா" is Hindi in Tamil letters: mere ko samajh nahi aaya.`,
   Telugu: `Telugu has small words like naaku, emiti, ledu, ikkada, undi. "इदि एमिटि, एक्कडिकि वेळ्ळालि" and "இதி ஏமிட்டி, எக்கடிகி வெள்ளாலி" are Telugu: idi emiti, ekkadiki vellali. "మేరే కో సమఝ్ నహీ ఆయా" is Hindi in Telugu letters: mere ko samajh nahi aaya.`,
+  Kannada: `Kannada has small words like nanage, enu, illa, illi, ide, gottilla, hogona. "ननगे गोत्तिल्ला, एल्लिगे होगोणा" and "நனகே கொத்தில்லா, எல்லிகே ஹோகோணா" are Kannada: nanage gottilla, ellige hogona.`,
 };
 const question = (names: string[]) => `Which language are these words in: ${names.join(" or ")}? A speech recogniser wrote them down, sometimes in the letters of the wrong language. Ignore the letters and read the words aloud.
 "आई थिंक इट इज़ द विंड" is English: I think it is the wind. "डोम से साउंड आता है" is Hindi with English nouns, because its small words (से, है) are Hindi. "mujhe nahi pata" is Hindi. "I do not know" is English.

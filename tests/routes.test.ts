@@ -23,7 +23,7 @@ test("before the clap works, a right answer still does not count", async () => {
   expect(await (await ask(post({ ...good, stage: "before" }))).json()).toMatchObject({ understood: "not_an_answer", sources: [] });
 });
 test("bad requests are refused", async () => {
-  for (const change of [{ language: "kn-IN" }, { language: "od-IN" }, { language: "fr" }, { stage: "during" }, { stage: undefined }, { text: " " }, { text: "a".repeat(401) }, { place: "atlantis" }, { earlier: ["a", "b", "c", "d", "e", "f", "g"] }, { earlier: ["a".repeat(401)] }])
+  for (const change of [{ language: "od-IN" }, { language: "od-IN" }, { language: "fr" }, { stage: "during" }, { stage: undefined }, { text: " " }, { text: "a".repeat(401) }, { place: "atlantis" }, { earlier: ["a", "b", "c", "d", "e", "f", "g"] }, { earlier: ["a".repeat(401)] }])
     expect((await ask(post({ ...good, ...change }))).status, JSON.stringify(change)).toBe(400);
   expect((await say(post(null))).status).toBe(403);
 });
@@ -64,7 +64,7 @@ test("on the map: yes, no, a name and nonsense, and only our own places", async 
   expect(await on("சரி, போகலாம்", { language: "ta-IN" })).toMatchObject({ do: "visit", place: "golconda" });
   expect(await on("వద్దు, ఇంకోటి", { language: "te-IN" })).toMatchObject({ do: "next", place: null });
   expect(await on("मौसम कैसा है")).toMatchObject({ do: "unclear" });
-  for (const bad of [{ offered: "atlantis" }, { language: "kn-IN" }, { text: "" }]) expect((await ask(post({ map: true, text: "x", language: "hi-IN", offered: null, ...bad }))).status).toBe(400);
+  for (const bad of [{ offered: "atlantis" }, { language: "od-IN" }, { text: "" }]) expect((await ask(post({ map: true, text: "x", language: "hi-IN", offered: null, ...bad }))).status).toBe(400);
   vi.stubEnv("SARVAM_MOCK", "0");
   vi.stubGlobal("fetch", async () => Response.json({ choices: [{ message: { content: JSON.stringify({ do: "visit", place: "atlantis", language: "Hindi" }) } }] }));
   expect(await on("उस जादुई जगह पर ले चलो भाई")).toMatchObject({ do: "unclear", place: null });
@@ -75,5 +75,5 @@ test("listen sends the visitor's own language, and refuses one without a guide",
   const form = new FormData(); form.append("place", "map"); form.append("language", "hi-IN"); form.append("audio", new Blob([new Uint8Array(4000)], { type: "audio/wav" }));
   expect((await listen(post(form))).status).toBe(200);
   expect((f.mock.calls[0][1].body as FormData).get("language_code")).toBe("hi-IN");
-  form.set("language", "kn-IN"); expect((await listen(post(form))).status).toBe(400);
+  form.set("language", "od-IN"); expect((await listen(post(form))).status).toBe(400);
 });

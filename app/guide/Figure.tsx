@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import "./figure.css";
 
-const INK = "#34102f", SALT = "#fff3dc", SEA = "#7fe8d6", RED = "#e5432d", PEACH = "#ffd9a0", ROSE = "#b83a63", SKY = "#8dbdf0", LEAF = "#7f9a3c", PLUM = "#74305c", HAIR = "#2a0d27";
+const INK = "#34102f", SALT = "#fff3dc", SEA = "#7fe8d6", RED = "#e5432d", PEACH = "#ffd9a0", ROSE = "#b83a63", SKY = "#8dbdf0", LEAF = "#7f9a3c", PLUM = "#74305c", HAIR = "#2a0d27", GOLD = "#f0b03f", MAROON = "#9c2438";
 /** "rest", "palms" together, "bow", "clap", "show" with one arm up towards something, "lamp" with one hand held out, or "gasp" with both hands on the cheeks. */
 export type Pose = "rest" | "palms" | "bow" | "clap" | "show" | "lamp" | "gasp";
 type Look = { skin: string; sleeve: string; legs: ReactNode; behind: ReactNode; body: ReactNode; hair: ReactNode; /** Over the clothes and under the arms. */ over?: ReactNode };
@@ -83,6 +83,20 @@ const LOOKS: Record<string, Look> = {
       <>
         <path d="M-18.500-87Q-23-114 0-115Q23-114 18.500-87Q17-99-5-109Q-13-100-18.500-87z" fill={HAIR} stroke={HAIR} strokeWidth="2" strokeLinejoin="round" />
         <path d="M-18-84v4M18-84v4" stroke={INK} strokeWidth="6" strokeLinecap="round" /><path d="M-18-84v4M18-84v4" stroke={PEACH} strokeWidth="3" strokeLinecap="round" />
+      </>
+    ),
+  },
+  kiran: {
+    skin: "#81492f", sleeve: GOLD,
+    legs: <><path d="M-12-32H12L12-4H2L0-22L-2-4H-12z" fill={SALT} {...line} /><path d="M-13-2h11M2-2h11" stroke={INK} strokeWidth="6.500" strokeLinecap="round" /><path d="M-12-2.500h9M3-2.500h9" stroke="#b5703c" strokeWidth="3" strokeLinecap="round" /></>,
+    behind: <path d="M-17-96q-6 0-5 6q1 5 6 5M17-96q6 0 5 6q-1 5-6 5" fill="#81492f" {...line} />,
+    body: <><path d="M-10-77H10Q18-74 17-54L19-25Q0-20-19-25L-17-54Q-18-74-10-77z" fill={GOLD} {...line} /><path d="M-6-77Q0-69 6-77z" fill="#81492f" {...line} strokeWidth="2" /><path d="M0-72V-52" stroke={INK} strokeWidth="1.800" /><path d="M0-66h.1M0-58h.1" stroke={INK} strokeWidth="4" strokeLinecap="round" /></>,
+    // a folded shawl over one shoulder, with a woven edge
+    over: <><path d="M5-78L15-75Q17-60 16-29L4-28Q6-56 5-78z" fill={MAROON} {...line} /><path d="M4.500-38L16-39L16-29L4-28z" fill={PEACH} stroke={INK} strokeWidth="1.500" strokeLinejoin="round" /><path d="M5-31l2.500-4 2.500 4 2.500-4 2.500 4" fill="none" stroke={MAROON} strokeWidth="1.800" strokeLinejoin="round" /></>,
+    hair: (
+      <>
+        <path d="M-18.500-92Q-22-106-14-111Q-12-119-3-117Q4-122 10-116Q19-115 18-105Q20-98 18.500-92Q15-97 14-102Q8-101 4-105Q-2-100-8-104Q-13-102-14-99Q-16-95-18.500-92z" fill={HAIR} stroke={HAIR} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M-10.500-97.500q3.500-2 7 0M3.500-97.500q3.500-2 7 0" fill="none" stroke={HAIR} strokeWidth="2.200" strokeLinecap="round" /><path d="M-5.500-86.500Q-3-88.500 0-87Q3-88.500 5.500-86.500" fill="none" stroke={HAIR} strokeWidth="2.600" strokeLinecap="round" />
       </>
     ),
   },

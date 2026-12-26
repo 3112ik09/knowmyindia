@@ -22,4 +22,5 @@ export const GUIDES: Partial<Record<Language, Guide>> = {
   "en-IN": { tag: "en", own: "English", name: "Asha", latin: "Asha", is: "woman", speaker: "aparna_en_edtech", second: "sunny_en_social", theme: "asha" },
   "ta-IN": { tag: "ta", own: "தமிழ்", name: "கதிர்", latin: "Kathir", is: "man", speaker: "gokul_ta_narration", second: "vijay_ta_narration", theme: "kathir", manner: "Speak friendly everyday Tamil, not bookish. Always use the polite நீங்க to the visitor, so வாங்க and பாருங்க, never நீ, வா or பார்." },
   "te-IN": { tag: "te", own: "తెలుగు", name: "లక్ష్మి", latin: "Lakshmi", is: "woman", speaker: "kavitha_te_conversation", second: "tarun_te_narration", theme: "lakshmi", manner: "Speak friendly everyday Telugu, not bookish. Always use నువ్వు to the visitor, so చూడు and చెప్పు, never మీరు, చూడండి or చెప్పండి." },
+  "kn-IN": { tag: "kn", own: "ಕನ್ನಡ", name: "ಕಿರಣ್", latin: "Kiran", is: "man", speaker: "chetan_kn_conversation", second: "prajwal_kn_narration", theme: "kiran", manner: "Speak friendly everyday Kannada, not bookish. Always use ನೀನು to the visitor, so ಬಾ, ನೋಡು and ಹೇಳು, never ನೀವು, ಬನ್ನಿ, ನೋಡಿ or ಹೇಳಿ." },
 };

@@ -12,7 +12,7 @@
 .play .talk { background: var(--salt); color: var(--ink); border-top: 8px double var(--ink); padding: 16px max(4vw, 18px) 14px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px 36px; align-items: center }
 .play .who { margin: 0; font-weight: 700; color: var(--deep) }
 /* Telugu puts parts of a letter far below the line. */
-.play:lang(te) .who { line-height: 1.95 } .play:lang(te) .note { line-height: 1.7 } .play:lang(te) .line { line-height: 1.46 }
+.play:is(:lang(te), :lang(kn)) .who { line-height: 1.95 } .play:is(:lang(te), :lang(kn)) .note { line-height: 1.7 } .play:is(:lang(te), :lang(kn)) .line { line-height: 1.46 }
 .play .line { margin: 0; font-size: clamp(19px, 2vw, 24px); line-height: 1.38; min-height: 2.8em }
 .play .acts { display: flex; flex-wrap: wrap; gap: 10px }
 .play .go { background: var(--go); color: #fff; font-size: 21px; padding: 8px 28px }
@@ -39,6 +39,7 @@
   .play header { max-width: 86vw; top: 64px } .play header p { margin-top: 2px }
   .play:not(.p-waiting) header { top: 14px; max-width: 44vw } .play:not(.p-waiting) h1, .play[data-theme]:not(.p-waiting) h1 { font-size: 24px; line-height: 1.1 } .play:not(.p-waiting) header p { display: none }
   .play:lang(en):not(.p-waiting) h1 { font-size: 21.5px }
+  .play:lang(kn):not(.p-waiting) header { max-width: 40vw } .play:lang(kn):not(.p-waiting) h1 { font-size: 19.5px; line-height: 1.25 }
   /* Tamil words are long. */
   .play.p-waiting:lang(ta) h1 { font-size: 26px }
   .play:lang(ta):not(.p-waiting) h1 { font-size: 20px; line-height: 1.2 } .play:lang(ta) .line { font-size: 17.5px } .play:lang(ta) .acts button:not(.go), .play:lang(ta) .end .acts .go { font-size: 16px; padding-inline: 12px } .play:lang(ta) .mic { padding-inline: 18px }
@@ -57,3 +58,5 @@
 .other { display: inline-flex; align-items: center; min-height: 46px; padding: 4px 14px; border: 2.500px solid var(--ink); border-radius: 8px; background: var(--accent); color: var(--ink); font-weight: 700; text-decoration: none }
 .play[data-theme] h1 { font-size: clamp(33px, 4vw, 52px) } .play[data-theme] header { width: fit-content; padding: 4px 14px 8px; border-radius: 8px; background: var(--ink) }
 .play .acts button span[aria-hidden] { white-space: pre }
+/* small phones: a Kannada title needs the room, so the guide button goes on its own row */
+@media (max-width: 380px) { .play:lang(kn) .tools { max-width: 160px } }

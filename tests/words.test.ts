@@ -2,7 +2,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 vi.mock("@/lib/content", () => {
   const names = (golconda: string, hampi: string, konark: string) => ({ places: { golconda: { name: golconda, called: [golconda] }, hampi: { name: hampi, called: [hampi] }, konark: { name: konark, called: [konark] } } });
-  return { CONTENT: { "en-IN": names("golconda", "hampi", "konark"), "ta-IN": names("கோல்கொண்டா", "ஹம்பி", "கோனார்க்"), "te-IN": names("గోల్కొండ", "హంపి", "కోణార్క్") }, isOpen: () => true, openLanguages: () => ["hi-IN", "en-IN", "ta-IN", "te-IN"] };
+  return { CONTENT: { "en-IN": names("golconda", "hampi", "konark"), "ta-IN": names("கோல்கொண்டா", "ஹம்பி", "கோனார்க்"), "te-IN": names("గోల్కొండ", "హంపి", "కోణార్క్"), "kn-IN": names("ಗೋಲ್ಕೊಂಡ", "ಹಂಪಿ", "ಕೋನಾರ್ಕ್") }, isOpen: () => true, openLanguages: () => ["hi-IN", "en-IN", "ta-IN", "te-IN"] };
 });
 import { plainMap } from "@/lib/map-talk";
 import { otherLanguage } from "@/lib/spoken";
@@ -40,4 +40,12 @@ test("another language is noticed among all four guides", async () => {
   expect(sent.response_format.json_schema.schema.properties.language.enum).toEqual(["Hindi", "English", "Tamil", "Telugu", "Unclear"]);
   expect(await otherLanguage("నాకు తెలియదు మళ్ళీ చెప్పు", "te-IN")).toBeUndefined();
   answer = "Unclear"; expect(await otherLanguage("ஹம்பி ஹம்பி ஹம்பி", "ta-IN")).toBeUndefined();
+});
+test("Kannada on the map: yes, no, another, and a name with its ending", () => {
+  const kn = (w: string) => plainMap(w, "kn-IN", "golconda");
+  for (const w of ["ಹೌದು", "ಸರಿ, ಹೋಗೋಣ", "ಓಕೆ", "ಯಾಕೆ ಬೇಡ", "ಖಂಡಿತ"]) expect(kn(w), w).toEqual({ do: "visit", place: "golconda" });
+  for (const w of ["ಬೇಡ", "ಇಲ್ಲ, ಬೇರೆ ಕಡೆ", "ಬೇರೆ ಜಾಗಕ್ಕೆ ಹೋಗೋಣ", "ಮುಂದಿನದು"]) expect(kn(w), w).toEqual({ do: "next", place: null });
+  for (const w of ["ಹಂಪಿಗೆ ಹೋಗೋಣ", "ಹಂಪಿ"]) expect(kn(w), w).toEqual({ do: "visit", place: "hampi" });
+  for (const w of ["ಕೋನಾರ್ಕ್\u200cಗೆ ಹೋಗೋಣ", "ಕೋನಾರ್ಕಿಗೆ"]) expect(kn(w), w).toEqual({ do: "visit", place: "konark" });
+  for (const w of ["ಹಂಪಿ ಬೇಡ", "ಹಂಪಿ ಈಗಾಗಲೇ ನೋಡಿದ್ದೇನೆ", "ಹಂಪಿ ಎಲ್ಲಿದೆ?", "ಗೊತ್ತಿಲ್ಲ", "ಯಾಕೆ?"]) expect(kn(w), w).toBeNull();
 });

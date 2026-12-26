@@ -70,8 +70,8 @@ The visitor has finished playing and can only talk now, so never ask them to cla
 For "partly" and "no", "say" has two parts: a few words about their idea, then one small question that points at something they can see here. End with that question. Never state the right reason, not even in part: they must find it. Never just say "wrong".
 For "I don't know", give one small hint. For a question, answer it from the facts, then return to yours.`;
 
-/** Tamil and Telugu words are long, so fewer of them fit in MAX_LINE. Without this the question at the end is cut off. */
-const LONG_WORDS = new Set<Language>(["ta-IN", "te-IN"]);
+/** Tamil, Telugu and Kannada words are long, so fewer of them fit in MAX_LINE. Without this the question at the end is cut off. */
+const LONG_WORDS = new Set<Language>(["ta-IN", "te-IN", "kn-IN"]);
 /** `spoke`: another language that the visitor just used. */
 export function instructions(place: Place, language: Language, stage: Stage, spoke?: Language) {
   const me = guideOf(language)!;
@@ -115,7 +115,7 @@ export function shorten(say: string, max = MAX_LINE) {
 }
 
 /** For these, any letter of another language is wrong. */
-const OWN: Partial<Record<Language, RegExp>> = { "ta-IN": /[\u0B80-\u0BFF]+/g, "te-IN": /[\u0C00-\u0C7F]+/g };
+const OWN: Partial<Record<Language, RegExp>> = { "ta-IN": /[\u0B80-\u0BFF]+/g, "te-IN": /[\u0C00-\u0C7F]+/g, "kn-IN": /[\u0C80-\u0CFF]+/g };
 /** Did the guide answer in their own letters? A Hindi guide may use a few English words, and an English guide no Hindi ones. */
 export function ownLetters(say: string, language: Language) {
   const script = OWN[language];
@@ -143,7 +143,7 @@ export function settleTwo(reply: Reply): { understood: Reply["understood"]; read
 }
 
 /** Words that send the visitor on, such as "now look at the walls". In English they only do that at the start of a sentence. */
-const SENDS_ON = new Set("देखो बताओ सोचो सुनो करो बोलो जाओ చూడు చెప్పు ఆలోచించు విను చెయ్యి చేయి వెళ్లు பாருங்க சொல்லுங்க யோசிங்க கேளுங்க பண்ணுங்க போங்க".normalize("NFC").split(" "));
+const SENDS_ON = new Set("देखो बताओ सोचो सुनो करो बोलो जाओ చూడు చెప్పు ఆలోచించు విను చెయ్యి చేయి వెళ్లు பாருங்க சொல்லுங்க யோசிங்க கேளுங்க பண்ணுங்க போங்க ನೋಡು ಹೇಳು ಯೋಚಿಸು ಕೇಳು ಮಾಡು ಹೋಗು ತಟ್ಟು".normalize("NFC").split(" "));
 export const sendsOn = (sentence: string) => /\?\s*$/.test(sentence) || /^\W*(and |but |so )?(now,? )?(look|tell|think|try|see|go|listen|imagine|can you)\b/i.test(sentence) || (sentence.normalize("NFC").match(/[\p{L}\p{M}]+/gu) ?? []).some((w) => SENDS_ON.has(w));
 /** After a right answer the lesson is over, so a question or a new task at the end is dropped if anything else was said. */
 function finished(say: string) {
@@ -152,7 +152,7 @@ function finished(say: string) {
   return all.join("").trim();
 }
 
-const WHAT_ELSE: Partial<Record<Language, string>> = { "en-IN": "What else did we need?", "hi-IN": "और क्या चाहिए था?", "ta-IN": "நமக்கு வேற என்ன வேணும்?", "te-IN": "మనకి ఇంకేం కావాలి?" };
+const WHAT_ELSE: Partial<Record<Language, string>> = { "en-IN": "What else did we need?", "hi-IN": "और क्या चाहिए था?", "ta-IN": "நமக்கு வேற என்ன வேணும்?", "te-IN": "మనకి ఇంకేం కావాలి?", "kn-IN": "ನಮಗೆ ಇನ್ನೇನು ಬೇಕು?" };
 /** Checks the model's reply, shortens it, and drops fact ids that do not exist. */
 export function readReply(text: string, place: Place, stage: Stage = "after", language: Language = "en-IN"): Reply {
   const r = Reply.parse(JSON.parse(text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "")));
@@ -180,31 +180,32 @@ type Practice = {
 const PRACTICE: Record<string, Practice> = {
   golconda: {
     heard: "The dome keeps the sound together",
-    right: /\b(dom(e|es|ed)|curv\w*|bounc\w*|echo\w*|reflect\w*|arch(es|ed)?|vault\w*|gumba[dz]|gummatam|vampu)\b|गु[ंम]्?ब[दज]|डोम|मेहराब|गोल पत्थर|गोलाई|घुमाव|मुड़ा|గుమ్మట|గోపుర|వంపు|వంగిన|డోమ్|ప్రతిధ్వ|குவிமாட|கும்மட்ட|கோபுர|டோம்|வளைவ|வளைந்|வளைஞ்|எதிரொலி|ಗುಮ್ಮಟ|ಗೋಡೆ|ଗମ୍ବୁଜ|ଛାଇ/i,
+    right: /\b(dom(e|es|ed)|curv\w*|bounc\w*|echo\w*|reflect\w*|arch(es|ed)?|vault\w*|gumba[dz]|gummatam|vampu)\b|गु[ंम]्?ब[दज]|डोम|मेहराब|गोल पत्थर|गोलाई|घुमाव|मुड़ा|గుమ్మట|గోపుర|వంపు|వంగిన|డోమ్|ప్రతిధ్వ|குவிமாட|கும்மட்ட|கோபுர|டோம்|வளைவ|வளைந்|வளைஞ்|எதிரொலி|ಗುಮ್ಮಟ|ಗೋಡೆ|ಡೋಮ್|ಕಮಾನು|ವಾಪಸ್|ಪ್ರತಿಧ್ವ|ଗମ୍ବୁଜ|ଛାଇ/i,
     fact: "clap",
     says: {
       "en-IN": { yes: "Yes, that is it! The sound bounces off the stone and stays together.", no: "Hmm, I see why you say that. But what was all around us there?" },
       "hi-IN": { yes: "हाँ, यही बात है! आवाज़ पत्थर से टकराकर लौटती है।", no: "अच्छा, ऐसा लगता है? पर सोचो, वहाँ हमारे चारों तरफ़ क्या था?" },
       "te-IN": { yes: "అవును, అదే! చప్పుడు రాయికి తగిలి తిరిగి వస్తుంది.", no: "అలా అనిపించిందా? కానీ ఆలోచించు, అక్కడ మన చుట్టూ ఏముంది?" },
+      "kn-IN": { yes: "ಹೌದು, ಅದೇ! ಸದ್ದು ಕಲ್ಲಿಗೆ ಬಡಿದು ವಾಪಸ್ ಬರುತ್ತೆ.", no: "ಹಾಗನಿಸಿತಾ? ಆದರೆ ಯೋಚಿಸು, ಅಲ್ಲಿ ನಮ್ಮ ಸುತ್ತ ಏನಿತ್ತು?" },
       "ta-IN": { yes: "ஆமாங்க, அதேதான்! சத்தம் கல்லுல பட்டு திரும்பி வருது.", no: "அப்படி தோணுதா? ஆனா யோசிச்சுப் பாருங்க, அங்க நம்மைச் சுத்தி என்ன இருந்துச்சு?" },
     },
   },
   "gol-gumbaz": {
     heard: "The sound runs along the curved wall",
     // "Gol" means round, but the name of the place must not count as an answer.
-    right: /^(?!.*(pipe|पाइप|குழாய்|పైపు)).*(\b(walls?|curv\w*|round|circ(le|ular)|(runs?|travels?|goes|slides?|moves?) (along|around)|deewa?ar|diwar|gode|goda)\b|दीवार|गोल(?!\s*गु)|गोलाई|घुमाव|घूम|मुड़|ಗೋಡೆ|ಬಾಗಿ|ವಕ್ರ|ದುಂಡ|ವೃತ್ತ|କାନ୍ଥ|ଗୋଲ(?!\s*ଗୁ)|ବଙ୍କା|గోడ|వంపు|వంగిన|గుండ్ర|சுவர|சுவர்|சுவரு|சுவரி|சுவத்|செவுரு|செவுத்|வளைவ|வளைந்|வளைஞ்|வட்ட|உருண்ட)/i,
+    right: /^(?!.*(pipe|पाइप|குழாய்|పైపు|ಪೈಪ್|ಕೊಳವೆ)).*(\b(walls?|curv\w*|round|circ(le|ular)|(runs?|travels?|goes|slides?|moves?) (along|around)|deewa?ar|diwar|gode|goda)\b|दीवार|गोल(?!\s*गु)|गोलाई|घुमाव|घूम|मुड़|ಗೋಡೆ|ಬಾಗಿ|ವಕ್ರ|ದುಂಡ|ವೃತ್ತ|କାନ୍ଥ|ଗୋଲ(?!\s*ଗୁ)|ବଙ୍କା|గోడ|వంపు|వంగిన|గుండ్ర|சுவர|சுவர்|சுவரு|சுவரி|சுவத்|செவுரு|செவுத்|வளைவ|வளைந்|வளைஞ்|வட்ட|உருண்ட)/i,
     fact: "gallery",
     says: {
       "en-IN": { yes: "Yes, that is it! The whisper runs along the curved wall.", no: "Hmm, I see why you say that. But look, what shape is the wall?" },
       "hi-IN": { yes: "हाँ, यही बात है! फुसफुसाहट गोल दीवार के साथ-साथ चलती है।", no: "अच्छा, ऐसा लगता है? पर देखो, दीवार का आकार कैसा है?" },
-      "kn-IN": { yes: "ಹೌದು, ಅದೇ! ಪಿಸುಮಾತು ಬಾಗಿದ ಗೋಡೆಯ ಉದ್ದಕ್ಕೂ ಸಾಗುತ್ತದೆ.", no: "ಹಾಗನಿಸಿತಾ? ಆದರೆ ನೋಡು, ಗೋಡೆಯ ಆಕಾರ ಹೇಗಿದೆ?" },
+      "kn-IN": { yes: "ಹೌದು, ಅದೇ! ಪಿಸುಮಾತು ಬಾಗಿದ ಗೋಡೆಯ ಉದ್ದಕ್ಕೂ ಹೋಗುತ್ತೆ.", no: "ಹಾಗನಿಸಿತಾ? ಆದರೆ ನೋಡು, ಗೋಡೆಯ ಆಕಾರ ಹೇಗಿದೆ?" },
       "ta-IN": { yes: "ஆமாங்க, அதேதான்! கிசுகிசுப்பு வளைஞ்ச சுவர் ஓரமாவே ஓடுது.", no: "அப்படி தோணுதா? ஆனா பாருங்க, சுவர் என்ன வடிவத்துல இருக்கு?" },
       "te-IN": { yes: "అవును, అదే! గుసగుస గుండ్రటి గోడ వెంబడే వెళ్తుంది.", no: "అలా అనిపించిందా? కానీ చూడు, గోడ ఏ ఆకారంలో ఉంది?" },
     },
   },
   konark: {
     heard: "The sun moves, so the shadow moves too",
-    right: /\b(sun(light|shine)?(?! temple)|mov(e|es|ed|ing)|shadows?|sura[jy]|chh?aya|parchh?ai|neralu|needa)\b|सूरज|सूर्य(?!\s*मं)|छाया|छाँव|परछा|खिसक|ಸೂರ್ಯ(?!\s*ದೇ)|ನೆರಳು|ಚಲಿಸ|ସୂର୍ଯ୍ୟ(?!\s*ମ)|ଛାଇ|ଛାୟା|ଘୁଞ୍ଚ|సూర్య(?!\s*(దే|ఆ|మం)|ాల)|నీడ|కదు|కదిల|சூரியன(?!ார்|்?\s*கோ)|நிழல|நெழல|நகர|நகரு/i,
+    right: /\b(sun(light|shine)?(?! temple)|mov(e|es|ed|ing)|shadows?|sura[jy]|chh?aya|parchh?ai|neralu|needa)\b|सूरज|सूर्य(?!\s*मं)|छाया|छाँव|परछा|खिसक|ಸೂರ್ಯ(?!\s*ದೇ)|ನೆರಳು|ಚಲಿಸ|ಸರಿಯು|ಸರಿದ|ସୂର୍ଯ୍ୟ(?!\s*ମ)|ଛାଇ|ଛାୟା|ଘୁଞ୍ଚ|సూర్య(?!\s*(దే|ఆ|మం)|ాల)|నీడ|కదు|కదిల|சூரியன(?!ார்|்?\s*கோ)|நிழல|நெழல|நகர|நகரு/i,
     fact: "shadow",
     says: {
       "en-IN": { yes: "Yes, that is it! The sun moves, so the shadow moves on the wheel.", no: "Hmm, I see why you say that. But what moves across the sky all day?" },
@@ -212,6 +213,7 @@ const PRACTICE: Record<string, Practice> = {
       "od-IN": { yes: "ହଁ, ସେଇଆ! ସୂର୍ଯ୍ୟ ଘୁଞ୍ଚିଲେ ଚକ ଉପରେ ଛାଇ ବି ଘୁଞ୍ଚେ।", no: "ସେମିତି ଲାଗିଲା? କିନ୍ତୁ ଭାବ, ଦିନସାରା ଆକାଶରେ କ'ଣ ଚାଲେ?" },
       "ta-IN": { yes: "ஆமாங்க, அதேதான்! சூரியன் நகருது, அதனால சக்கரத்து மேல நிழலும் நகருது.", no: "அப்படி தோணுதா? ஆனா யோசிச்சுப் பாருங்க, நாள் முழுக்க வானத்துல என்ன நகருது?" },
       "te-IN": { yes: "అవును, అదే! సూర్యుడు కదిలితే, చక్రం మీద నీడ కూడా కదులుతుంది.", no: "అలా అనిపించిందా? కానీ ఆలోచించు, రోజంతా ఆకాశంలో ఏం కదులుతుంది?" },
+      "kn-IN": { yes: "ಹೌದು, ಅದೇ! ಸೂರ್ಯ ಚಲಿಸಿದರೆ ಚಕ್ರದ ಮೇಲಿನ ನೆರಳೂ ಚಲಿಸುತ್ತೆ.", no: "ಹಾಗನಿಸಿತಾ? ಆದರೆ ಯೋಚಿಸು, ದಿನವಿಡೀ ಆಕಾಶದಲ್ಲಿ ಏನು ಚಲಿಸುತ್ತೆ?" },
     },
     read: {
       "en-IN": "Good question! But first, look at the shadow. What time is it?",
@@ -219,11 +221,12 @@ const PRACTICE: Record<string, Practice> = {
       "od-IN": "ଭଲ ପ୍ରଶ୍ନ! କିନ୍ତୁ ଆଗେ ଛାଇକୁ ଦେଖ। କେତେ ବାଜିଛି?",
       "ta-IN": "நல்ல கேள்வி! ஆனா முதல்ல நிழலைப் பாருங்க. இப்ப மணி என்ன?",
       "te-IN": "మంచి ప్రశ్న! కానీ ముందు నీడ చూడు. ఇప్పుడు టైం ఎంత?",
+      "kn-IN": "ಒಳ್ಳೆ ಪ್ರಶ್ನೆ! ಆದರೆ ಮೊದಲು ನೆರಳು ನೋಡು. ಈಗ ಸಮಯ ಎಷ್ಟು?",
     },
   },
   daulatabad: {
     heard: "It confuses the enemy, so they get lost",
-    right: /\b(confus\w*|trap(s|ped)?|lost|lose|stuck|slow(s|ed|er)?|enem(y|ies)|attackers?|dushman|shatru|bhatak\w*)\b|दुश्मन|शत्र[ुू]|हमलावर|हल्लेखोर|भटक|उलझ|फँस|फंस|जाल|गोंधळ|अडक|सापळ|हरव|శత్రు|దారి\s?త[ెప]|తప్పిపో|గందరగోళ|చిక్కుకు|ಶತ್ರು|ଶତ୍ରୁ|எதிரி|பகைவ|வழி\s?த[ெவ]|தொலைஞ்|தொலைந்|குழம்ப|குழப்ப|சிக்கி|மாட்டிக்/i,
+    right: /\b(confus\w*|trap(s|ped)?|lost|lose|stuck|slow(s|ed|er)?|enem(y|ies)|attackers?|dushman|shatru|bhatak\w*)\b|दुश्मन|शत्र[ुू]|हमलावर|हल्लेखोर|भटक|उलझ|फँस|फंस|जाल|गोंधळ|अडक|सापळ|हरव|శత్రు|దారి\s?త[ెప]|తప్పిపో|గందరగోళ|చిక్కుకు|ಶತ್ರು|ಗೊಂದಲ|ದಾರಿ\s?ತಪ್ಪ|ಸಿಕ್ಕಿ|ಬಲೆ|ಕಳೆದು|ଶତ୍ରୁ|எதிரி|பகைவ|வழி\s?த[ெவ]|தொலைஞ்|தொலைந்|குழம்ப|குழப்ப|சிக்கி|மாட்டிக்/i,
     fact: "passage",
     says: {
       "en-IN": { yes: "Yes! Here, not knowing the way was the trap.", no: "Think of an enemy who comes here without a guide." },
@@ -231,6 +234,7 @@ const PRACTICE: Record<string, Practice> = {
       "mr-IN": { yes: "हो! इथे रस्ता माहीत नसणं हाच सापळा होता.", no: "इथे वाटाड्याशिवाय येणाऱ्या शत्रूचा विचार कर." },
       "ta-IN": { yes: "ஆமாங்க! வழி தெரியாததுதான் இங்க பொறி.", no: "வழிகாட்டி இல்லாம இங்க வர்ற ஒரு எதிரியை நினைச்சுப் பாருங்க." },
       "te-IN": { yes: "అవును! దారి తెలియకపోవడమే ఇక్కడ ఉచ్చు.", no: "గైడ్ లేకుండా ఇక్కడికి వచ్చే శత్రువు గురించి ఆలోచించు." },
+      "kn-IN": { yes: "ಹೌದು! ದಾರಿ ಗೊತ್ತಿಲ್ಲದಿರುವುದೇ ಇಲ್ಲಿನ ಬಲೆ.", no: "ಗೈಡ್ ಇಲ್ಲದೆ ಇಲ್ಲಿಗೆ ಬರುವ ಶತ್ರುವಿನ ಬಗ್ಗೆ ಯೋಚಿಸು." },
     },
     read: {
       "en-IN": "Good question! But first, tell me: left or right?",
@@ -238,18 +242,20 @@ const PRACTICE: Record<string, Practice> = {
       "mr-IN": "चांगला प्रश्न! पण आधी सांग, डावीकडे की उजवीकडे?",
       "ta-IN": "நல்ல கேள்வி! ஆனா முதல்ல சொல்லுங்க, இடதா வலதா?",
       "te-IN": "మంచి ప్రశ్న! కానీ ముందు చెప్పు, ఎడమ వైపా, కుడి వైపా?",
+      "kn-IN": "ಒಳ್ಳೆ ಪ್ರಶ್ನೆ! ಆದರೆ ಮೊದಲು ಹೇಳು, ಎಡಕ್ಕಾ, ಬಲಕ್ಕಾ?",
     },
   },
   "hawa-mahal": {
     heard: "Air comes in, but nobody can see us",
     // Both halves are needed. "Hawa" is also in the name of the place, which must not count.
-    right: /^(?=.*(\b(air|airy|cool\w*|breeze|wind|hawa(?! mahal)|thand\w*)\b|हवा(?!\s*महल)|ठंड|ठण्ड|காத்து|காற்று|குளிர|குளிர்|ஜில்|గాలి|చల్ల))(?=.*(\b(see|sees|seen|unseen|look|hid(e|es|den)|privacy|private|chhup\w*|dekh\w*)\b|दिख|देख|छिप|छुप|नज़र|नजर|पर्दा|परदा|தெரியா|தெரியல|தெரியக்|பார்க்க|பாக்க|மறைஞ்|மறைந்|மறைவ|ஒளிஞ்|కనిపించ|కనపడ|చూడ|దాగ|దాక్కు|పరదా))/i,
+    right: /^(?=.*(\b(air|airy|cool\w*|breeze|wind|hawa(?! mahal)|thand\w*)\b|हवा(?!\s*महल)|ठंड|ठण्ड|காத்து|காற்று|குளிர|குளிர்|ஜில்|గాలి|చల్ల|ಗಾಳಿ|ತಂಪು|ತಣ್ಣ))(?=.*(\b(see|sees|seen|unseen|look|hid(e|es|den)|privacy|private|chhup\w*|dekh\w*)\b|दिख|देख|छिप|छुप|नज़र|नजर|पर्दा|परदा|தெரியா|தெரியல|தெரியக்|பார்க்க|பாக்க|மறைஞ்|மறைந்|மறைவ|ஒளிஞ்|కనిపించ|కనపడ|చూడ|దాగ|దాక్కు|పరదా|ಕಾಣ|ನೋಡ|ಅಡಗ|ಮರೆ|ಪರದೆ))/i,
     fact: "unseen",
     says: {
       "en-IN": { yes: "Exactly! Air comes in, and eyes stay out.", no: "We needed two things: cool air, and one more." },
       "hi-IN": { yes: "बिल्कुल! हवा अंदर आए, पर नज़रें बाहर रहें।", no: "हमें दो चीज़ें चाहिए थीं: ठंडी हवा, और एक और।" },
       "ta-IN": { yes: "சரியா சொன்னீங்க! காத்து உள்ள வரும், பார்வை வெளியவே நிக்கும்.", no: "நமக்கு ரெண்டு விஷயம் வேணும்: குளிர்ந்த காத்து, இன்னும் ஒண்ணு." },
       "te-IN": { yes: "సరిగ్గా చెప్పావు! గాలి లోపలికి వస్తుంది, చూపులు బయటే ఆగిపోతాయి.", no: "మనకి రెండు కావాలి: చల్లటి గాలి, ఇంకా మరొకటి." },
+      "kn-IN": { yes: "ಸರಿಯಾಗಿ ಹೇಳಿದೆ! ಗಾಳಿ ಒಳಗೆ ಬರುತ್ತೆ, ನೋಟ ಹೊರಗೇ ಉಳಿಯುತ್ತೆ.", no: "ನಮಗೆ ಎರಡು ಬೇಕು: ತಂಪು ಗಾಳಿ, ಮತ್ತೆ ಇನ್ನೊಂದು." },
     },
   },
   hampi: {
@@ -270,7 +276,7 @@ const TRY_FIRST: Record<Language, string> = {
   "hi-IN": "अच्छा सवाल! पहले करके देखो, ख़ुद समझ जाओगे।",
   "ta-IN": "நல்ல கேள்வி! முதல்ல செஞ்சு பாருங்க, உங்களுக்கே புரியும்.",
   "te-IN": "మంచి ప్రశ్న! ముందు చేసి చూడు, నీకే తెలుస్తుంది.",
-  "kn-IN": "ಒಳ್ಳೆಯ ಪ್ರಶ್ನೆ! ಮೊದಲು ಮಾಡಿ ನೋಡು.",
+  "kn-IN": "ಒಳ್ಳೆಯ ಪ್ರಶ್ನೆ! ಮೊದಲು ಮಾಡಿ ನೋಡು, ನಿನಗೇ ಗೊತ್ತಾಗುತ್ತೆ.",
   "od-IN": "ଭଲ ପ୍ରଶ୍ନ! ଆଗେ କରି ଦେଖ।",
   "mr-IN": "चांगला प्रश्न! आधी करून बघ, मग तुलाच समजेल.",
 };
