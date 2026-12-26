@@ -135,9 +135,11 @@ export function settle(reply: Reply, said: string, earlier: string[], heard: { r
   return { understood, ready: understood === "no" && !reply.say.includes("?") ? "hint" : !mentions([said, ...earlier].join(" "), heard.reason) && mentions(reply.say, heard.reason) ? "hint" : null };
 }
 
-/** The same for a question with two halves. Half an answer gets a line that asks for the other half without naming it. */
-export function settleTwo(reply: Reply): { understood: Reply["understood"]; ready: "air" | "unseen" | "hint" | null } {
+/** The same for a question with two halves. Half an answer gets a line that asks for the other half without naming it.
+ *  A right one gets the written line too: the model sometimes turned it round, and said that nobody inside could see out. */
+export function settleTwo(reply: Reply): { understood: Reply["understood"]; ready: "yes" | "air" | "unseen" | "hint" | null } {
   const { understood, ideas } = reply;
+  if (understood === "yes") return { understood, ready: "yes" };
   if (understood === "partly") return { understood, ready: ideas?.[0] ? "air" : ideas?.[1] ? "unseen" : "hint" };
   return { understood, ready: understood === "no" || (understood === "not_an_answer" && !reply.say.includes("?")) ? "hint" : null };
 }

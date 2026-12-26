@@ -44,7 +44,7 @@ const TALK = {
   shout: 0.15, // a voice that gets this loud, while waiting for a whisper, is a shout
   voice: 100, // while waiting for a whisper, this much of the loud sound must be a voice
 };
-const ROOM = { slice: 100, slices: 30, warmup: 300 };
+const ROOM = { slice: 100, slices: 30, warmup: 300, start: 0.006, steady: 1.5 };
 
 export class Detector {
   hearing = false;
@@ -64,6 +64,13 @@ export class Detector {
    *  because echo cancelling can cut the sound out for a moment. */
   get room() { return [...this.slices].sort((a, b) => a - b)[Math.floor(this.slices.length * 0.1)] ?? 0; }
 
+  /** The same, but someone who talks as soon as the mic opens is not taken for a loud room.
+   *  In the first 3 seconds, sound that goes up and down is a voice. A fan stays the same. */
+  private get roomForTalk() {
+    const s = this.slices, starting = s.length < ROOM.slices && Math.max(...s) > Math.min(...s) * ROOM.steady;
+    return starting ? Math.min(this.room, ROOM.start) : this.room;
+  }
+
   /** `guide` = the guide's voice is coming out of the speakers now. */
   push(f: Frame, want: Want, guide = false): Heard {
     // Microphones often send pure zeros at first. That is not a quiet room.
@@ -78,7 +85,7 @@ export class Detector {
     if (this.slices.length < n(ROOM.warmup) / n(ROOM.slice)) return null;
 
     if (this.hearing) {
-      this.quiet = this.smooth > Math.max(TALK.end, this.room * TALK.endOverRoom) ? 0 : this.quiet + 1;
+      this.quiet = this.smooth > Math.max(TALK.end, this.roomForTalk * TALK.endOverRoom) ? 0 : this.quiet + 1;
       if (this.quiet < n(TALK.silence)) return null;
       this.finish();
       return "silence";
@@ -92,7 +99,7 @@ export class Detector {
       return want === "clap" ? "clap" : null;
     }
 
-    const min = guide ? Math.max(TALK.levelOverGuide, this.room * TALK.overRoomOverGuide) : Math.max(TALK.level, this.room * TALK.overRoom, this.loudest * TALK.fade);
+    const min = guide ? Math.max(TALK.levelOverGuide, this.room * TALK.overRoomOverGuide) : Math.max(TALK.level, this.roomForTalk * TALK.overRoom, this.loudest * TALK.fade);
     this.loud.push(this.smooth > min); this.voice.push(this.smooth > min && !!f.voiced);
     if (this.loud.length > n(TALK.inside)) { this.loud.shift(); this.voice.shift(); }
     this.loudest = this.loud.includes(true) ? Math.max(this.loudest, this.smooth) : 0;

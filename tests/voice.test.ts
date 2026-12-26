@@ -34,6 +34,14 @@ const hear = (want: Want, sounds: Float32Array[], guide = false) => {
 const names = (want: Want, sounds: Float32Array[], guide = false) => hear(want, sounds, guide).map((h) => h.heard);
 
 describe("the detector", () => {
+  test("hears someone who talks as soon as the mic opens, without a pause", () => {
+    const vowel = (size: number) => make(1900, (t) => size * (0.6 + 0.4 * Math.sin(2 * Math.PI * 3 * t)) * Math.sin(2 * Math.PI * 180 * t)); // it rises and falls but never stops
+    for (const size of [0.08, 0.3]) expect(names("talk", [vowel(size), room(1500)]), String(size)).toEqual(["speech", "silence"]);
+    expect(names("talk", [talk(1500), room(1500)])).toEqual(["speech", "silence"]);
+  });
+  test("a steady fan is not speech, even right after the mic opens", () => {
+    for (const size of [0.01, 0.04, 0.1]) expect(names("talk", [make(6000, () => noise() * size)]), String(size)).toEqual([]);
+  });
   test("hears a clap, within 150 ms", () => {
     const h = hear("clap", [room(1000), clap(), room(1500)]);
     expect(h.map((x) => x.heard)).toEqual(["clap"]);

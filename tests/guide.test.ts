@@ -120,10 +120,10 @@ test("the guide lives today, so they know what scientists found", () => {
   expect(instructions(findPlace("hampi")!, "en-IN", "after")).toContain("solid granite");
   expect(instructions(place, "en-IN", "after")).toContain("1687");
 });
-test("half an answer gets a line that asks for the other half", () => {
+test("half an answer gets a line that asks for the other half, and a right one gets the written line", () => {
   const r = (understood: "yes" | "partly" | "no" | "not_an_answer", ideas?: [boolean, boolean], say = "Hmm.") => settleTwo({ understood, ideas, say, facts: [] }).ready;
-  expect([r("partly", [true, false]), r("partly", [false, true]), r("no", [false, false]), r("not_an_answer"), r("not_an_answer", undefined, "I do not know. Why small ones?"), r("yes", [true, true])]).toEqual(["air", "unseen", "hint", "hint", null, null]);
-  for (const id of ["air", "unseen", "hint"]) expect(CONTENT["en-IN"]!["hawa-mahal"].lines).toHaveProperty(id);
+  expect([r("partly", [true, false]), r("partly", [false, true]), r("no", [false, false]), r("not_an_answer"), r("not_an_answer", undefined, "I do not know. Why small ones?"), r("yes", [true, true])]).toEqual(["air", "unseen", "hint", "hint", null, "yes"]);
+  for (const id of ["yes", "air", "unseen", "hint"]) expect(CONTENT["en-IN"]!["hawa-mahal"].lines).toHaveProperty(id);
 });
 test("every place has its own practice hint, in its own languages", () => {
   const hints = PLACES.flatMap((p) => openLanguages().map((l) => {
