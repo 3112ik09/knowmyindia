@@ -74,9 +74,10 @@ export default function IndiaMap({ kit, mock, places, children }: { kit: Kit; mo
   useEffect(() => { if (!note) return; const x = setTimeout(() => setNote(""), 4500); return () => clearTimeout(x); }, [note]);
 
   const quiet = () => { asking.current?.abort(); unanswered.current = ""; setThinking(false); v.cancel(); v.unlock(); };
-  function travel(id: string) {
+  /** `said`: the words that chose this place. They stay on the page, so an older question does not come back on the way. */
+  function travel(id: string, said = "") {
     if (going) return;
-    quiet(); v.stop(); v.closeMic();
+    quiet(); setHeard(said); v.stop(); v.closeMic();
     const open = () => router.push(`/place/${id}?lang=${guide.tag}`);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return open();
     setGoing(id);
@@ -98,7 +99,7 @@ export default function IndiaMap({ kit, mock, places, children }: { kit: Kit; mo
       if (!r.ok) throw new Error();
       setThinking(false);
       if (a.speaks && kit.offers[a.speaks]) setOffer(a.speaks);
-      if (a.do === "visit" && a.place) travel(a.place);
+      if (a.do === "visit" && a.place) travel(a.place, all);
       else if (a.do === "next") next();
       else say("unclear");
     } catch {
@@ -140,7 +141,7 @@ export default function IndiaMap({ kit, mock, places, children }: { kit: Kit; mo
       <section className="mm-guide">
         <svg viewBox="-34 -122 82 124" aria-hidden="true"><Figure who={guide.theme} pose={offered ? "show" : "rest"} talking={talking} /></svg>
         <div>
-          <p className="mm-words" aria-live="polite">{v.state === "hearing" ? t.hearing : thinking ? `“${heard}”` : v.state === "thinking" ? t.thinking : note || line?.text}</p>
+          <p className="mm-words" aria-live="polite">{v.state === "hearing" ? t.hearing : thinking || (going && heard) ? `“${heard}”` : v.state === "thinking" ? t.thinking : note || line?.text}</p>
           {v.mic === "refused" && <p className="mm-refused">{words.map.micNo}</p>}
           <div className="mm-acts" data-settling={settling} onKeyDown={(e) => { if (e.repeat && e.key === "Enter") e.preventDefault(); }}>
             {offered && <><button className="go" onClick={() => travel(offered)}>{words.map.yes}</button><button onClick={() => { quiet(); next(); }}>{words.map.no}</button></>}
