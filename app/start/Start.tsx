@@ -12,7 +12,7 @@ export type Card = { language: Language; tag: string; own: string; name: string;
 /** The bow, in milliseconds after the tap. They speak at the end. */
 const BOW: [number, Pose][] = [[350, "palms"], [800, "bow"], [1450, "palms"]], SPEAK = 1950;
 
-export default function Start({ cards, ready }: { cards: Card[]; ready: Language | null }) {
+export default function Start({ cards, ready, place }: { cards: Card[]; ready: Language | null; /** From a shared link: go there, not to the map. */ place?: string }) {
   const [chosen, setChosen] = useState(cards.find((c) => c.language === ready) ?? null);
   const [turn, setTurn] = useState(0);
   const [pose, setPose] = useState<Pose>("rest");
@@ -43,7 +43,7 @@ export default function Start({ cards, ready }: { cards: Card[]; ready: Language
           </svg>
           <div className="st-say">
             <p className="st-line" aria-live="polite">{chosen.hello.text}</p>
-            <Link className="go" href={`/map?lang=${chosen.tag}`}>{chosen.start.go}</Link>
+            <Link className="go" href={`${place ? `/place/${place}` : "/map"}?lang=${chosen.tag}`}>{chosen.start.go}</Link>
             <p className="st-note">{chosen.start.invented}</p>
           </div>
         </section>

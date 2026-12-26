@@ -10,12 +10,14 @@ export async function titleOf(id: StoryId, search: Search): Promise<Metadata> {
   const l = await chosenLanguage(search);
   if (!l) return {};
   const { words } = kitFor(l), ui = words[id].ui;
-  return { title: `${ui.title} | ${words.app.title}`, description: ui.description };
+  const about = { title: `${ui.title} | ${words.app.title}`, description: ui.description };
+  // The preview picture and its question are about Hawa Mahal, so the other places show their own words when a link is posted.
+  return id === "hawa-mahal" ? about : { ...about, openGraph: about, twitter: { card: "summary", ...about } };
 }
 /** `shown`: the three facts on the last screen. */
 export async function openPlace(id: StoryId, shown: string[], search: Search) {
   const language = await chosenLanguage(search);
-  if (!language) redirect("/");
+  if (!language) redirect(`/?place=${id}`);
   const kit = kitFor(language), place = findPlace(id)!, words = kit.words[id].facts as Record<string, string>;
   return { kit, facts: place.facts.filter((f) => shown.includes(f.id)).map((f) => ({ ...f, local: words[f.id] })), mapUrl: mapsLink(place), mock: isMock() };
 }

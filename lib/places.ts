@@ -126,6 +126,8 @@ export const PLACES: Place[] = z.array(Place).parse([
 /** A plain Google Maps link. It needs no key. */
 export const mapsLink = (p: Place) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.mapsQuery)}`;
 export const findPlace = (id: string) => PLACES.find((p) => p.id === id);
+/** The place named in a link (/?place=konark). Only our own ids get through, so a link cannot send anyone elsewhere. */
+export const placeInLink = (id: unknown) => PLACES.find((p) => p.ready && p.id === id)?.id;
 /** Who talks with the visitor, in this language. Undefined if nobody does. */
 export function guideOf(language: Language) {
   const g = isOpen(language) ? GUIDES[language]! : undefined;
