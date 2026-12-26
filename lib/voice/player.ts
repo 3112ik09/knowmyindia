@@ -1,7 +1,7 @@
 // Plays the guide's lines, one at a time. It never hangs: with no sound, a line lasts as long as it takes to read.
 import type { SignedLine } from "../story";
+import { toWav } from "./wav";
 
-const SILENCE = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQIAAAAAAA==";
 const FETCH_MS = 6000;
 const LONGEST_MS = 15_000; // lines are under 10 seconds, so after this the sound is stuck
 export const readingTime = (text: string) => Math.min(6000, Math.max(1500, text.length * 65));
@@ -19,6 +19,7 @@ export class Player {
   sounding = false;
   private el: HTMLAudioElement | null = null;
   private unlocked = false;
+  private silence = ""; // 10 ms of nothing, made here
   private sounds = new Map<string, Sound>();
   private now: { end: (how: "done" | "stopped") => void; read: () => void } | null = null;
 
@@ -31,7 +32,7 @@ export class Player {
     if (this.unlocked || this.sounding) return;
     this.unlocked = true;
     const el = this.audio();
-    el.src = SILENCE;
+    el.src = this.silence ||= URL.createObjectURL(toWav([new Float32Array(160)], 16000));
     el.play().catch((e) => { if (e?.name === "NotAllowedError") this.unlocked = false; });
   }
 

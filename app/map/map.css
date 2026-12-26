@@ -51,6 +51,11 @@ a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm
 .mm-place[href$="golconda"] .mm-stamp { left: -22px } .mm-place[href$="gol-gumbaz"] .mm-stamp { left: 0; top: -34px }
 .mm-stamp svg { width: 21px; height: 13px } .mm-stamp path { fill: none; stroke: var(--salt); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round }
 
+/* Survey of India asks for this credit wherever its outline is shown */
+.mm-credit { position: relative; z-index: 2; flex: none; align-self: center; max-width: calc(100% - 2 * var(--edge) - 12px); margin: 0 0 calc(var(--edge) + 6px); padding: 1px 7px; border-radius: 4px; background: var(--salt); color: var(--ink); font-size: 12px; line-height: 1.5; text-align: center }
+@media (max-aspect-ratio: 1/1) { .mm-fit { margin-bottom: 4px } }
+@media (min-aspect-ratio: 1/1) { .mm-credit { position: absolute; left: calc(var(--edge) + 6px); bottom: calc(var(--edge) + 6px); margin: 0 } }
+
 /* short phones: the title on one line, so the map keeps its size */
 @media (max-height: 740px) and (max-aspect-ratio: 1/1) { .mm h1 { font-size: min(11.500vw, 60px) } .mm header { padding-top: calc(var(--edge) + 10px) } .mm header p { margin-top: 3px } .mm-fit { margin-top: 4px } }
 @media (max-width: 380px) { .mm-name strong { font-size: 14px; padding-inline: 7px } .mm-name > span { font-size: 14px; padding-inline: 6px } }

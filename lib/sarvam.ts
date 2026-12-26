@@ -1,4 +1,5 @@
 // The only file that talks to Sarvam. It runs on the server, so the key never reaches the browser.
+import { z } from "zod";
 import type { Language } from "./languages";
 
 export const isMock = () => process.env.SARVAM_MOCK === "1" || !process.env.SARVAM_API_KEY;
@@ -19,17 +20,24 @@ async function call(path: string, body: BodyInit, limit: number, type?: string) 
   return res;
 }
 
-/** Saaras: speech to text. Up to 30 seconds. It works out the language itself. */
-export async function listen(audio: Blob, keyterms: string[] = []) {
-  // Browsers send "audio/webm;codecs=opus". Only the first part is kept.
-  const type = audio.type.split(";")[0] || "audio/webm";
-  const form = new FormData();
-  form.append("file", new Blob([audio], { type }), `speech.${type.split("/")[1]}`);
-  form.append("model", "saaras:v4");
-  form.append("language_code", "unknown");
-  if (keyterms.length) form.append("keyterms", JSON.stringify(keyterms));
-  const r = await (await call("/speech-to-text", form, 15_000)).json();
-  return { text: String(r.transcript ?? "").trim(), language: (r.language_code ?? null) as string | null };
+/** The recordings browsers make, and the file ending Saaras knows each one by. */
+const ENDINGS: Record<string, string> = { "audio/wav": "wav", "audio/webm": "webm", "audio/mp4": "mp4", "audio/mpeg": "mp3", "audio/ogg": "ogg" };
+const Heard = z.object({ transcript: z.string().nullish(), language_code: z.string().nullish() });
+
+/** Saaras turns the visitor's voice into text and says which language it was. 30 seconds at most.
+ *  `names` are words it should expect, such as the guide's name. */
+export async function listen(recording: Blob, names: string[] = []) {
+  // A browser adds details, as in "audio/webm;codecs=opus", which Saaras refuses.
+  const [plain] = recording.type.split(";"), kind = plain in ENDINGS ? plain : "audio/webm";
+  const question = new FormData();
+  question.set("model", "saaras:v4");
+  question.set("language_code", "unknown"); // the visitor may answer in any language
+  question.set("file", new File([recording], `speech.${ENDINGS[kind]}`, { type: kind }));
+  if (names.length > 0) question.set("keyterms", JSON.stringify(names));
+
+  const reply = await call("/speech-to-text", question, 15_000);
+  const { transcript, language_code } = Heard.parse(await reply.json());
+  return { text: transcript?.trim() ?? "", language: language_code ?? null };
 }
 
 /** Sarvam 105B, the version tuned for live talk. It never "thinks" first, so no reasoning setting is needed. Returns JSON text. */

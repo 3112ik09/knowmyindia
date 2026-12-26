@@ -43,7 +43,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     facts: [
       { id: "clap", text: "A clap near the dome at the outer gate can be heard at the hilltop pavilion, almost a kilometre away.", source: hyderabad },
       { id: "warning", text: "The clap is said to have warned people in the fort of danger.", source: hyderabad },
-      { id: "why", text: "The sound is reflected by a nearby building, so it can be heard far away.", source: acoustics },
+      { id: "why", text: "A building close to the gate bounces the sound back, which helps it carry far.", source: acoustics },
       { id: "kings", text: "Golconda was the main capital of the Qutb Shahi kings.", source: hyderabad },
       { id: "fall", text: "The Mughal emperor Aurangzeb took the fort in 1687.", source: hyderabad, later: true },
     ],

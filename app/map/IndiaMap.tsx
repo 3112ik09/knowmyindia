@@ -63,6 +63,7 @@ export default function IndiaMap({ places, children }: { places: MapPlace[]; chi
           })}
         </div>
       </div>
+      <p className="mm-credit">Source: Survey of India, Government of India. Simplified map.</p>
     </main>
   );
 }
