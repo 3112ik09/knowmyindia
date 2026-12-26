@@ -5,6 +5,7 @@ node_modules
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
-# Notes stay on this computer. Only the README is shared.
+# Notes stay on this computer. Only the README and its sources are shared.
 *.md
 !/README.md
+!/SOURCES.md

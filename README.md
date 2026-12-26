@@ -4,6 +4,10 @@ Clap, whisper and play your way through India's monuments. Pick one on the map, 
 
 **Try it: [knowmyindia-eight.vercel.app](https://knowmyindia-eight.vercel.app)**
 
+[![Watch the video, 55 seconds](docs/video/poster.jpg)](docs/video/know-my-india.mp4)
+
+**[Watch the video](docs/video/know-my-india.mp4)** (55 seconds, with sound)
+
 ![Five guides to choose from, each with the name of their language](docs/screens/guides-desktop.png)
 
 Made for the Sarvam Year-End Hackathon, track "Learn a New Skill".
@@ -67,28 +71,15 @@ Every word the visitor sees or hears is in `content/`, one file for each languag
 
 Both scripts need a Sarvam key and Node 22.18 or newer. A language that is not in `lib/languages.ts` needs a line there too, and a new script needs a font in `app/layout.tsx`. The plain words for yes, no, left, right and so on are in `lib/stories/`.
 
-**A language stays closed on the public site until a speaker has read it.** Until then it opens only in development and in preview builds. No language is marked as read yet.
+**A language stays closed on the public site until a speaker has read it.** Until then it opens only in development and in preview builds. Hindi and English are open now. Tamil, Telugu and Kannada are waiting for a speaker.
 
 ## What is real
-The guides are invented characters, and so are the stories in the games. The app says so. The facts and their sources are in `lib/places.ts`.
+The guides are invented characters, and so are the stories in the games. The app says so. The history and science are real, and [SOURCES.md](SOURCES.md) lists where they come from.
 
 ## Credits
-**Drawings and sounds.** Every picture is SVG code made for this project, with no photos. The clap, whisper, echo and stone notes are made by code in the browser. There is no music. Photos on Wikimedia Commons were looked at to learn what the monuments look like, but none is used here.
+- **Hearing, replies and voices:** [Sarvam AI](https://docs.sarvam.ai). All the voices are AI.
+- **Map:** our own simplified drawing, based on the official outline from Survey of India, Government of India.
+- **Fonts:** [Anek](https://github.com/EkType/Anek), under the SIL Open Font License.
+- **Built with:** Claude Code (Anthropic), which helped write the code, the drawings, the guides' lines and their translations.
 
-**Map.** Source: Survey of India, Government of India. We simplified its [outline of India](https://surveyofindia.gov.in/pages/outline-maps-of-india). Survey of India holds the copyright. Its [terms for this file](https://surveyofindia.gov.in/documents/ibd-vectorformat.pdf) allow individual, educational, research and website use, but no commercial use.
-
-**Fonts.** The [Anek](https://github.com/EkType/Anek) family (The Anek Project Authors), from Google Fonts, under the SIL Open Font License 1.1.
-
-**Libraries.** [Next.js](https://github.com/vercel/next.js), [React](https://github.com/facebook/react), [Zod](https://github.com/colinhacks/zod) and [Vitest](https://github.com/vitest-dev/vitest) use the MIT licence. [TypeScript](https://github.com/microsoft/TypeScript) uses Apache 2.0. Next.js also brings in browser data from [caniuse.com](https://caniuse.com) (CC BY 4.0).
-
-**Sarvam models.** Saaras v4, Sarvam 105B, Bulbul v4 Flash and Mayura v1, used through the [Sarvam API](https://docs.sarvam.ai). All the voices are AI.
-
-**History and science sources**
-- Golconda: [Hyderabad district, Government of Telangana](https://hyderabad.telangana.gov.in/tourist-place/golconda-fort/), [Sonic Wonders](https://www.sonicwonders.org/golkonda-india/)
-- Gol Gumbaz: [Archaeological Survey of India, Dharwad Circle](https://www.asidharwadcircle.in/monument/the-gol-gumbaz/), [Incredible India](https://incredibleindia.gov.in/en/karnataka/vijayapura/gol-gumbaz), [Sonic Wonders](https://www.sonicwonders.org/gol-gumbaz-mausoleum-bijapur-india/)
-- Konark: [Archaeological Survey of India](https://asi.nic.in/pages/WorldHeritageKonarak), [Incredible India](https://www.incredibleindia.gov.in/en/odisha/puri/konark-temple), [Google Arts & Culture](https://artsandculture.google.com/story/QQWBA0GilmjVKA), [The Tribune](https://www.tribuneindia.com/news/archive/travel/the-chariot-of-the-sun-216821)
-- Daulatabad: [Maharashtra Tourism](https://maharashtratourism.gov.in/?p=8191). The route in the game is invented
-- Hawa Mahal: [Incredible India](https://www.incredibleindia.gov.in/en/rajasthan/jaipur/hawa-mahal)
-- Hampi: [Physics Today](https://physicstoday.aip.org/news/musical-pillars-made-of-solid-granite). The notes in the game are made by code. They are not recordings of the real pillars
-
-**AI tools.** This project was built with the help of AI: Claude Code (Anthropic) helped write the code, the drawings, the guides' lines and their translations.
+Every picture is drawn in code for this project. The history, science and map sources are in [SOURCES.md](SOURCES.md).
