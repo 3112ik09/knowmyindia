@@ -219,5 +219,66 @@
         "gumbaz"
       ]
     }
+  },
+  "konark": {
+    "ui": {
+      "title": "The wheel that tells time",
+      "where": "Sun Temple, Konark",
+      "description": "Move the sun at Konark and read the time from a stone wheel.",
+      "begin": "Go to Konark",
+      "sun": "The sun",
+      "dawn": "6 am",
+      "dusk": "6 pm",
+      "drop": "Stop here",
+      "move": "Move the sun on",
+      "morning6": "6 in the morning",
+      "evening6": "6 in the evening",
+      "oclock": "{n} o'clock",
+      "half": "Half past {n}",
+      "half1": "Half past 1",
+      "yes": "The shadow moves with the sun",
+      "turns": "The wheel turns slowly",
+      "colour": "The stone changes colour",
+      "stamp": "You read the time",
+      "invented": "{guide} is invented. Where the hours sit is simplified: the real shadow changes with the season. The voices are AI. What you say is sent to Sarvam."
+    },
+    "lines": {
+      "arrive": "This is the Sun Temple at Konark, Odisha. King Narasimhadeva the First built it in the 13th century.",
+      "ready": "This wheel can tell the time! Drag the sun, and watch the shadow.",
+      "read": "Shadow on the left means morning, straight down is noon. Each wide spoke is three hours. What time is it?",
+      "off": "Not quite. The bottom is twelve noon. Count the wide spokes from there.",
+      "why": "Right! You read the time from stone! Now tell me: this wheel never turns, so how does it do it?",
+      "yes": "Yes! The sun moves across the sky, so the shadow moves too. Where it falls tells the time. Well done!",
+      "turns": "It is stone, it does not turn at all! What did you move, and what moved with it?",
+      "colour": "Not the colour. There was a dark line on the wheel. Why did it move?",
+      "close": "You are close! Did that dark line stay in one place all day?",
+      "hint": "Think back: what did you move, and what moved with it?"
+    },
+    "facts": {
+      "built": "The temple was built in the 13th century by King Narasimhadeva I.",
+      "chariot": "It was made to look like the Sun God's giant chariot, pulled by seven horses.",
+      "wheels": "It has 24 carved stone wheels, 12 on each side.",
+      "shadow": "People use the shadow on a wheel to tell the time.",
+      "spokes": "The wheel has eight wide spokes, and the old Indian day had eight parts of three hours each."
+    },
+    "heard": {
+      "reason": [
+        "move",
+        "moving",
+        "shift",
+        "goes across",
+        "changes place",
+        "position of the sun",
+        "sun goes",
+        "where the sun",
+        "travels"
+      ],
+      "near": [
+        "shadow",
+        "sun",
+        "light",
+        "line"
+      ]
+    }
   }
 }

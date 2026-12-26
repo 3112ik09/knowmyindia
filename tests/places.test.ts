@@ -1,3 +1,4 @@
+import en from "@/content/en.json";
 import { existsSync } from "node:fs";
 import { expect, test } from "vitest";
 import { findPlace, languagesOf, mapsLink, PLACES, voiceOf } from "@/lib/places";
@@ -21,7 +22,6 @@ test("every guide has a voice made for each of their languages, and no two guide
   for (const p of PLACES) for (const l of languagesOf(p)) expect(voiceOf(p, l)).toContain(`_${l === "od-IN" ? "or" : l.slice(0, 2)}_`);
 });
 const STORIES = {
-  konark: { story: konark, other: {} },
   daulatabad: { story: daulatabad, other: {} }, "hawa-mahal": { story: hawa, other: {} }, hampi: { story: hampi, other: {} },
 };
 test("the second voice never sounds like the guide", () => {
@@ -44,7 +44,7 @@ test("Konark: the sun stops on wide spokes, and the right time is always offered
     const at = konark.nearestSpoke(h);
     expect(at % 3).toBe(0);
     expect(konark.choices(at)).toContain(at);
-    expect(new Set(konark.choices(at).map((c) => konark.hourText(c, "en-IN"))).size).toBe(3);
+    expect(new Set(konark.choices(at).map((c) => konark.hourText(c, en.konark.ui))).size).toBe(3);
   }
 });
 test("Konark: a time is understood in the visitor's words", () => {

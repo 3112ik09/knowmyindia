@@ -1,26 +1,26 @@
 "use client";
 import { useRef, useState } from "react";
-import { COMMON } from "@/lib/stories/common";
-import { choices, FACTS, hourText, nearestSpoke, readHour, sameTime, UI, type KonarkLanguage, type KonarkLine } from "@/lib/stories/konark";
-import Frame, { type Fact } from "../visit/Frame";
-import { useVisit, type Lines } from "../visit/useVisit";
+import { choices, hourText, nearestSpoke, readHour, sameTime } from "@/lib/stories/konark";
+import Frame from "../visit/Frame";
+import type { Opened } from "../visit/open";
+import { linesOf, useVisit } from "../visit/useVisit";
 import Scene from "./Scene";
 import type { Phase } from "./scene-types";
 
-type Props = { lines: Lines<KonarkLanguage, KonarkLine>; languages: KonarkLanguage[]; facts: Fact[]; mapUrl: string; mock: boolean };
 const START = 7;
 
-export default function Play({ lines, languages, facts, mapUrl, mock }: Props) {
+export default function Play({ kit, facts, mapUrl, mock }: Opened) {
+  const { language, guide, words } = kit, ui = words.konark.ui;
   const [hour, setHourState] = useState(START);
   const hourNow = useRef(START);
   const [moved, setMoved] = useState(false);
   const setHour = (h: number) => { hourNow.current = h; setHourState(h); };
-  const visit = useVisit<Phase, KonarkLanguage, KonarkLine>({
-    place: "konark", languages, lines, first: "ready", asks: "why", praise: "yes",
-    says: { ready: "ready", read: "read", why: "why" }, next: {},
+  const visit = useVisit({
+    place: "konark", kit, languages: [language], lines: linesOf(kit, "konark"), first: "arrive" as Phase, asks: "why", praise: "yes",
+    says: { arrive: "arrive", ready: "ready", read: "read", why: "why" }, next: { arrive: "ready" },
     want: () => "talk", stage: { read: "read" },
-    // A time that is said or typed is checked here. Anything else goes to Madhav.
-    onWords: (words) => {
+    // A time that is said or typed is checked here. Anything else goes to the guide.
+    onWords: (words): boolean => {
       if (visit.phaseNow.current !== "read") return false;
       const said = readHour(words);
       if (said === null) return false;
@@ -28,8 +28,7 @@ export default function Play({ lines, languages, facts, mapUrl, mock }: Props) {
       return true;
     },
   });
-  const { language, phase, go } = visit;
-  const t = (k: keyof typeof UI) => UI[k][language];
+  const { phase, go } = visit;
 
   function drop() {
     if (visit.phaseNow.current !== "ready") return;
@@ -39,24 +38,22 @@ export default function Play({ lines, languages, facts, mapUrl, mock }: Props) {
   function answer(right: boolean) { visit.voice.unlock(); if (right) go("why"); else visit.say("off"); }
 
   return (
-    <Frame visit={{ ...visit, again: () => { setHour(START); setMoved(false); visit.again(); } }} begin={UI.begin} mapUrl={mapUrl} mock={mock}
-      words={{ title: t("title"), where: t("where"), thinking: t("thinking"), type: t("type"), stamp: t("stamp"), invented: t("invented") }}
-      who={t("guide")}
-      facts={facts.map((f) => ({ ...f, local: language === "en-IN" ? undefined : FACTS[f.id]?.[language] }))}
-      scene={<Scene phase={phase} talking={visit.speaker as "guide" | null} label={`${t("title")}. ${t("where")}`} sunLabel={t("sun")}
-        hour={hour} ends={[t("dawn"), t("dusk")]} hourText={hourText(hour, language)} onHour={(h) => { setMoved(true); setHour(h); }} onDrop={drop} />}
+    <Frame visit={{ ...visit, again: () => { setHour(START); setMoved(false); visit.again(); } }} kit={kit} begin={ui.begin} mapUrl={mapUrl} mock={mock} facts={facts} words={ui} who={guide.name}
+      scene={<Scene who={guide.theme} phase={phase} talking={visit.speaker as "guide" | null} label={`${ui.title}. ${ui.where}`} sunLabel={ui.sun}
+        hour={hour} ends={[ui.dawn, ui.dusk]} hourText={hourText(hour, ui)} onHour={(h) => { setMoved(true); setHour(h); }} onDrop={drop} />}
       actions={<>
+        {phase === "arrive" && <button onClick={() => { visit.voice.unlock(); go("ready"); }}>{words.common.skip}</button>}
         {phase === "ready" && <>
-          <button className={moved ? "" : "go"} onClick={() => { visit.voice.stop(); setMoved(true); setHour(hour >= 18 ? 6 : nearestSpoke(hour + 3)); }}>{t("move")}</button>
-          <button className={moved ? "go" : ""} onClick={drop}>{t("drop")}</button>
+          <button className={moved ? "" : "go"} onClick={() => { visit.voice.stop(); setMoved(true); setHour(hour >= 18 ? 6 : nearestSpoke(hour + 3)); }}>{ui.move}</button>
+          <button className={moved ? "go" : ""} onClick={drop}>{ui.drop}</button>
         </>}
-        {phase === "read" && choices(hour).map((h) => <button key={h} onClick={() => answer(h === hour)}>{hourText(h, language)}</button>)}
+        {phase === "read" && choices(hour).map((h) => <button key={h} onClick={() => answer(h === hour)}>{hourText(h, ui)}</button>)}
         {visit.asksNow && <>
-          <button onClick={() => visit.pick("turns")}>{t("turns")}</button>
-          <button onClick={() => visit.pick("yes")}>{t("yes")}</button>
-          <button onClick={() => visit.pick("colour")}>{t("colour")}</button>
+          <button onClick={() => visit.pick("turns")}>{ui.turns}</button>
+          <button onClick={() => visit.pick("yes")}>{ui.yes}</button>
+          <button onClick={() => visit.pick("colour")}>{ui.colour}</button>
         </>}
-        {phase === "why" && visit.solved && <button className="go" onClick={() => go("done")}>{COMMON.finish[language]}</button>}
+        {phase === "why" && visit.solved && <button className="go" onClick={() => go("done")}>{words.common.finish}</button>}
       </>} />
   );
 }

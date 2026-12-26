@@ -76,14 +76,11 @@ export const PLACES: Place[] = z.array(Place).parse([
   },
   {
     id: "konark", name: "Konark Sun Temple", city: "Konark, Odisha", doThis: "Move the sun", ready: true, mapsQuery: "Konark Sun Temple, Konark, Odisha",
-    languages: ["od-IN", "hi-IN", "en-IN"],
-    guide: {
-      name: "Madhav", role: "a stone carver in Odisha, today", is: "man", invented: true,
-      voices: { "od-IN": "prasanta_or_documentary", "hi-IN": "mahesh_hi_documentary", "en-IN": "sarang_en_narration" },
-    },
+    story: "You are a guide of today, standing with the visitor beside one of the stone wheels. In this game they can move the sun with a finger. If they ask about that, say it works only in our game.",
     reading: "The visitor has moved the sun and stopped it. You asked them what time the shadow on the wheel shows. Shadow on the left is morning, straight down is noon, and each wide spoke is three hours. You cannot see the shadow, so do not tell them the time or say if a time is right. End your reply by asking them again what time it shows.",
     question: "This wheel never turns, so how can it show the time?",
     answer: "The sun moves across the sky, so the shadow on the wheel moves too, and where the shadow falls shows the time. Saying only that there is a shadow, without saying that it moves or that the sun moves, is only partly right.",
+    reason: "that the sun moves, or that the shadow or dark line moves or changes place. \"Because of the shadow\" alone is false",
     facts: [
       { id: "built", text: "The temple was built in the 13th century by King Narasimhadeva I.", source: arts },
       { id: "chariot", text: "It was made to look like the Sun God's giant chariot, pulled by seven horses.", source: "https://asi.nic.in/pages/WorldHeritageKonarak" },

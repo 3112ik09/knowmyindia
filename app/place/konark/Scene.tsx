@@ -2,10 +2,11 @@
 // The Konark picture. Play.tsx says which moment it is, this file draws it and turns drags into hours.
 // One unit is one screen pixel. The temple and the wheel are drawn in their own units and scaled.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import Figure from "../../guide/Figure";
 import type { Hour, SceneProps } from "./scene-types";
 import "./scene.css";
 
-const INK = "#34102f", SALT = "#fff3dc", SEA = "#7fe8d6", RED = "#e5432d", LAMP = "#ffc83d", PEACH = "#ffd9a0", SKIN = "#9c5734";
+const INK = "#34102f", SALT = "#fff3dc", SEA = "#7fe8d6", RED = "#e5432d", LAMP = "#ffc83d", PEACH = "#ffd9a0";
 const PLUM = "#6b1d3f", WINE = "#8f2a48", ROSE = "#b8415a", CLAY = "#d98560", BRICK = "#c9533f";
 /** Before the first measure. */
 const FIRST = { w: 1440, h: 640 };
@@ -37,7 +38,7 @@ function layoutFor(w: number, h: number) {
   const top = phone ? mix(80, 108, tall) : 22;
   const sr = phone ? clamp(h * 0.05, 13, 20) : clamp(h * 0.042, 18, 28);
   const gap = phone ? 6 : 10, foot = phone ? 13 : 44;
-  // Room kept for Madhav beside the wheel. On a tall phone he stands in the free corner below the arc.
+  // Room kept for the guide beside the wheel. On a tall phone they stand in the free corner below the arc.
   const side = phone ? mix(100, 34, tall) : clamp(w * 0.17, 130, 250);
   const R = Math.max(40, Math.min((h - top - 2 * sr - gap - foot) / 2, (w - side - 4) / 2 - gap - 2 * sr));
   const A = R + gap + sr, reach = A + sr;
@@ -47,7 +48,7 @@ function layoutFor(w: number, h: number) {
   const base = cy + R, wall = cy + R * 0.27;
   const plinth = clamp((h - base) * 0.45, 9, 34);
   const right = cx + reach, feet = h - (phone ? mix(7, 16, tall) : 20);
-  // His head stays below the buttons, and on a tall phone below the sun too.
+  // The head stays below the buttons, and on a tall phone below the sun too.
   const roof = phone ? mix(110, cy + sr + 8, tall) : h * 0.3;
   const k = Math.min((feet - roof) / 134, (w - (tall && phone ? cx + R * 0.72 : right)) / 78, 2.7);
   const mx = phone ? Math.max(w - 45 * k, mix(Math.min((right + w) / 2 - 4 * k, w - 45 * k), 0, tall)) : Math.min(w - 48 * k, right + (w - right) * 0.5);
@@ -223,42 +224,6 @@ const Wall = memo(function Wall({ l }: { l: Layout }) {
   );
 });
 
-/** Madhav: bare chest, white beard, vermilion headcloth with a knot, a cloth on his shoulder, mallet and chisel. Feet at 0 0, about 124 tall. */
-const Madhav = memo(function Madhav({ talking }: { talking: boolean }) {
-  return (
-    <g className={talking ? "kk-talking" : undefined} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round">
-      <path d="M-9-28V-4M9-28V-4" stroke={INK} strokeWidth="12" /><path d="M-9-28V-4M9-28V-4" stroke={SKIN} strokeWidth="7.5" />
-      <path d="M-17-2h14M3-2h14" stroke={INK} strokeWidth="7" /><path d="M-17-2h14M3-2h14" stroke={SKIN} strokeWidth="3" />
-      <path d="M-17-42h34l3 27q-10 5-18-1l-2-6-2 6q-8 6-18 1z" fill={SALT} /><path d="M-19-19q9 4 17-1M2-20q9 5 17 1" fill="none" stroke={RED} strokeWidth="3" />
-      <g className="kk-body">
-        <path d="M-19-38q-3-38 19-40 22 2 19 40z" fill={SKIN} />
-        <path d="M-19-45h38v8h-38z" fill={RED} />
-        <path d="M-16-72q8-8 15-5L10-45H-3z" fill={SEA} /><path d="M-2-50h11" stroke={RED} strokeWidth="3" />
-        {/* chisel */}
-        <g className="kk-chisel">
-          <path d="M-31-32L-23-62" stroke={INK} strokeWidth="7.5" /><path d="M-31-32L-23-62" stroke="#3a99a0" strokeWidth="3" />
-          <path d="M-16-66Q-30-60-27-48" fill="none" strokeWidth="13" /><path d="M-16-66Q-30-60-27-48" fill="none" stroke={SKIN} strokeWidth="8.5" /><circle cx="-27" cy="-47" r="5.5" fill={SKIN} strokeWidth="2" />
-        </g>
-        <g className="kk-head">
-          <path d="M-20-104q-13-1-12 13 5-5 12-4z" fill={RED} />
-          <circle cy="-91" r="18.5" fill={SKIN} />
-          <path d="M-18-85q1 22 18 26 17-4 18-26-4 4-9 3-9-5-18 0-5 1-9-3z" fill={SALT} />
-          <path d="M-21-99q-3-25 21-26 24 1 21 26-21-8-42 0z" fill={RED} /><path d="M-20-101q18-14 34-17M-13-118q18 2 32 16" fill="none" stroke={PEACH} strokeWidth="3" />
-          <circle cx="-7" cy="-91" r="2.6" fill={INK} stroke="none" /><circle cx="7" cy="-91" r="2.6" fill={INK} stroke="none" />
-          <path d="M-12-97q4-3 8-1M4-98q4-2 8 1" fill="none" stroke={SALT} strokeWidth="2.6" /><path d="M-1-91q-3 6 2 6" fill="none" strokeWidth="1.8" />
-          <ellipse className="kk-mouth" cx="0" cy="-75" rx="4.5" ry="3.6" fill={INK} stroke="none" />
-        </g>
-        {/* mallet */}
-        <g className="kk-mallet">
-          <path d="M27-44L29-76" stroke={INK} strokeWidth="8" /><path d="M27-44L29-76" stroke={PEACH} strokeWidth="3.5" />
-          <path d="M18-90l23 2-1 15-23-2z" fill={CLAY} />
-          <path d="M16-66Q34-60 28-52" fill="none" strokeWidth="13" /><path d="M16-66Q34-60 28-52" fill="none" stroke={SKIN} strokeWidth="8.5" /><circle cx="27.5" cy="-51" r="5.5" fill={SKIN} strokeWidth="2" />
-        </g>
-      </g>
-    </g>
-  );
-});
-
 const Sun = ({ r, fill }: { r: number; fill: string }) => (
   <g stroke={INK} strokeWidth={r > 22 ? 4 : 2.8} strokeLinejoin="round">
     <path fill={fill} d={`${range(24).map((i) => { const a = (i * Math.PI) / 12, q = i % 2 ? r * 0.8 : r * 1.08; return `${i ? "L" : "M"}${round(Math.cos(a) * q)} ${round(Math.sin(a) * q)}`; }).join("")}Z`} />
@@ -281,7 +246,7 @@ function Reading({ l, hour, text }: { l: Layout; hour: Hour; text: string }) {
   const W = round(wide + size * 1.1), H = round(size * 1.7), d = sunDir(hour);
   // Beside the tip when the shadow lies flat, so the tip stays in view.
   const y = round(clamp(l.cy - d.y * l.R * 1.02 + Math.abs(d.x) * H * (hour > 16.5 ? -0.95 : 0.95), H / 2 + 6, l.h - H / 2 - 5));
-  // Never over Madhav's face.
+  // Never over the guide's face.
   const right = y + H / 2 > l.feet - 126 * l.k ? l.mx - 35 * l.k : l.w - 6;
   const x = round(Math.max(W / 2 + 6, Math.min(l.cx - d.x * l.R * 1.04, right - W / 2)));
   return (
@@ -311,7 +276,7 @@ function useGlide(goal: Hour) {
   return shown;
 }
 
-export default function Scene({ phase, talking, label, sunLabel, hour, ends, hourText, onHour, onDrop }: SceneProps) {
+export default function Scene({ who, phase, talking, label, sunLabel, hour, ends, hourText, onHour, onDrop }: SceneProps) {
   const svg = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState(FIRST);
   const l = useMemo(() => layoutFor(size.w, size.h), [size]);
@@ -336,7 +301,7 @@ export default function Scene({ phase, talking, label, sunLabel, hour, ends, hou
   // A drag that belongs to an earlier moment must not drop the sun in this one.
   useEffect(() => () => { drag.current = null; }, [phase]);
 
-  const ready = phase === "ready", why = phase === "why", far = phase === "waiting" || phase === "done";
+  const ready = phase === "ready", why = phase === "why", far = phase === "waiting" || phase === "arrive" || phase === "done";
 
   const hourAt = (e: PointerEvent) => {
     const box = svg.current!.getBoundingClientRect(), x = e.clientX - box.left - l.cx, y = l.cy - (e.clientY - box.top);
@@ -370,7 +335,7 @@ export default function Scene({ phase, talking, label, sunLabel, hour, ends, hou
   const badge = l.phone ? (R < 80 ? 10 : 12.5) : 21, line = l.phone ? 2.5 : 4;
   const arc = `M${round(cx + A)} ${cy}A${A} ${A} 0 0 0 ${round(cx - A)} ${cy}`;
   const talk = talking === "guide";
-  const sky = phase === "waiting" ? "#ffdcbd" : phase === "done" ? "#ffe2bd" : day.sky;
+  const sky = phase === "waiting" || phase === "arrive" ? "#ffdcbd" : phase === "done" ? "#ffe2bd" : day.sky;
 
   return (
     <svg ref={svg} className="kk-scene" viewBox={`0 0 ${l.w} ${l.h}`} preserveAspectRatio="xMidYMax slice" role="group" aria-label={label}>
@@ -378,7 +343,7 @@ export default function Scene({ phase, talking, label, sunLabel, hour, ends, hou
       {far ? (
         <g key="far" className="kk-far" style={{ transformOrigin: `${l.tx}px ${l.ground}px` }} aria-hidden="true">
           <TempleView l={l} done={phase === "done"} />
-          <g transform={`translate(${l.fx} ${round(l.h - (l.phone ? 6 : 16))}) scale(${round(clamp(l.tk * 1.35, 0.6, 1.4))})`}><Madhav talking={talk} /></g>
+          <g transform={`translate(${l.fx} ${round(l.h - (l.phone ? 6 : 16))}) scale(${round(l.phone ? clamp(l.h / 480, 0.6, 1.15) : clamp(l.tk * 1.35, 0.6, 1.9))})`}><Figure who={who} talking={talk} /></g>
         </g>
       ) : (
         <g key="near" className="kk-near" style={{ transformOrigin: `${cx}px ${l.base}px` }}>
@@ -410,7 +375,7 @@ export default function Scene({ phase, talking, label, sunLabel, hour, ends, hou
               </g>
             ))}
             <ellipse cx={l.mx} cy={l.feet} rx={round(27 * l.k)} ry={round(4.5 * l.k)} fill={PLUM} />
-            <g transform={`translate(${l.mx} ${l.feet}) scale(${l.k})`}><Madhav talking={talk} /></g>
+            <g transform={`translate(${l.mx} ${l.feet}) scale(${l.k})`}><Figure who={who} talking={talk} /></g>
           </g>
           {ready ? (
             <g className="kk-sun" role="slider" tabIndex={0} aria-label={sunLabel} aria-valuemin={6} aria-valuemax={18} aria-valuenow={round(goal)} aria-valuetext={hourText}
