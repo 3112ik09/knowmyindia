@@ -21,6 +21,12 @@ export default function Start({ cards, ready }: { cards: Card[]; ready: Language
   const v = useVoice({ place: "map", want: "nothing", onClap() {}, onSpeechStart() {}, onSpeech() {}, onSpeechFailed() {} });
   const stop = () => timers.current.forEach(clearTimeout);
   useEffect(() => stop, []);
+  // With many guides the small row scrolls sideways, so the chosen one is brought into view.
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = row.current, card = box?.querySelector("[aria-pressed=true]");
+    if (box && card) { const a = card.getBoundingClientRect(), b = box.getBoundingClientRect(); box.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; }
+  }, [chosen]);
   useEffect(() => { document.documentElement.lang = chosen?.tag ?? "en"; if (chosen) document.title = chosen.title; }, [chosen]);
 
   function choose(c: Card) {
@@ -49,7 +55,7 @@ export default function Start({ cards, ready }: { cards: Card[]; ready: Language
         </section>
       )}
       {/* Nobody has chosen a language yet, so the name of this group is said in all of them. */}
-      <div className="st-cards" role="group" aria-label={chosen ? chosen.start.choose : cards.map((c) => c.start.choose).join(". ")}>
+      <div ref={row} className="st-cards" role="group" aria-label={chosen ? chosen.start.choose : cards.map((c) => c.start.choose).join(". ")}>
         {cards.map((c) => (
           <button key={c.tag} lang={c.tag} data-theme={c.theme} aria-pressed={c === chosen} aria-label={`${c.own}, ${c.name}`} onClick={() => choose(c)}>
             <svg viewBox="-46 -128 92 134" aria-hidden="true"><path d="M-40 6V-78Q-40-124 0-124Q40-124 40-78V6z" fill="var(--ground)" stroke="#34102f" strokeWidth="3" /><Figure who={c.theme} /></svg>

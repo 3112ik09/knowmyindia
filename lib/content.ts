@@ -4,6 +4,12 @@ import hi from "@/content/hi.json";
 import ta from "@/content/ta.json";
 import te from "@/content/te.json";
 import kn from "@/content/kn.json";
+import mr from "@/content/mr.json";
+import bn from "@/content/bn.json";
+import gu from "@/content/gu.json";
+import ml from "@/content/ml.json";
+import pa from "@/content/pa.json";
+import or from "@/content/or.json";
 import hello from "@/content/hello.json";
 import { fixedLines, type Fixed } from "./fixed";
 import { GUIDES, type Guide } from "./guides";
@@ -11,7 +17,7 @@ import type { Language } from "./languages";
 import type { SignedLine } from "./story";
 
 export type Content = typeof en;
-export const CONTENT: Partial<Record<Language, Content>> = { "hi-IN": hi, "en-IN": en, "ta-IN": ta, "te-IN": te, "kn-IN": kn };
+export const CONTENT: Partial<Record<Language, Content>> = { "hi-IN": hi, "en-IN": en, "ta-IN": ta, "te-IN": te, "kn-IN": kn, "mr-IN": mr, "bn-IN": bn, "gu-IN": gu, "ml-IN": ml, "pa-IN": pa, "od-IN": or };
 export const HELLO: Partial<Record<Language, { guide: string; text: string }>> = hello;
 
 /** A language nobody has read yet is shown only while we work on it, never on the public site. */

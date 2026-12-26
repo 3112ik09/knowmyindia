@@ -6,7 +6,7 @@ import { fixedLines } from "../lib/fixed.ts";
 import { GUIDES } from "../lib/guides.ts";
 import { LANGUAGES } from "../lib/languages.ts";
 import { speak, think } from "../lib/sarvam.ts";
-env.loadEnvConfig(process.cwd(), true, { info() {}, error: console.error });
+env.loadEnvConfig(process.env.KMI_ROOT ?? process.cwd(), true, { info() {}, error: console.error });
 
 const HELLO = "content/hello.json", HELLO_SECONDS = 6, LINE_SECONDS = 10;
 const hello = existsSync(HELLO) ? JSON.parse(readFileSync(HELLO, "utf8")) : {};

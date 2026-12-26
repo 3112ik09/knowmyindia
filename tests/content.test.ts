@@ -20,7 +20,8 @@ test("every language has every word that English has, and nothing is empty", () 
   }
 });
 test("no other script appears in a guide's words", () => {
-  const letters: Partial<Record<Language, RegExp>> = { "hi-IN": /\p{Script=Devanagari}/u, "en-IN": /[A-Za-z]/, "ta-IN": /\p{Script=Tamil}/u, "te-IN": /\p{Script=Telugu}/u, "kn-IN": /\p{Script=Kannada}/u };
+  const letters: Partial<Record<Language, RegExp>> = { "hi-IN": /\p{Script=Devanagari}/u, "en-IN": /[A-Za-z]/, "ta-IN": /\p{Script=Tamil}/u, "te-IN": /\p{Script=Telugu}/u, "kn-IN": /\p{Script=Kannada}/u,
+    "mr-IN": /\p{Script=Devanagari}/u, "bn-IN": /\p{Script=Bengali}/u, "gu-IN": /\p{Script=Gujarati}/u, "ml-IN": /\p{Script=Malayalam}/u, "pa-IN": /\p{Script=Gurmukhi}/u, "od-IN": /\p{Script=Oriya}/u };
   for (const l of languages) {
     for (const [k, v] of flat({ ...CONTENT[l], checked: "", hello: HELLO[l]!.text }).filter(([k]) => !k.endsWith("/heard/reason") && !k.endsWith("/heard/near"))) for (const c of String(v).replace(/\{(guide|n)\}/g, "").match(/\p{L}/gu) ?? []) expect(c, `${l} ${k}: ${v}`).toMatch(letters[l]!);
   }

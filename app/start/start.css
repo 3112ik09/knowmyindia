@@ -1,23 +1,26 @@
-.st { max-width: none; min-height: 100dvh; margin: 0; padding: calc(var(--edge) + 16px); display: flex; flex-direction: column; justify-content: center; gap: 18px; background: var(--ground); color: var(--salt) }
+.st { --pad: calc(var(--edge) + 16px); max-width: none; min-height: 100dvh; margin: 0; padding: var(--pad); display: flex; flex-direction: column; justify-content: center; gap: 18px; background: var(--ground); color: var(--salt) }
 .st:not([data-theme]) { background: var(--ink) }
-.st-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px }
-.st-cards button { flex: 0 1 min(250px, calc(50% - 8px)); display: grid; justify-items: center; gap: 4px; padding: 14px 12px 10px; border: 3px solid var(--ink); border-radius: 12px; background: var(--salt); color: var(--ink); font-size: 27px; line-height: 1.3; touch-action: manipulation }
-.st-cards svg { width: 100%; max-height: 40dvh }
+/* --cols and --rows follow the number of cards, because languages open one by one. The drawings shrink so that all rows fit on the first screen. */
+.st-cards { --gap: 16px; --cols: 5; --rows: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); width: 100%; max-width: calc(var(--cols) * 250px + (var(--cols) - 1) * var(--gap)); margin-inline: auto }
+.st-cards:has(> :nth-child(6)) { --cols: 3; --rows: 2 } .st-cards:has(> :nth-child(7)) { --cols: 4 } .st-cards:has(> :nth-child(9)) { --cols: 5 } .st-cards:has(> :nth-child(11)) { --cols: 6 }
+@media (max-aspect-ratio: 1/1) { .st-cards, .st-cards:has(> :nth-child(6)) { --cols: 2; --rows: 3 } .st-cards:has(> :nth-child(7)) { --cols: 3 } .st-cards:has(> :nth-child(10)) { --rows: 4 } .st-cards:has(> :nth-child(9)), .st-cards:has(> :nth-child(11)) { --cols: 3 } }
+.st-cards button { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols) - .1px); display: grid; justify-items: center; gap: 4px; padding: 14px 12px 10px; border: 3px solid var(--ink); border-radius: 12px; background: var(--salt); color: var(--ink); font-size: 27px; line-height: 1.3; touch-action: manipulation }
+.st-cards svg { width: 100%; height: auto; max-height: max(60px, calc((100dvh - 2 * var(--pad) - (var(--rows) - 1) * var(--gap)) / var(--rows) - 72px)) }
 .st-cards button:hover, .st-cards button:focus-visible { background: var(--accent) }
 /* a guide is chosen: they stand in front, and the others wait in a small row */
-.st[data-chosen=true] .st-cards button { flex: 0 1 112px; padding: 6px 8px 4px; font-size: 18px } .st[data-chosen=true] .st-cards svg { height: 74px }
+.st[data-chosen=true] .st-cards { max-width: none } .st[data-chosen=true] .st-cards button { flex: 0 1 112px; padding: 6px 8px 4px; font-size: 18px } .st[data-chosen=true] .st-cards svg { height: 74px }
 .st[data-chosen=true] .st-cards button[aria-pressed=true] { background: var(--ink); color: var(--salt); border-color: var(--salt) }
 .st-stage { flex: 1; display: grid; grid-template-rows: auto minmax(180px, 1fr) auto; justify-items: center; text-align: center }
 .st h1 { font-size: clamp(34px, 9vw, 72px) }
-.st-guide { width: 100%; height: 100%; max-height: 460px; overflow: visible; transform-origin: 50% 100% }
+.st-guide { width: 100%; height: 100%; max-height: 460px; contain: size; overflow: visible; transform-origin: 50% 100% }
 .st-say { position: relative; width: min(100%, 560px); padding: 14px 18px; background: var(--salt); color: var(--ink); border: 3px solid var(--ink); border-radius: 12px; display: grid; justify-items: center; gap: 12px }
 .st-line { margin: 0; font-size: clamp(20px, 5.400vw, 26px); font-weight: 600; line-height: 1.4; min-height: 2.800em; display: grid; align-content: center }
 .st-note { margin: 0; font-size: 14px; line-height: 1.4 }
-@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+@media (min-width: 900px) and (min-aspect-ratio: 1/1), (min-aspect-ratio: 3/2) {
   .st[data-chosen=true] .st-stage { grid-template: "guide title" 1fr "guide say" auto "guide ." 1fr / minmax(0, 1fr) minmax(0, 1.100fr); column-gap: 40px; justify-items: start; text-align: left; width: min(100%, 1120px); margin: 0 auto }
   .st h1 { grid-area: title; align-self: end; margin-bottom: 20px } .st-guide { grid-area: guide; align-self: end; max-height: 66vh } .st-say { grid-area: say; justify-items: start; padding: 20px 26px }
 }
-@media (max-height: 700px) { .st[data-chosen=true] .st-cards svg { height: 48px } .st { gap: 10px; padding: calc(var(--edge) + 8px) } .st-say { padding: 8px 12px; gap: 8px } .st .go { min-height: 50px } }
+@media (max-height: 700px) { .st[data-chosen=true] .st-cards svg { height: 48px } .st { gap: 10px; --pad: calc(var(--edge) + 8px) } .st-say { padding: 8px 12px; gap: 8px } .st .go { min-height: 50px } }
 @media (prefers-reduced-motion: no-preference) {
   .st-forward { animation: st-forward .45s ease-out }
   .st-cards button:not([aria-pressed=true]):active { transform: scale(.97) }
@@ -26,11 +29,24 @@
 .st[data-settling=true] .st-stage { pointer-events: none }
 .st-say :focus-visible { outline-color: #0a7d8c } .st-cards :focus-visible { outline: 4px solid var(--salt); outline-offset: 3px }
 /* short phones */
-@media (max-height: 700px) and (max-aspect-ratio: 1/1) { .st[data-chosen=true] .st-stage { grid-template-rows: auto minmax(120px, 1fr) auto } .st[data-chosen=true] .st-cards button { padding: 3px 8px 1px; font-size: 16px; flex-basis: 96px } .st[data-chosen=true] .st-cards svg { height: 36px } .st h1 { font-size: 28px } .st-guide { max-height: 34dvh } .st-line { font-size: 18px } .st-note { font-size: 13px } .st { padding-block: calc(var(--edge) + 6px) } }
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) { .st[data-chosen=true] .st-stage { grid-template-rows: auto minmax(120px, 1fr) auto } .st[data-chosen=true] .st-cards button { padding: 3px 8px 1px; font-size: 16px; flex-basis: 96px } .st[data-chosen=true] .st-cards svg { height: 36px } .st h1 { font-size: 28px } .st-guide { max-height: 34dvh } .st-line { font-size: 18px } .st-note { font-size: 13px } .st { --pad: calc(var(--edge) + 6px) } }
 /* four guides or more stay in one row on a phone */
-@media (max-width: 600px) { .st[data-chosen=true] .st-cards { flex-wrap: nowrap; gap: 8px; width: 100% } .st[data-chosen=true] .st-cards button { flex: 1 1 0; font-size: 15px; padding-inline: 4px } .st[data-chosen=true] .st-cards svg { height: 56px } }
+@media (max-width: 600px) { .st[data-chosen=true] .st-cards { --gap: 8px; flex-wrap: nowrap } .st[data-chosen=true] .st-cards button { flex: 1 1 0; font-size: 15px; padding-inline: 4px } .st[data-chosen=true] .st-cards svg { height: 56px } }
 @media (max-width: 600px) and (max-height: 700px) { .st[data-chosen=true] .st-cards svg { height: 36px } }
 /* Tamil words are long, and Telugu letters reach far below the line */
 .st:lang(ta) h1 { font-size: clamp(26px, 7.4vw, 54px) } .st:lang(ta) .go { font-size: 21px; padding-inline: 20px } .st:is(:lang(te), :lang(kn)) .st-line { line-height: 1.6 }
-/* five guides fit on the first screen of a short phone */
-@media (max-width: 600px) and (max-height: 780px) { .st:not([data-chosen=true]) .st-cards { gap: 10px } .st:not([data-chosen=true]) .st-cards button { flex-basis: calc(33.3% - 7px); padding: 10px 6px 6px; font-size: 21px } }
+/* so are Malayalam words, and Malayalam, Odia, Bengali and Gurmukhi letters are tall or reach low */
+.st:lang(ml) h1 { font-size: clamp(28px, 7.8vw, 56px) } .st:lang(ml) .go { font-size: 21px; padding-inline: 20px } .st:is(:lang(ml), :lang(or), :lang(bn), :lang(pa), :lang(gu)) h1 { line-height: 1.2 } .st:is(:lang(ml), :lang(or), :lang(bn), :lang(pa)) .st-line { line-height: 1.5 }
+@media (min-aspect-ratio: 1/1) and (max-height: 700px) { .st[data-chosen=true]:not(:lang(en)) h1 { font-size: min(5vw, 7.5vh); margin-bottom: 10px } }
+/* phones held sideways */
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) { .st { --pad: calc(var(--edge) + 4px) } .st .st-cards button { padding: 4px 4px 1px; font-size: 18px } .st[data-chosen=true] .st-cards svg { height: 40px } .st[data-chosen=true] h1 { margin-bottom: 6px; font-size: 7.5vh } .st .st-line { font-size: 18px; min-height: 0 } .st .go { min-height: 46px; font-size: 19px } .st-note { font-size: 13px } }
+/* small cards on phones */
+@media (max-width: 600px) { .st:not([data-chosen=true]) .st-cards { --gap: 10px } .st:not([data-chosen=true]) .st-cards:has(> :nth-child(7)) button { padding: 10px 4px 4px; font-size: 20px } }
+@media (max-width: 600px) and (max-height: 780px) { .st { --pad: calc(var(--edge) + 6px) } .st:not([data-chosen=true]) .st-cards { --cols: 3; --gap: 8px } .st:not([data-chosen=true]) .st-cards button { padding: 6px 4px 2px; font-size: 20px } .st:not([data-chosen=true]) .st-cards:not(:has(> :nth-child(7))) { --rows: 2 } .st:not([data-chosen=true]) .st-cards svg { max-height: max(60px, calc((100dvh - 2 * var(--pad) - (var(--rows) - 1) * var(--gap)) / var(--rows) - 52px)) } }
+/* six guides or more wait in one row. It scrolls sideways where they do not fit, and the frame cuts the last one, so it is clear that there are more */
+.st[data-chosen=true] .st-cards:has(> :nth-child(6)) { --gap: 10px; flex: none; flex-wrap: nowrap; justify-content: flex-start; width: auto; margin: -8px calc(var(--edge) - var(--pad)); padding: 8px calc(var(--pad) - var(--edge)); scroll-padding-inline: 60px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none }
+.st[data-chosen=true] .st-cards:has(> :nth-child(6)) button { flex: 1 0 96px; min-width: max-content; max-width: 112px; padding-inline: 5px }
+.st[data-chosen=true] .st-cards:has(> :nth-child(6)) svg { width: 0; min-width: 100% }
+.st[data-chosen=true] .st-cards > :first-child { margin-left: auto } .st[data-chosen=true] .st-cards > :last-child { margin-right: auto }
+@media (max-width: 600px) { .st[data-chosen=true] .st-cards:has(> :nth-child(6)) { --gap: 8px } .st[data-chosen=true] .st-cards:has(> :nth-child(6)) button { flex-basis: 66px } }
+@media (prefers-reduced-motion: no-preference) { .st-cards { scroll-behavior: smooth } }
