@@ -8,7 +8,7 @@ import { useVoice } from "@/lib/voice/useVoice";
 import Figure, { type Pose } from "../guide/Figure";
 import "./start.css";
 
-type Card = { language: Language; tag: string; own: string; name: string; theme: string; title: string; start: { choose: string; go: string; invented: string }; hello: LineOf };
+export type Card = { language: Language; tag: string; own: string; name: string; theme: string; title: string; start: { choose: string; go: string; invented: string }; hello: LineOf };
 /** The bow, in milliseconds after the tap. They speak at the end. */
 const BOW: [number, Pose][] = [[350, "palms"], [800, "bow"], [1450, "palms"]], SPEAK = 1950;
 
