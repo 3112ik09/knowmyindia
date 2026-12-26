@@ -71,6 +71,7 @@ a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm
   .mm-guide > svg { left: 10px; bottom: 100%; width: 150px; height: 27vh } .mm-words { font-size: clamp(20px, 1.700vw, 25px) }
   .mm-fit { margin: calc(var(--edge) + 4px); justify-items: end } .mm-stage { margin-right: 3vw }
   .mm-place { --x: var(--wx); --y: var(--wy); --w: calc(255 * var(--u)) } .mm-stage { --x: var(--wx); --y: var(--wy) }
+  .mm-place[href*="/taj-mahal?"] { --w: calc(236 * var(--u)) }
   .mm-name strong { font-size: 18px; padding-inline: 12px } .mm-name > span { font-size: 17px }
   .mm-stamp { width: 62px; height: 62px; font-size: 13px }
   .mm-place[href*="/golconda?"] .mm-stamp { left: -26px }

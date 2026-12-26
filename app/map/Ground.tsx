@@ -41,7 +41,7 @@ function Compass({ x, y, k = 1, north, size }: { x: number; y: number; k?: numbe
   );
 }
 
-export default function Ground({ north }: { north: string }) {
+export default function Ground({ north, places }: { north: string; places: string[] }) {
   return (
     <svg className="mm-ground" viewBox={`0 0 ${MAP.w} ${MAP.h}`} aria-hidden="true" focusable="false">
       <defs>
@@ -66,10 +66,10 @@ export default function Ground({ north }: { north: string }) {
 
       {(["tall", "wide"] as const).map((l) => (
         <g key={l} className={`mm-${l}`} fill="none" strokeLinecap="round">
-          {Object.entries(THREADS).map(([id, t]) => <g key={id}><path d={t[l]} stroke={INK} strokeWidth="11" /><path d={t[l]} stroke={PEACH} strokeWidth="4.5" strokeDasharray="1 11" /></g>)}
+          {Object.entries(THREADS).filter(([id]) => places.includes(id)).map(([id, t]) => <g key={id}><path d={t[l]} stroke={INK} strokeWidth="11" /><path d={t[l]} stroke={PEACH} strokeWidth="4.5" strokeDasharray="1 11" /></g>)}
         </g>
       ))}
-      {Object.entries(SPOTS).map(([id, [x, y]]) => <circle key={id} cx={x} cy={y} r="11" fill={RED} stroke={INK} strokeWidth="6" />)}
+      {Object.entries(SPOTS).filter(([id]) => places.includes(id)).map(([id, [x, y]]) => <circle key={id} cx={x} cy={y} r="11" fill={RED} stroke={INK} strokeWidth="6" />)}
     </svg>
   );
 }

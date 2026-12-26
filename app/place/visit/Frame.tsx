@@ -16,6 +16,8 @@ type Props = {
   begin: string;
   who: string;           // the name of the person speaking
   doing?: string;        // shown instead of a line while a sound travels
+  /** Keeps the room of the reply box while `doing` is shown, so that the picture stays the same size. */
+  hold?: boolean;
   scene: ReactNode;
   actions: ReactNode;    // the buttons for this moment
   facts: (Fact & { local?: string })[];
@@ -35,7 +37,9 @@ function Stamp({ text }: { text: string }) {
       words.style.fontSize = "";
       // Three lines need more room at the corners of the circle than two.
       const room = ring.clientWidth * (words.offsetHeight > ring.clientHeight * 0.5 ? 0.72 : 0.84);
-      if (words.offsetWidth > room) words.style.fontSize = `${room / words.offsetWidth}em`;
+      // And a tall block of short words must still end inside the circle.
+      const k = Math.min(1, room / words.offsetWidth, (ring.clientWidth * 0.98) / Math.hypot(words.offsetWidth, words.offsetHeight));
+      if (k < 1) words.style.fontSize = `${k}em`;
     };
     fit(); document.fonts?.ready.then(fit); window.addEventListener("resize", fit);
     return () => { on = false; window.removeEventListener("resize", fit); };
@@ -43,7 +47,7 @@ function Stamp({ text }: { text: string }) {
   return <p className="stamp"><span ref={el}>{text}</span></p>;
 }
 
-export default function Frame({ visit, kit, words, begin, who, doing, scene, actions, facts, mapUrl, mock }: Props) {
+export default function Frame({ visit, kit, words, begin, who, doing, hold, scene, actions, facts, mapUrl, mock }: Props) {
   const { phase, voice: v, status } = visit;
   const { guide, words: { common } } = kit, t = (k: keyof typeof common) => common[k], map = `/map?lang=${guide.tag}`;
   const said = status === "hearing" ? t("hearing") : status === "thinking" ? t("thinking") : visit.note || doing || visit.line?.text || "";
@@ -84,8 +88,8 @@ export default function Frame({ visit, kit, words, begin, who, doing, scene, act
           <>
             <div className="words"><p className="who">{doing ? "\u00a0" : who}</p><p className="line" aria-live="polite">{said}</p></div>
             <div className="acts">{actions}</div>
-            {!doing && (
-              <form className="reply" onSubmit={(e) => { e.preventDefault(); v.unlock(); visit.ask(visit.text); }}>
+            {(!doing || hold) && (
+              <form className="reply" inert={!!doing} style={doing ? { visibility: "hidden" } : undefined} onSubmit={(e) => { e.preventDefault(); v.unlock(); visit.ask(visit.text); }}>
                 {v.state === "hearing" ? <button type="button" className="mic on" onClick={v.finishSpeech}>{t("stopSpeak")}</button>
                   : v.mic === "on" ? <button type="button" className="mic on" aria-pressed="true" onClick={v.closeMic}>{t("micOn")}</button>
                   : v.mic === "refused" ? null

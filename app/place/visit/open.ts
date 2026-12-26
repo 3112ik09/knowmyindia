@@ -18,7 +18,7 @@ export async function titleOf(id: StoryId, search: Search): Promise<Metadata> {
 export async function openPlace(id: StoryId, shown: string[], search: Search) {
   const language = await chosenLanguage(search);
   if (!language) redirect(`/?place=${id}`);
-  if (!open(findPlace(id)!, language)) redirect("/map");
+  if (!open(findPlace(id)!, language)) redirect(`/map?lang=${kitFor(language).guide.tag}`);
   const kit = kitFor(language), place = findPlace(id)!, words = kit.words[id].facts as Record<string, string>;
   return { kit, facts: place.facts.filter((f) => shown.includes(f.id)).map((f) => ({ ...f, local: words[f.id] })), mapUrl: mapsLink(place), mock: isMock() };
 }

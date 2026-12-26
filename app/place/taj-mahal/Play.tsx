@@ -24,7 +24,7 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
     want: (p) => (p === "shake" ? "nothing" : "talk"),
     onWords: (words): boolean => { const way = choosing(visit.phaseNow.current) ? readLean(words) : null; if (way) stand(way); return !!way; },
   });
-  const { phase, go } = visit;
+  const { phase, go } = visit, falling = phase === "shake" || phase === "safe";
 
   /** The towers take this lean, the table shakes, and then we see where they land. */
   function stand(way: Lean) {
@@ -38,11 +38,12 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
 
   return (
     <Frame visit={visit} kit={kit} begin={ui.begin} mapUrl={mapUrl} mock={mock} facts={facts} words={ui} who={guide.name}
-      doing={phase === "shake" ? ui.shake : undefined}
+      doing={phase === "shake" ? ui.shake : undefined} hold
       scene={<Scene guide={guide.theme} phase={phase} talking={visit.speaker as "guide" | null} label={`${ui.title}. ${ui.where}`} lean={lean} />}
       actions={<>
         {phase === "arrive" && <button onClick={() => { visit.voice.unlock(); void go("greet"); }}>{all.common.skip}</button>}
-        {choosing(phase) && (["in", "straight", "out"] as const).map((way) => <button key={way} className="go tj-way" onClick={() => stand(way)}>{ui[way]}</button>)}
+        {/* Unseen until the towers have landed: if the picture changed its size, the real Taj would seem to move. */}
+        {(choosing(phase) || falling) && (["in", "straight", "out"] as const).map((way) => <button key={way} className="go tj-way" disabled={falling} style={falling ? { visibility: "hidden" } : undefined} onClick={() => stand(way)}>{ui[way]}</button>)}
         {visit.asksNow && <>
           <button onClick={() => visit.pick("hint")}>{ui.strong}</button>
           <button onClick={() => visit.pick("yes")}>{ui.yes}</button>
