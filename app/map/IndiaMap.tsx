@@ -65,6 +65,9 @@ export default function IndiaMap({ kit, places, children }: { kit: Kit; places: 
     if (offered && document.documentElement.scrollHeight > innerHeight + 4) document.querySelector(".mm-place[data-offered=true]")?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [offered]);
 
+  // A note covers the suggestion, so it goes away again, as it does at a place.
+  useEffect(() => { if (!note) return; const x = setTimeout(() => setNote(""), 4500); return () => clearTimeout(x); }, [note]);
+
   const quiet = () => { asking.current?.abort(); setThinking(false); v.cancel(); v.unlock(); };
   function travel(id: string) {
     if (going) return;
@@ -121,7 +124,7 @@ export default function IndiaMap({ kit, places, children }: { kit: Kit; places: 
               <Link key={p.id} href={`/place/${p.id}?lang=${guide.tag}`} prefetch className="mm-place" data-offered={p.id === offered} style={at(p.id)} onClick={(e) => tapped(e, p.id)}>
                 <Monument id={p.id} lit={stamped} />
                 <span className="mm-name"><strong>{p.name}</strong>{" "}<span>{p.doThis}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.500L8.500 6 3 10.500" /></svg></span></span>
-                {stamped && <span className="mm-stamp"><svg viewBox="0 0 24 14" aria-hidden="true"><path d="M4 7l6 5L20 2" /></svg>{words.map.stamped}</span>}
+                {stamped && <span className="mm-stamp"><svg viewBox="0 0 24 14" aria-hidden="true"><path d="M4 7l6 5L20 2" /></svg><span>{words.map.stamped}</span></span>}
               </Link>
             );
           })}
@@ -132,7 +135,7 @@ export default function IndiaMap({ kit, places, children }: { kit: Kit; places: 
         <div>
           <p className="mm-words" aria-live="polite">{v.state === "hearing" ? t.hearing : thinking || v.state === "thinking" ? t.thinking : note || line?.text}</p>
           {v.mic === "refused" && <p className="mm-refused">{words.map.micNo}</p>}
-          <div className="mm-acts" data-settling={settling}>
+          <div className="mm-acts" data-settling={settling} onKeyDown={(e) => { if (e.repeat && e.key === "Enter") e.preventDefault(); }}>
             {offered && <><button className="go" onClick={() => travel(offered)}>{words.map.yes}</button><button onClick={() => { quiet(); next(); }}>{words.map.no}</button></>}
             {v.state === "hearing" ? <button className="mic on" onClick={v.finishSpeech}>{t.stopSpeak}</button>
               : v.mic === "on" ? <button className="mic on" aria-pressed="true" onClick={v.closeMic}>{t.micOn}</button>

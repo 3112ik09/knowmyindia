@@ -19,6 +19,7 @@ export type SceneProps = {
   talking: "guide" | "second" | null;
   label: string;      // description for screen readers
   domeLabel: string;  // name of the tappable dome
+  seconds: string;    // "{n} s", for the counter that climbs with the sound
   onDome: () => void; // the dome was tapped. Only offered in "fail"
   onScattered: () => void;
   onLit: () => void;

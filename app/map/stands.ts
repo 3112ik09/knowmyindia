@@ -4,10 +4,10 @@ import { SPOTS } from "@/lib/india-outline";
 export const STAND: Record<string, { tall: [number, number]; wide: [number, number] }> = {
   "hawa-mahal": { tall: [752, 85], wide: [625, 238] },
   daulatabad: { tall: [462, 452], wide: [372, 535] },
-  golconda: { tall: [768, 1490], wide: [560, 1000] },
-  "gol-gumbaz": { tall: [222, 1505], wide: [-28, 850] },
-  hampi: { tall: [160, 1072], wide: [215, 1035] },
-  konark: { tall: [664, 968], wide: [762, 742] },
+  golconda: { tall: [800, 1490], wide: [560, 1000] },
+  "gol-gumbaz": { tall: [205, 1520], wide: [-28, 850] },
+  hampi: { tall: [130, 1110], wide: [215, 1035] },
+  konark: { tall: [690, 900], wide: [762, 742] },
 };
 /** The thread from the real spot to the drawing. It leaves the spot and ends under or behind the drawing. */
 export const THREADS: Record<string, { tall: string; wide: string }> = {

@@ -38,7 +38,7 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
       words={{ ...ui, mic: claps(phase) ? ui.micClap : undefined }}
       who={visit.line?.who === "second" && !visit.status ? ui.runner : guide.name}
       doing={phase === "clapRoad" ? ui.scatter : phase === "clapDome" ? ui.climbing : undefined}
-      scene={<Scene who={guide.theme} phase={phase} talking={visit.speaker as "guide" | "second" | null} label={`${ui.title}. ${ui.where}`} domeLabel={ui.goDome}
+      scene={<Scene who={guide.theme} phase={phase} talking={visit.speaker as "guide" | "second" | null} label={`${ui.title}. ${ui.where}`} domeLabel={ui.goDome} seconds={ui.seconds}
         onDome={() => { visit.voice.unlock(); go("dome"); }} onScattered={() => go("fail")} onLit={() => go("top")} />}
       actions={<>
         {(phase === "arrive" || phase === "imagine") && <button onClick={() => { visit.voice.unlock(); go(phase === "arrive" ? "imagine" : "messenger"); }}>{words.common.skip}</button>}

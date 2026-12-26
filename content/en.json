@@ -110,6 +110,7 @@
       "begin": "Go to Golconda",
       "clap": "Clap!",
       "goDome": "Go under the dome",
+      "seconds": "{n} s",
       "climbing": "Listen... it is climbing the hill.",
       "scatter": "The sound goes every way...",
       "micClap": "Clap for real",

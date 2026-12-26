@@ -40,8 +40,8 @@ test("Konark: a time is understood in the visitor's words", () => {
   expect(konark.sameTime(3, 15)).toBe(true);
   expect(konark.sameTime(9, 15)).toBe(false);
   // The wrong half of the day is a wrong answer, but only when it is said.
-  for (const [words, hour] of [["6 in the evening", 6], ["6 p.m.", 6], ["शाम छह बजे", 6], ["மாலை ஆறு மணி", 6], ["సాయంత్రం ఆరు గంటలు", 6], ["6 am", 18], ["सुबह 6 बजे", 18], ["காலையில ஆறு மணி", 18], ["ఉదయం ఆరు", 18], ["9 at night", 9]] as const) expect(konark.wrongHalf(words, hour), words).toBe(true);
-  for (const [words, hour] of [["6", 6], ["six o'clock", 18], ["6am", 6], ["6 in the evening", 18], ["शाम छह बजे", 18], ["दोपहर के 3 बजे", 15], ["12 noon", 12], ["रात 12", 12], ["I am sure it is 6 am", 6]] as const) expect(konark.wrongHalf(words, hour), words).toBe(false);
+  for (const [words, hour] of [["6 in the evening", 6], ["6 p.m.", 6], ["शाम छह बजे", 6], ["மாலை ஆறு மணி", 6], ["సాయంత్రం ఆరు గంటలు", 6], ["6 am", 18], ["सुबह 6 बजे", 18], ["காலையில ஆறு மணி", 18], ["ఉదయం ఆరు", 18], ["9 at night", 9], ["रात 12", 12], ["రాత్రి పన్నెండు గంటలు", 12], ["பிற்பகல் ஒன்பது மணி", 9], ["முற்பகல் மூணு மணி", 15]] as const) expect(konark.wrongHalf(words, hour), words).toBe(true);
+  for (const [words, hour] of [["6", 6], ["six o'clock", 18], ["6am", 6], ["6 in the evening", 18], ["शाम छह बजे", 18], ["दोपहर के 3 बजे", 15], ["12 noon", 12], ["I am sure it is 6 am", 6]] as const) expect(konark.wrongHalf(words, hour), words).toBe(false);
 });
 test("every place links to Google Maps with a plain, safe address", () => {
   for (const p of PLACES) {
@@ -107,4 +107,11 @@ test("Hawa Mahal and Hampi: sizes and numbers in Tamil and Telugu", () => {
   for (const w of ["ரெண்டு, நாலு, ஒண்ணு", "இரண்டு நான்கு ஒன்று", "ரெண்டு அப்புறம் நாலு அப்புறம் ஒண்ணு", "௨௪௧", "రెండు, నాలుగు, ఒకటి", "రెండో నాలుగో ఒకటో", "రెండు తర్వాత నాలుగు తర్వాత ఒకటి", "౨ ౪ ౧"]) expect(hampi.readNotes(w), w).toEqual([1, 3, 0]);
   for (const w of ["மூணு", "மூன்று", "మూడు"]) expect(hampi.readNotes(w), w).toEqual([2]);
   for (const w of ["ஒண்ணு தடிமனா இருக்கு", "ஏன் அஞ்சு தூண்?", "ఒకటి లావుగా ఉంది", "ఐదు ఎందుకు?"]) expect(hampi.readNotes(w), w).toBeNull();
+});
+
+test("Hawa Mahal hears that the big window should be shut", async () => {
+  const { readShut } = await import("@/lib/stories/hawa-mahal");
+  for (const w of ["shut the big window", "close it", "बड़ी खिड़की बंद करो", "பெரிய ஜன்னலை மூடுங்க", "పెద్ద కిటికీ మూసేయి"]) expect(readShut(w), w).toBe(true);
+  for (const w of ["why is it hot", "open the small ones", "don't shut it", "ஏன் மூடணும்", "பெரிய ஜன்னல்"]) expect(readShut(w), w).toBe(false);
+  expect(konark.readHour("முற்பகல் ஒன்பது மணி")).toBe(9); expect(konark.readHour("பகல் பன்னிரண்டு")).toBe(12);
 });

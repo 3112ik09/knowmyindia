@@ -198,7 +198,7 @@ function LampStand({ x, lit }: { x: number; lit: boolean }) {
   );
 }
 
-function Sound({ l, fx, px }: { l: Layout; fx: Fx; px: number }) {
+function Sound({ l, fx, px, seconds }: { l: Layout; fx: Fx; px: number; seconds: string }) {
   if (fx.step === "lit") return null;
   if (fx.step === "scatter") {
     const y = GROUND - 50 * l.people;
@@ -224,7 +224,7 @@ function Sound({ l, fx, px }: { l: Layout; fx: Fx; px: number }) {
         const [a, b] = soundAt(l, t), [c, d] = soundAt(l, t + 0.01), r = (26 - i * 2) * mix(1, 0.72, fx.u);
         return <path key={i} transform={`translate(${a} ${b}) rotate(${(Math.atan2(d - b, c - a) * 180) / Math.PI})`} d={`M-6 ${-r}Q10 0-6 ${r}`} strokeWidth={(8 - i) * mix(1, 0.75, fx.u)} opacity={1 - i * 0.12} />;
       })}
-      <text x={x + (flip ? -26 : 26) * px} y={y - 24 * px} textAnchor={flip ? "end" : "start"} fontSize={size} strokeWidth={size * 0.25}>{(fx.u * 3).toFixed(1)} s</text>
+      <text x={x + (flip ? -26 : 26) * px} y={y - 24 * px} textAnchor={flip ? "end" : "start"} fontSize={size} strokeWidth={size * 0.25}>{seconds.replace("{n}", (fx.u * 3).toFixed(1))}</text>
     </>
   );
 }
@@ -250,7 +250,7 @@ function DomeButton({ l, name, onPick }: { l: Layout; name: string; onPick: () =
 const at = (x: number, y: number, k: number) => ({ transform: `translate(${x}px, ${y}px) scale(${k})` });
 const Spot = ({ x, on }: { x: number; on: boolean }) => <ellipse cx={x} cy={GROUND + 4} rx="40" ry="9" fill={on ? SEA : SALT} fillOpacity={on ? 1 : 0.38} />;
 
-export default function Scene({ who, phase, talking, label, domeLabel, onDome, onScattered, onLit }: SceneProps) {
+export default function Scene({ who, phase, talking, label, domeLabel, seconds, onDome, onScattered, onLit }: SceneProps) {
   const svg = useRef<SVGSVGElement>(null), sun = useRef<SVGGElement>(null);
   const [size, setSize] = useState(FIRST);
   const [fxState, setFx] = useState<Fx | null>(null);
@@ -346,7 +346,7 @@ export default function Scene({ who, phase, talking, label, domeLabel, onDome, o
   const px = fx?.step === "travel" ? followCam(l, fx.u).w / size.w : 1;
   const small = 0.62;
   let sound: ReactNode = null;
-  if (fx) sound = <g className="gc-sound"><Sound l={l} fx={fx} px={px} /></g>;
+  if (fx) sound = <g className="gc-sound"><Sound l={l} fx={fx} px={px} seconds={seconds} /></g>;
 
   return (
     <svg ref={svg} className="gc-scene" viewBox="0 0 1203 700" preserveAspectRatio="xMidYMax slice" role="group" aria-label={label}>

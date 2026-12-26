@@ -51,6 +51,7 @@ export default function Frame({ visit, kit, words, begin, who, doing, scene, act
   useEffect(() => {
     if (phase !== "waiting" && document.activeElement === document.body) page.current?.querySelector<HTMLElement>(".talk .acts :is(button, a)")?.focus({ preventScroll: true });
   }, [phase, visit.solved]);
+  useEffect(() => { document.documentElement.lang = guide.tag; }, [guide.tag]);
   return (
     <div ref={page} className={`play at-${visit.place} p-${phase}`} data-phase={phase} data-asks={visit.asksNow} data-solved={visit.solved} data-settling={visit.settling} data-theme={guide.theme} lang={guide.tag}>
       <div className="stage">

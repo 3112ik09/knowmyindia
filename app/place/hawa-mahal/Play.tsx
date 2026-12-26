@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { ENOUGH, readWindow, WINDOWS } from "@/lib/stories/hawa-mahal";
+import { ENOUGH, readShut, readWindow, WINDOWS } from "@/lib/stories/hawa-mahal";
 import Frame from "../visit/Frame";
 import type { Opened } from "../visit/open";
 import { useVisit } from "../visit/useVisit";
@@ -39,6 +39,7 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
   /** "Small windows" also works while the big one is still open. */
   function onWords(words: string) {
     const which = working() || visit.phaseNow.current === "seen" ? readWindow(words) : null;
+    if (visit.phaseNow.current === "seen" && which !== "small") { if (!readShut(words)) return false; void go("room"); return true; }
     if (which === "small") openMore(WINDOWS); else if (which === "big") big();
     return !!which;
   }

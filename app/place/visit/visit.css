@@ -12,7 +12,7 @@
 .play .talk { background: var(--salt); color: var(--ink); border-top: 8px double var(--ink); padding: 16px max(4vw, 18px) 14px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px 36px; align-items: center }
 .play .who { margin: 0; font-weight: 700; color: var(--deep) }
 /* Telugu puts parts of a letter far below the line. */
-.play:lang(te) .who { line-height: 1.75 } .play:lang(te) .line { line-height: 1.46 }
+.play:lang(te) .who { line-height: 1.95 } .play:lang(te) .note { line-height: 1.7 } .play:lang(te) .line { line-height: 1.46 }
 .play .line { margin: 0; font-size: clamp(19px, 2vw, 24px); line-height: 1.38; min-height: 2.8em }
 .play .acts { display: flex; flex-wrap: wrap; gap: 10px }
 .play .go { background: var(--go); color: #fff; font-size: 21px; padding: 8px 28px }
@@ -36,9 +36,11 @@
 .play .stamp span { width: min-content }
 @media (max-width: 700px) {
   .play { grid-template-rows: minmax(min(380px, 40dvh), 1fr) auto }
-  .play header { max-width: 74vw; top: 12px } .play header p { margin-top: 2px }
+  .play header { max-width: 86vw; top: 64px } .play header p { margin-top: 2px }
   .play:not(.p-waiting) header { top: 14px; max-width: 44vw } .play:not(.p-waiting) h1, .play[data-theme]:not(.p-waiting) h1 { font-size: 24px; line-height: 1.1 } .play:not(.p-waiting) header p { display: none }
+  .play:lang(en):not(.p-waiting) h1 { font-size: 21.5px }
   /* Tamil words are long. */
+  .play.p-waiting:lang(ta) h1 { font-size: 26px }
   .play:lang(ta):not(.p-waiting) h1 { font-size: 20px; line-height: 1.2 } .play:lang(ta) .line { font-size: 17.5px } .play:lang(ta) .acts button:not(.go), .play:lang(ta) .end .acts .go { font-size: 16px; padding-inline: 12px } .play:lang(ta) .mic { padding-inline: 18px }
   .play .tools { max-width: 212px; top: 10px; right: 10px }
   .play .tools button, .play .tools a { font-size: 15px; padding: 4px 10px }

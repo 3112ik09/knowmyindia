@@ -245,12 +245,12 @@ function useWide(text: string, size: number) {
   }, [text, size]);
   return { el, wide: measured.text === text && measured.size === size ? measured.w : [...text].length * size * 0.55 };
 }
-/** The hour at one end of the arc, or at the bottom of the wheel. */
-function Badge({ x, y, size, text, fill, ink, round: circle, line }: { x: number; y: number; size: number; text: string; fill: string; ink: string; round: boolean; line: number }) {
+/** The hour at one end of the arc, or at the bottom of the wheel. `until` is where the guide stands, so they never cover it. */
+function Badge({ x, y, size, text, fill, ink, round: circle, line, until = Infinity }: { until?: number; x: number; y: number; size: number; text: string; fill: string; ink: string; round: boolean; line: number }) {
   const font = round(size * (circle ? 1.25 : 1.1)), { el, wide } = useWide(text, font);
   const W = round(circle ? size * 2 : Math.max(size * 4.8, wide + size * 1.4));
   return (
-    <g transform={`translate(${round(x)} ${round(y)})`}>
+    <g transform={`translate(${round(Math.min(x, until - W / 2))} ${round(y)})`}>
       <rect x={round(-W / 2)} y={-size} width={W} height={size * 2} rx={size} fill={fill} stroke={INK} strokeWidth={line} />
       <text ref={el} y={round(size * 0.43)} textAnchor="middle" fontSize={font} fontWeight="700" fill={ink}>{text}</text>
     </g>
@@ -384,7 +384,7 @@ export default function Scene({ who, phase, talking, label, sunLabel, hour, ends
               </g>
             </g>
             {([[-1, 0, ends[0], PEACH, INK], [0, 1, "12", SALT, INK], [1, 0, ends[1], PLUM, SALT]] as const).map(([x, y, t, fill, ink]) => !(why && y && goal === 12) && !(x === 1 && goal < 7.5) && !(x === -1 && goal > 16.5) && ( // nor under the sun
-              <Badge key={x} x={cx + x * R * 0.925} y={cy + y * R * 0.925} size={badge} text={t} fill={fill} ink={ink} round={!!y} line={line} />
+              <Badge key={x} x={cx + x * R * 0.925} y={cy + y * R * 0.925} size={badge} text={t} fill={fill} ink={ink} round={!!y} line={line} until={l.phone && x === 1 && cy + badge > l.feet - 126 * l.k ? l.mx - 35 * l.k : undefined} />
             ))}
             <ellipse cx={l.mx} cy={l.feet} rx={round(27 * l.k)} ry={round(4.5 * l.k)} fill={PLUM} />
             <g transform={`translate(${l.mx} ${l.feet}) scale(${l.k})`}><Figure who={who} talking={talk} /></g>

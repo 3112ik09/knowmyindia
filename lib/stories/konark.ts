@@ -46,7 +46,7 @@ const ASKS = list("what what's why who who's how which where when क्यो�
 const AROUND = list("it its it's that that's is i think say guess maybe about around at the time now shows shadow says exactly nearly almost hmm um well yes so ok okay in morning evening afternoon past "
   + "है हैं अब अभी समय वक़्त मुझे लगता शायद करीब क़रीब सुबह शाम के को का यह ये तो हाँ हां क्या hai hain abhi shayad subah shaam ke "
   + "ଏବେ ସମୟ ହେଉଛି ମନେ ହୁଏ ବୋଧେ ପ୍ରାୟ ସକାଳ ସନ୍ଧ୍ୟା ଅପରାହ୍ନ ହଁ କି "
-  + "இப்ப இப்போ இப்போது நேரம் டைம் காலை காலைல காலையில் காலையில மாலை மாலைல மாலையில் சாயங்காலம் சாயந்திரம் சாயந்தரம் ஆகுது ஆகிறது ஆச்சு ஆயிடுச்சு ஆயிருச்சு ஆகிடுச்சு நினைக்கிறேன் நெனைக்கிறேன் நினைக்குறேன் நெனக்கிறேன் ன்னு னு என்று எனக்கு தோணுது இருக்கும் இருக்கலாம் கிட்டத்தட்ட சுமார் சரியா சரியாக தான் ஆமா ஆமாம் சரி நிழல் காட்டுது காட்டுகிறது அது இது ஒருவேளை ம் ம்ம் க்கு ippo neram "
+  + "இப்ப இப்போ இப்போது நேரம் டைம் பகல் பகல்ல பகலில் முற்பகல் பிற்பகல் காலை காலைல காலையில் காலையில மாலை மாலைல மாலையில் சாயங்காலம் சாயந்திரம் சாயந்தரம் ஆகுது ஆகிறது ஆச்சு ஆயிடுச்சு ஆயிருச்சு ஆகிடுச்சு நினைக்கிறேன் நெனைக்கிறேன் நினைக்குறேன் நெனக்கிறேன் ன்னு னு என்று எனக்கு தோணுது இருக்கும் இருக்கலாம் கிட்டத்தட்ட சுமார் சரியா சரியாக தான் ஆமா ஆமாம் சரி நிழல் காட்டுது காட்டுகிறது அது இது ஒருவேளை ம் ம்ம் க்கு ippo neram "
   + "ఇప్పుడు సమయం టైం టైమ్ ఉదయం పొద్దున పొద్దున్న పొద్దున్నే సాయంత్రం అయింది అయ్యింది అయిందా ఐంది అవుతోంది అవుతుంది అనుకుంటున్నాను అనుకుంటున్నా అనుకుంటా అని నాకు అనిపిస్తోంది అనిపిస్తుంది ఉంటుంది ఉండొచ్చు కావచ్చు బహుశా దాదాపు సుమారు సుమారుగా సరిగ్గా అవును ఔను సరే నీడ చూపిస్తోంది చూపిస్తుంది అది ఇది అండి కి కే కు ఆ కదా ippudu");
 
 /** Finds a time in the visitor's words, or null when they are saying something else. Hours are on a 12-hour clock, as people say them. */
@@ -84,12 +84,14 @@ export function readHour(words: string): number | null {
 export const sameTime = (said: number, hour: number) => said % 12 === hour % 12;
 
 // The start of each word, because Tamil and Telugu add endings to it.
-const EARLY = "am morning सुबह सवेरे subah savere காலை kaalai ఉదయ పొద్దున udayam ସକାଳ".normalize("NFC").split(" ");
-const LATE = "pm evening afternoon night शाम दोपहर रात shaam sham dopahar raat மாலை சாயந்த சாயங்கால மதிய இரவு ராத்திரி maalai సాయంత్ర మధ్యాహ్న రాత్రి saayantram sayantram ସନ୍ଧ୍ୟା ଅପରାହ୍ନ ରାତି".normalize("NFC").split(" ");
+const EARLY = "am morning सुबह सवेरे subah savere காலை முற்பகல் kaalai ఉదయ పొద్దున udayam ସକାଳ".normalize("NFC").split(" ");
+const LATE = "pm evening afternoon night शाम दोपहर रात shaam sham dopahar raat மாலை பிற்பகல் சாயந்த சாயங்கால மதிய இரவு ராத்திரி maalai సాయంత్ర మధ్యాహ్న రాత్రి saayantram sayantram ସନ୍ଧ୍ୟା ଅପରାହ୍ନ ରାତି".normalize("NFC").split(" ");
+const NIGHT = "night midnight रात आधीरात raat இரவு ராத்திரி நள்ளிரவு రాత్రి అర్ధరాత్రి ରାତି".normalize("NFC").split(" ");
 /** "6 in the evening" is wrong when the wheel shows 6 in the morning. Without such a word, 6 is fine for both. */
 export function wrongHalf(words: string, hour: number) {
   const all = words.normalize("NFC").toLowerCase().replace(/\b([ap])\.\s?m\b\.?/g, "$1m").replace(/(\d)(?=\p{L})/gu, "$1 ").match(/[\p{L}\p{M}]+/gu) ?? [];
   const has = (list: string[]) => all.some((w) => list.some((x) => (/^[a-z]+$/.test(x) ? w === x : w.startsWith(x))));
   const early = has(EARLY), late = has(LATE);
-  return early !== late && hour !== 12 && (hour < 12 ? late : early);
+  if (hour === 12) return has(NIGHT);
+  return early !== late && (hour < 12 ? late : early);
 }

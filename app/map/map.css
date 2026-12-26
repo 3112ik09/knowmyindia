@@ -7,7 +7,8 @@
 /* The guide's words are under the map on a phone and beside it on a wide screen. */
 .mm header { position: relative; z-index: 2; padding: calc(var(--edge) + 8px) calc(var(--edge) + 10px) 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; transition: opacity .2s }
 .mm h1 { font-size: min(7.400vw, 44px); line-height: 1.15 }
-.mm-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px } .mm-tools :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 2px 11px; border: 2.500px solid var(--ink); border-radius: 8px; background: var(--salt); color: var(--ink); font-size: 16px; font-weight: 700; text-decoration: none; white-space: nowrap }
+.mm h1 { min-width: 0 }
+.mm-tools { flex: none; max-width: 60%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px } .mm-tools :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 2px 11px; border: 2.500px solid var(--ink); border-radius: 8px; background: var(--salt); color: var(--ink); font-size: 16px; font-weight: 700; text-decoration: none; white-space: nowrap }
 .mm-tools button[aria-pressed=true] { background: var(--ink); color: var(--salt) }
 .mm-guide { position: sticky; bottom: 0; z-index: 3; flex: none; margin: 0 var(--edge); padding: 10px 12px 10px 92px; background: var(--salt); color: var(--ink); border-top: 3px solid var(--ink) }
 .mm-guide > svg { position: absolute; left: 0; bottom: 0; width: 100px; height: 152px; overflow: visible }
@@ -51,6 +52,9 @@ a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm
 .mm-place[href*="/golconda?"] .mm-stamp { left: -22px; top: 12px } .mm-place[href*="/daulatabad?"] .mm-stamp { left: 8px } .mm-place[href*="/gol-gumbaz?"] .mm-stamp { left: 0; top: -34px }
 .mm-stamp svg { width: 21px; height: 13px } .mm-stamp path { fill: none; stroke: var(--salt); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round }
 
+/* "Seen" is one long word in Tamil and Telugu, so the tick stands for it and the word is only read out. */
+.mm-stamp:is(:lang(ta), :lang(te)) svg { width: 31px; height: 19px } .mm-stamp:is(:lang(ta), :lang(te)) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
 /* Survey of India asks for this credit wherever its outline is shown */
 .mm-credit { position: relative; z-index: 2; flex: none; align-self: center; max-width: calc(100% - 2 * var(--edge) - 12px); margin: 0 0 calc(var(--edge) + 6px); padding: 1px 7px; border-radius: 4px; background: var(--salt); color: var(--ink); font-size: 12px; line-height: 1.5; text-align: center }
 @media (max-aspect-ratio: 1/1) { .mm-fit { margin-bottom: 4px } }
@@ -73,6 +77,11 @@ a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm
 }
 @media (max-aspect-ratio: 3/2), (max-width: 1100px) { .mm-roomy { display: none } }
 @media (min-width: 700px) and (max-aspect-ratio: 1/1) { .mm-name strong { font-size: 19px } .mm-name > span { font-size: 18px } }
+
+/* Tamil words are long. */
+.mm:lang(ta) h1 { font-size: min(5.600vw, 40px); line-height: 1.2 }
+@media (min-aspect-ratio: 1/1) { .mm:lang(ta) h1 { font-size: min(4.700vw, 9.500vh); line-height: 1.15 } .mm:lang(te) h1 { font-size: min(5vw, 10vh); line-height: 1.3 } }
+@media (max-aspect-ratio: 1/1) { .mm-guide > svg { left: -9px } .mm-place[href*="/gol-gumbaz?"] .mm-stamp { left: -26px; top: 24px } }
 
 /* travelling: the whole label comes closer, towards the monument that was tapped */
 .mm-stage { transform-origin: calc(var(--x, .5) * 994 * var(--u)) calc((var(--y, 500) + var(--top) - 90) * var(--u)) }

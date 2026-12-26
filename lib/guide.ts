@@ -114,12 +114,12 @@ export function shorten(say: string, max = MAX_LINE) {
   return cut.replace(/[\s,;:.!?।–—-]+$/u, "") + end;
 }
 
-/** For these, letters of another Indian language are wrong too. */
-const OWN: Partial<Record<Language, RegExp>> = { "ta-IN": /[\u0B80-\u0BFF]/g, "te-IN": /[\u0C00-\u0C7F]/g };
+/** For these, any letter of another language is wrong. */
+const OWN: Partial<Record<Language, RegExp>> = { "ta-IN": /[\u0B80-\u0BFF]+/g, "te-IN": /[\u0C00-\u0C7F]+/g };
 /** Did the guide answer in their own letters? A Hindi guide may use a few English words, and an English guide no Hindi ones. */
 export function ownLetters(say: string, language: Language) {
   const script = OWN[language];
-  if (script) { const own = (say.match(script) ?? []).length, all = (say.match(/[A-Za-z\u0900-\u0DFF]/g) ?? []).length; return all - own <= own / 3; }
+  if (script) return say.search(script) >= 0 && !/\p{L}/u.test(say.replace(script, ""));
   const latin = (say.match(/[A-Za-z]/g) ?? []).length, other = (say.match(/[\u0900-\u0DFF]/g) ?? []).length;
   return language === "en-IN" ? other === 0 : latin <= other / 3;
 }
@@ -192,7 +192,7 @@ const PRACTICE: Record<string, Practice> = {
   "gol-gumbaz": {
     heard: "The sound runs along the curved wall",
     // "Gol" means round, but the name of the place must not count as an answer.
-    right: /\b(walls?|curv\w*|round|circ(le|ular)|(runs?|travels?|goes|slides?|moves?) (along|around)|deewa?ar|diwar|gode|goda)\b|दीवार|गोल(?!\s*गु)|गोलाई|घुमाव|घूम|मुड़|ಗೋಡೆ|ಬಾಗಿ|ವಕ್ರ|ದುಂಡ|ವೃತ್ತ|କାନ୍ଥ|ଗୋଲ(?!\s*ଗୁ)|ବଙ୍କା|గోడ|వంపు|వంగిన|గుండ్ర|சுவர்|சுவரு|சுவரி|சுவத்|செவுரு|செவுத்|வளைவ|வளைந்|வளைஞ்|வட்ட|உருண்ட/i,
+    right: /^(?!.*(pipe|पाइप|குழாய்|పైపు)).*(\b(walls?|curv\w*|round|circ(le|ular)|(runs?|travels?|goes|slides?|moves?) (along|around)|deewa?ar|diwar|gode|goda)\b|दीवार|गोल(?!\s*गु)|गोलाई|घुमाव|घूम|मुड़|ಗೋಡೆ|ಬಾಗಿ|ವಕ್ರ|ದುಂಡ|ವೃತ್ತ|କାନ୍ଥ|ଗୋଲ(?!\s*ଗୁ)|ବଙ୍କା|గోడ|వంపు|వంగిన|గుండ్ర|சுவர|சுவர்|சுவரு|சுவரி|சுவத்|செவுரு|செவுத்|வளைவ|வளைந்|வளைஞ்|வட்ட|உருண்ட)/i,
     fact: "gallery",
     says: {
       "en-IN": { yes: "Yes, that is it! The whisper runs along the curved wall.", no: "Hmm, I see why you say that. But look, what shape is the wall?" },

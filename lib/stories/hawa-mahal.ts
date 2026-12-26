@@ -8,3 +8,7 @@ const SMALL = family("small smaller smallest little tiny छोटी छोट�
 const BIG = family("big bigger biggest large huge बड़ी बड़े बड़ा badi bade bari मोठी मोठ्या मोठे పెద్ద ದೊಡ್ಡ ବଡ଼ বড় મોટી ਵੱਡੀ വലിയ periya perusu pedda peddadi peddavi", "பெரிய பெரிசு பெரிச பெருசு பெருச పెద్ద");
 /** "Open the small ones", in any of these languages. Null when they are saying something else. */
 export const readWindow = (words: string) => chosen(wordsIn(words), { small: SMALL, big: BIG })?.way ?? null;
+
+const SHUT = family("shut close closed बंद band bandh", "மூடு மூடி மூடலாம் மூடணும் சாத்து சாத்தி మూసి మూసె మూసే మూయ మూద్దాం మూస్");
+/** "Shut the big window", while it is open. */
+export const readShut = (words: string) => !!chosen(wordsIn(words), { shut: SHUT });

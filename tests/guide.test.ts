@@ -172,7 +172,7 @@ test("at Golconda naming the dome is not yet the reason, and a hint never gives 
 test("a reply in the wrong letters is noticed", () => {
   expect(ownLetters("Yes, it bounces.", "en-IN")).toBe(true); expect(ownLetters("हाँ!", "en-IN")).toBe(false);
   expect(ownLetters("हाँ, यही बात है!", "hi-IN")).toBe(true); expect(ownLetters("Yes, it bounces.", "hi-IN")).toBe(false);
-  expect(ownLetters("ஆமாங்க, அதேதான்! Sound திரும்பி வருது.", "ta-IN")).toBe(true); expect(ownLetters("అవును, అదే!", "te-IN")).toBe(true);
+  expect(ownLetters("ஆமாங்க, அதேதான்! 5 தடவை வருது.", "ta-IN")).toBe(true); expect(ownLetters("ஆமாங்க, அதேதான்! Sound திரும்பி வருது.", "ta-IN")).toBe(false); expect(ownLetters("అవును, అదే!", "te-IN")).toBe(true);
   for (const s of ["Yes, it bounces.", "हाँ, यही बात है!", "అవును, అదే!"]) expect(ownLetters(s, "ta-IN"), s).toBe(false);
   for (const s of ["Yes, it bounces.", "हाँ, यही बात है!", "ஆமாங்க, அதேதான்!"]) expect(ownLetters(s, "te-IN"), s).toBe(false);
   expect(ownLetters("ஆமாங்க!", "en-IN")).toBe(false);
