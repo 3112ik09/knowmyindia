@@ -1,5 +1,6 @@
 "use client";
 import Frame from "../visit/Frame";
+import Nudge from "../visit/Nudge";
 import type { Opened } from "../visit/open";
 import { shoutSound, whisperSound } from "../visit/sounds";
 import { useVisit } from "../visit/useVisit";
@@ -39,7 +40,7 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
       scene={<Scene who={guide.theme} phase={phase} talking={visit.speaker as "guide" | "second" | null} label={`${ui.title}. ${ui.where}`} onJumbled={jumbled} onHeard={() => go("heard")} />}
       actions={<>
         {phase === "arrive" && <button onClick={() => { visit.voice.unlock(); go("ready"); }}>{words.common.skip}</button>}
-        {phase === "ready" && <><button className="go" onClick={whisper}>{ui.whisper}</button><button onClick={shout}>{ui.shout}</button></>}
+        {phase === "ready" && <><Nudge on={visit.yourTurn}><button className="go" onClick={whisper}>{ui.whisper}</button></Nudge><button onClick={shout}>{ui.shout}</button></>}
         {visit.asksNow && <>
           <button onClick={() => visit.pick("middle")}>{ui.middle}</button>
           <button onClick={() => visit.pick("yes")}>{ui.yes}</button>

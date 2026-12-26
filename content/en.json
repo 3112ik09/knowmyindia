@@ -10,6 +10,7 @@
     "invented": "{guide} is an invented character. The voice is made by AI. What you say is sent to Sarvam."
   },
   "map": {
+    "north": "N",
     "yes": "Yes, let's go!",
     "no": "Somewhere else",
     "stamped": "Done",

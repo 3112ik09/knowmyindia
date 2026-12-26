@@ -63,3 +63,22 @@
 .play .acts button span[aria-hidden] { white-space: pre }
 /* small phones: a Kannada title needs the room, so the guide button goes on its own row */
 @media (max-width: 380px) { .play:lang(kn) .tools { max-width: 160px } }
+
+/* Nudge: the main button when it is the visitor's turn */
+.nudge { position: relative; display: inline-flex; max-width: 100%; border-radius: 8px }
+.nudge > svg { position: absolute; left: 50%; bottom: calc(100% + 3px); width: 26px; height: 20px; margin-left: -13px; overflow: visible; pointer-events: none; fill: var(--lamp); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round }
+.nudge::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 5px var(--go); opacity: .35 }
+.nudge > svg, .nudge::before { transition: opacity .2s }
+.nudge[data-on=false] > svg, .nudge[data-on=false]::before { opacity: 0 }
+@media (hover: hover) { .nudge:hover > svg, .nudge:hover::before { opacity: 0 } }
+@media (prefers-reduced-motion: no-preference) {
+  .nudge[data-on=true] { animation: nudge 1.2s ease-in-out infinite }
+  .nudge[data-on=true]::before { animation: nudge-ring 1.2s ease-out infinite }
+  @media (hover: hover) { .nudge[data-on=true]:hover, .nudge[data-on=true]:hover::before { animation-play-state: paused } }
+}
+@keyframes nudge { 50% { transform: translateY(-6px) } }
+@keyframes nudge-ring { from { box-shadow: 0 0 0 0 var(--go); opacity: .55 } to { box-shadow: 0 0 0 9px var(--go); opacity: 0 } }
+/* Room for the arrow on a phone, kept from the first moment so that nothing moves when it appears. A wide screen has the room already. */
+@media (max-width: 700px) {
+  .play:is(.at-golconda, .at-gol-gumbaz, .at-konark):not([data-asks=true], [data-solved=true]) .talk > .acts:not(.start, :empty) { padding-top: 22px; row-gap: 34px }
+}

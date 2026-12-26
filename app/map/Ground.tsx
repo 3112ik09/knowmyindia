@@ -28,19 +28,20 @@ function Fish({ x, y, flip }: { x: number; y: number; flip?: boolean }) {
     </g>
   );
 }
-/** North only: the top of this map is north. */
-function Compass({ x, y, k = 1 }: { x: number; y: number; k?: number }) {
+/** The top of this map is north, so that point is red and has the letter. `size` is the letter's, in the compass's own units. */
+function Compass({ x, y, k = 1, north, size }: { x: number; y: number; k?: number; north: string; size: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${k})`} stroke={INK} strokeWidth="5" strokeLinejoin="round">
-      <circle r="46" fill={SALT} /><circle r="33" fill={RED} strokeWidth="4" />
-      {[45, 135, 225, 315].map((r) => <path key={r} transform={`rotate(${r})`} d="M0-34L7-7H-7z" fill={PEACH} strokeWidth="3" />)}
-      {[90, 180, 270, 0].map((r) => <path key={r} transform={`rotate(${r})`} d={r ? "M0-50L11-11H-11z" : "M0-74L12-11H-12z"} fill={r ? SALT : INK} strokeWidth="4" />)}
+      <circle r="46" fill={SALT} /><circle r="36" fill={PEACH} strokeWidth="4" />
+      {[45, 135, 225, 315].map((r) => <path key={r} transform={`rotate(${r})`} d="M0-32L7-17 0 0-7-17z" fill="#8f2a48" strokeWidth="3" />)}
+      {[90, 180, 270, 0].map((r) => <path key={r} transform={`rotate(${r})`} d="M0-42L11-11 0 0-11-11z" fill={r ? SALT : RED} strokeWidth="4" />)}
       <circle r="8" fill={SEA} strokeWidth="4" />
+      <text y="-58" textAnchor="middle" fontSize={size} fontWeight="800" fill={SALT} strokeWidth={size / 5} paintOrder="stroke">{north}</text>
     </g>
   );
 }
 
-export default function Ground() {
+export default function Ground({ north }: { north: string }) {
   return (
     <svg className="mm-ground" viewBox={`0 0 ${MAP.w} ${MAP.h}`} aria-hidden="true" focusable="false">
       <defs>
@@ -51,8 +52,8 @@ export default function Ground() {
       </defs>
       <path d={rays} fill="var(--ray)" />
       <path d={WAVES} fill={GROUND} /><path d={WAVES} fill="url(#mm-waves)" />
-      <g className="mm-tall"><Boat x={72} y={745} k={0.85} /><Fish x={640} y={1185} flip /><Compass x={95} y={150} k={0.95} /></g>
-      <g className="mm-wide"><Boat x={-390} y={700} k={1.1} /><Boat x={770} y={985} k={0.7} flip /><Fish x={-215} y={690} /><g className="mm-roomy"><Compass x={-110} y={140} k={1.05} /></g></g>
+      <g className="mm-tall"><Boat x={72} y={745} k={0.85} /><Fish x={640} y={1185} flip /><Compass x={95} y={150} k={0.95} north={north} size={46} /></g>
+      <g className="mm-wide"><Boat x={-390} y={700} k={1.1} /><Boat x={770} y={985} k={0.7} flip /><Fish x={-215} y={690} /><g className="mm-roomy"><Compass x={-110} y={140} k={1.05} north={north} size={30} /></g></g>
 
       {/* a clear band of ground, then the plum plate printed a little out of line, then the land */}
       <g strokeLinejoin="round">

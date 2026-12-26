@@ -1,6 +1,7 @@
 "use client";
 import { saysYes } from "@/lib/stories/choice";
 import Frame from "../visit/Frame";
+import Nudge from "../visit/Nudge";
 import type { Opened } from "../visit/open";
 import { clapSound } from "../visit/sounds";
 import { useVisit } from "../visit/useVisit";
@@ -42,7 +43,7 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
         onDome={() => { visit.voice.unlock(); go("dome"); }} onScattered={() => go("fail")} onLit={() => go("top")} />}
       actions={<>
         {(phase === "arrive" || phase === "imagine") && <button onClick={() => { visit.voice.unlock(); go(phase === "arrive" ? "imagine" : "messenger"); }}>{words.common.skip}</button>}
-        {claps(phase) && <button className="go" onClick={clap}>{ui.clap}</button>}
+        {claps(phase) && <Nudge on={visit.yourTurn}><button className="go" onClick={clap}>{ui.clap}</button></Nudge>}
         {phase === "fail" && <button className="go" onClick={() => { visit.voice.unlock(); go("dome"); }}>{ui.goDome}</button>}
         {visit.asksNow && <>
           <button onClick={() => visit.pick("louder")}>{ui.louder}</button>

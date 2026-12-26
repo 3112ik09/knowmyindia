@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { choices, hourText, nearestSpoke, readHour, sameTime, wrongHalf } from "@/lib/stories/konark";
 import Frame from "../visit/Frame";
+import Nudge from "../visit/Nudge";
 import type { Opened } from "../visit/open";
 import { useVisit } from "../visit/useVisit";
 import Scene from "./Scene";
@@ -44,8 +45,8 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
       actions={<>
         {phase === "arrive" && <button onClick={() => { visit.voice.unlock(); go("ready"); }}>{words.common.skip}</button>}
         {phase === "ready" && <>
-          <button className={moved ? "" : "go"} onClick={() => { visit.voice.stop(); setMoved(true); setHour(hour >= 18 ? 6 : nearestSpoke(hour + 3)); }}>{ui.move}</button>
-          <button className={moved ? "go" : ""} onClick={drop}>{ui.drop}</button>
+          <Nudge on={visit.yourTurn && !moved}><button className={moved ? "" : "go"} onClick={() => { visit.voice.stop(); setMoved(true); setHour(hour >= 18 ? 6 : nearestSpoke(hour + 3)); }}>{ui.move}</button></Nudge>
+          <Nudge on={visit.yourTurn && moved}><button className={moved ? "go" : ""} onClick={drop}>{ui.drop}</button></Nudge>
         </>}
         {phase === "read" && choices(hour).map((h) => <button key={h} onClick={() => answer(h === hour)}>{hourText(h, ui)}</button>)}
         {visit.asksNow && <>

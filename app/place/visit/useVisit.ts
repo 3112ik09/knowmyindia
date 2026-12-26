@@ -165,6 +165,8 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
     place: o.place, phase, phaseNow, line, note, status, solved, settling, offer, text, setText, voice: v,
     speaker: !status && !note && v.state === "speaking" && line ? line.who : null,
     asksNow: phase === o.asks && !solved,
+    /** Nobody is talking and the buttons take a press. */
+    yourTurn: v.state === "quiet" && !thinking && !settling,
     prefetch: (id: Id) => v.prefetch(lineOf(id)),
     say: (id: Id) => { drop(); return sayId(id); }, go, begin, act, ask, pick, again, typing,
   };
