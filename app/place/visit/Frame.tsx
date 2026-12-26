@@ -1,0 +1,77 @@
+"use client";
+// The page around every scene: title, language and sound buttons, the one line being said, and the ways to answer.
+import Link from "next/link";
+import type { ReactNode } from "react";
+import type { Language } from "@/lib/languages";
+import { COMMON, NAMES } from "@/lib/stories/common";
+import type { Visit } from "./useVisit";
+import "./visit.css";
+
+export type Fact = { id: string; text: string; source: string };
+type Props<L extends Language> = {
+  visit: Visit;
+  /** This place's own words, already in the visitor's language. */
+  words: { title: string; where: string; thinking: string; type: string; stamp: string; invented: string; mic?: string };
+  begin: Record<L, string>;
+  who: string;           // the name of the person speaking
+  doing?: string;        // shown instead of a line while a sound travels
+  scene: ReactNode;
+  actions: ReactNode;    // the buttons for this moment
+  facts: (Fact & { local?: string })[];
+  mock: boolean;
+};
+
+export default function Frame<L extends Language>({ visit, words, begin, who, doing, scene, actions, facts, mock }: Props<L>) {
+  const { language, phase, voice: v, status } = visit;
+  const t = (k: keyof typeof COMMON) => COMMON[k][language];
+  const start = visit.begin as (l: Language) => void;
+  const said = status === "hearing" ? t("hearing") : status === "thinking" ? words.thinking : visit.note || doing || visit.line?.text || "";
+  return (
+    <div className={`play at-${visit.place} p-${phase}`} data-phase={phase} data-asks={visit.asksNow} data-solved={visit.solved} data-settling={visit.settling} lang={language.slice(0, 2)}>
+      <div className="stage">
+        {scene}
+        <header><h1>{words.title}</h1><p>{words.where}</p></header>
+        <div className="tools">
+          <Link href="/">{t("map")}</Link>
+          {phase !== "waiting" && <>
+            <button aria-pressed={v.muted} onClick={() => v.setMuted(!v.muted)}>{v.muted ? t("soundOff") : t("soundOn")}</button>
+            <div role="group" aria-label="Language">
+              {visit.languages.map((l) => <button key={l} lang={l.slice(0, 2)} aria-pressed={l === language} onClick={() => start(l)}>{NAMES[l]}</button>)}
+            </div>
+          </>}
+        </div>
+      </div>
+
+      <section className="talk">
+        {phase === "waiting" ? (
+          <div className="start acts">
+            {visit.languages.map((l, i) => <button key={l} lang={l.slice(0, 2)} className={i ? "" : "go"} onClick={() => start(l)}>{NAMES[l]} <small>{begin[l as L]}</small></button>)}
+          </div>
+        ) : phase === "done" ? (
+          <div className="end">
+            <p className="stamp">{words.stamp}</p>
+            <ul>{facts.map((f) => <li key={f.id}>{f.local ?? f.text} <a href={f.source} target="_blank" rel="noreferrer">{t("source")}</a></li>)}</ul>
+            <div className="acts"><Link className="go" href="/">{t("map")}</Link><button onClick={visit.again}>{t("again")}</button></div>
+          </div>
+        ) : (
+          <>
+            <div className="words"><p className="who">{who}</p><p className="line" aria-live="polite">{said}</p></div>
+            <div className="acts">{actions}</div>
+            {!doing && (
+              <form className="reply" onSubmit={(e) => { e.preventDefault(); v.unlock(); visit.ask(visit.text); }}>
+                {v.state === "hearing" ? <button type="button" className="mic on" onClick={v.finishSpeech}>{t("stopSpeak")}</button>
+                  : v.mic === "on" ? <button type="button" className="mic on" aria-pressed="true" onClick={v.closeMic}>{t("micOn")}</button>
+                  : v.mic === "refused" ? null
+                  : <button type="button" className={visit.asksNow ? "mic go" : "mic"} disabled={v.mic === "asking"} onClick={() => { v.unlock(); v.openMic(); }}>{visit.asksNow ? t("speak") : words.mic ?? t("mic")}</button>}
+                <input name="words" aria-label={words.type} placeholder={words.type} value={visit.text} maxLength={400} autoComplete="off" onChange={(e) => visit.setText(e.target.value)} onFocus={visit.typing} />
+                <button disabled={!visit.text.trim()}>{t("send")}</button>
+                {v.mic === "refused" && <p className="refused">{t("micNo")}</p>}
+              </form>
+            )}
+          </>
+        )}
+        <p className="note">{words.invented}{mock ? " Practice mode: no Sarvam voice yet." : ""}</p>
+      </section>
+    </div>
+  );
+}

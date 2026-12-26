@@ -1,6 +1,7 @@
 // The microphone: one stream, watched by the Detector. Speech is cut out and handed over as a WAV file.
 import { Detector, FRAME_MS, measure, type Want } from "./detect";
 import { toWav } from "./wav";
+import { voiced } from "./whisper";
 
 export type Mic = "off" | "asking" | "on" | "refused";
 const MAX_MS = 25_000;
@@ -28,6 +29,7 @@ export type EarEvents = {
   busy: () => boolean;
   onMic: (m: Mic) => void;
   onClap: () => void;
+  onWhisper: () => void;
   onSpeechStart: () => void;
   onSpeech: (wav: Blob) => void;
   onNothing: () => void;
@@ -92,14 +94,23 @@ export class Ear {
     const want = this.on.want();
     if (this.on.guide()) { this.lastGuide = Date.now(); if (!this.detector.hearing) this.from = 0; }
     if (want !== this.wanted) { this.wanted = want; if (!this.detector.hearing) this.from = 0; }
+    const before = this.kept.at(-1);
     this.kept.push(sound);
     if (this.kept.length > MAX_MS / 20) this.kept.shift();
     this.from = Math.min(this.from + 1, MAX_MS / 20);
 
     const guide = Date.now() - this.lastGuide < AFTER_GUIDE_MS;
+    // One answer for these 20 ms, from the last 40 ms.
+    let voice = false;
+    if (want === "whisper" && before) {
+      const both = new Float32Array(before.length + sound.length);
+      both.set(before); both.set(sound, before.length);
+      voice = voiced(both, this.rate);
+    }
     for (let i = 0; i + this.frame <= sound.length; i += this.frame) {
-      const heard = this.detector.push(measure(sound.subarray(i, i + this.frame), this.rate), this.on.busy() ? "nothing" : want, guide);
+      const heard = this.detector.push({ ...measure(sound.subarray(i, i + this.frame), this.rate), voiced: voice }, this.on.busy() ? "nothing" : this.on.want(), guide);
       if (heard === "clap") this.on.onClap();
+      if (heard === "whisper") this.on.onWhisper();
       if (heard === "speech") { this.from = Math.min(BEFORE_MS / 20, this.kept.length); this.on.onSpeechStart(); }
       if (heard === "silence") this.hand();
     }

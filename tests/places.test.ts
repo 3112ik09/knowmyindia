@@ -1,7 +1,10 @@
 import { existsSync } from "node:fs";
 import { expect, test } from "vitest";
 import { findPlace, PLACES, voiceOf } from "@/lib/places";
-import { FACTS, LINES, MESSENGER, type GolcondaLanguage } from "@/lib/stories/golconda";
+import type { Language } from "@/lib/languages";
+import * as golconda from "@/lib/stories/golconda";
+import * as gumbaz from "@/lib/stories/gol-gumbaz";
+import * as konark from "@/lib/stories/konark";
 import { MAX_LINE } from "@/lib/story";
 test("place and fact ids are unique", () => {
   expect(new Set(PLACES.map((p) => p.id)).size).toBe(PLACES.length);
@@ -16,12 +19,36 @@ test("every guide has a voice made for each of their languages, and no two guide
   expect(new Set(all).size).toBe(all.length);
   for (const p of PLACES) for (const l of p.languages) expect(voiceOf(p, l)).toContain(`_${l === "od-IN" ? "or" : l.slice(0, 2)}_`);
 });
-test("the messenger never sounds like Bashir", () => {
-  for (const [l, speaker] of Object.entries(MESSENGER)) expect(voiceOf(findPlace("golconda")!, l as GolcondaLanguage)).not.toBe(speaker);
+const STORIES = {
+  golconda: { story: golconda, other: golconda.MESSENGER }, "gol-gumbaz": { story: gumbaz, other: gumbaz.FRIEND }, konark: { story: konark, other: {} },
+};
+test("the second voice never sounds like the guide", () => {
+  for (const [id, { other }] of Object.entries(STORIES))
+    for (const [l, speaker] of Object.entries(other)) expect(voiceOf(findPlace(id)!, l as Language)).not.toBe(speaker);
 });
-test("every Golconda line is short enough to say in 10 seconds", () => {
-  for (const words of Object.values(LINES)) for (const text of Object.values(words)) expect(text.length).toBeLessThanOrEqual(MAX_LINE);
+test("every written line is short enough to say in 10 seconds", () => {
+  for (const { story } of Object.values(STORIES))
+    for (const words of Object.values(story.LINES)) for (const text of Object.values(words) as string[]) expect(text.length).toBeLessThanOrEqual(MAX_LINE);
 });
-test("every Golconda fact is translated", () => {
-  expect(Object.keys(FACTS).sort()).toEqual(findPlace("golconda")!.facts.map((f) => f.id).sort());
+test("every line, screen word and fact is in all three languages", () => {
+  for (const [id, { story }] of Object.entries(STORIES)) {
+    const place = findPlace(id)!;
+    for (const words of [...Object.values(story.LINES), ...Object.values(story.UI)]) expect(Object.keys(words)).toEqual(place.languages);
+    expect(Object.keys(story.FACTS).sort()).toEqual(place.facts.map((f) => f.id).sort());
+  }
+});
+test("Konark: the sun stops on wide spokes, and the right time is always offered", () => {
+  for (let h = 6; h <= 18; h += 0.1) {
+    const at = konark.nearestSpoke(h);
+    expect(at % 3).toBe(0);
+    expect(konark.choices(at)).toContain(at);
+    expect(new Set(konark.choices(at).map((c) => konark.hourText(c, "en-IN"))).size).toBe(3);
+  }
+});
+test("Konark: a time is understood in the visitor's words", () => {
+  for (const [words, hour] of [["It is nine o'clock", 9], ["नौ बजे", 9], ["तीन बजे हैं", 3], ["दोपहर के बारह", 12], ["ନଅଟା", 9], ["ତିନିଟା ବାଜିଛି", 3], ["୯ଟା", 9], ["3 pm", 3], ["9:00", 9], ["साढ़े 7 बजे", 7.5]] as const)
+    expect(konark.readHour(words), words).toBe(hour);
+  for (const words of ["Why is it round?", "nine or three", "मुझे नहीं पता", "who are you"]) expect(konark.readHour(words), words).toBeNull();
+  expect(konark.sameTime(3, 15)).toBe(true);
+  expect(konark.sameTime(9, 15)).toBe(false);
 });

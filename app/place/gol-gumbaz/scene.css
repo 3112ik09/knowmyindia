@@ -1,0 +1,28 @@
+.gg-scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #34102f; overflow: hidden }
+/* The server cannot know the size, so wait for it instead of showing a cropped picture for a moment. */
+.gg-scene:not([data-ready]) { visibility: hidden }
+.gg-sound { fill: none; stroke: #7fe8d6; stroke-linecap: round; stroke-linejoin: round }
+
+/* Moving parts turn around their own feet, neck or shoulder. Values are in the person's own units. */
+.gg-mouth { transform-box: fill-box; transform-origin: center; transform: scaleY(.4) }
+.gg-head { transform-origin: 0 -74px }
+.gg-flame { transform-box: fill-box; transform-origin: 50% 100% }
+.gg-spot { transform-box: fill-box; transform-origin: center }
+
+@media (prefers-reduced-motion: no-preference) {
+  .gg-enter { animation: gg-enter .45s ease-out }
+  .gg-step { transition: transform .8s ease-in-out }
+  .gg-invite { animation: gg-invite 1.1s ease-in-out infinite alternate }
+  .gg-talking .gg-mouth { animation: gg-speak .3s ease-in-out infinite alternate }
+  .gg-talking .gg-head { animation: gg-nod 1.1s ease-in-out infinite alternate }
+  .gg-jump { animation: gg-jump .4s ease-out 3 }
+  .gg-wince { animation: gg-wince .16s ease-in-out infinite alternate }
+  .gg-flame { animation: gg-flame .5s ease-in-out infinite alternate }
+}
+@keyframes gg-enter { from { opacity: 0 } }
+@keyframes gg-invite { from { transform: scale(.8) } to { transform: scale(1.2) } }
+@keyframes gg-speak { to { transform: scaleY(1.5) } }
+@keyframes gg-nod { from { transform: rotate(-3deg) } to { transform: rotate(4deg) } }
+@keyframes gg-jump { 50% { transform: translateY(-17px) } }
+@keyframes gg-wince { from { transform: rotate(-1.5deg) } to { transform: rotate(1.5deg) } }
+@keyframes gg-flame { to { transform: scale(.9, 1.12) } }

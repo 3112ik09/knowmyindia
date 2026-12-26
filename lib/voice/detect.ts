@@ -1,9 +1,12 @@
-// Decides, from loudness alone, when the visitor claps, starts talking and stops talking.
+// Decides when the visitor claps, whispers, starts talking and stops talking.
 // No browser code here, so it can be tested with made-up sound.
-export type Want = "clap" | "talk" | "nothing";
-/** One slice of sound. `level` is its loudness from 0 to 1, `pitch` its rough average frequency in Hz. */
-export type Frame = { level: number; pitch: number };
-export type Heard = "clap" | "speech" | "silence" | null;
+import { Whisper } from "./whisper";
+
+export type Want = "clap" | "whisper" | "talk" | "nothing";
+/** One slice of sound. `level` is its loudness from 0 to 1, `pitch` its rough average frequency in Hz.
+ *  `voiced` (see whisper.ts) is only needed while waiting for a whisper. */
+export type Frame = { level: number; pitch: number; voiced?: boolean };
+export type Heard = "clap" | "whisper" | "speech" | "silence" | null;
 export const FRAME_MS = 5;
 
 export function measure(s: Float32Array, rate: number): Frame {
@@ -37,6 +40,7 @@ const TALK = {
   lasts: 250, inside: 400, // this much loud sound inside this much time
   end: 0.006, endOverRoom: 2.5,
   silence: 1100,
+  voice: 100, // while waiting for a whisper, this much of the loud sound must be a voice
 };
 const ROOM = { slice: 100, slices: 30, warmup: 300 };
 
@@ -44,6 +48,8 @@ export class Detector {
   hearing = false;
   private past: number[] = [];       // the last levels, newest last
   private loud: boolean[] = [];
+  private voice: boolean[] = [];     // the same moments as `loud`
+  private whisper = new Whisper(FRAME_MS);
   private slice: number[] = [];
   private slices: number[] = [];
   private clap: { peak: number; pitch: number; age: number; low: number; levels: number[] } | null = null;
@@ -84,9 +90,18 @@ export class Detector {
     }
 
     const min = guide ? Math.max(TALK.levelOverGuide, this.room * TALK.overRoomOverGuide) : Math.max(TALK.level, this.room * TALK.overRoom);
-    this.loud.push(this.smooth > min);
-    if (this.loud.length > n(TALK.inside)) this.loud.shift();
-    if (this.loud.filter(Boolean).length < n(TALK.lasts)) return null;
+    this.loud.push(this.smooth > min); this.voice.push(this.smooth > min && !!f.voiced);
+    if (this.loud.length > n(TALK.inside)) { this.loud.shift(); this.voice.shift(); }
+    const count = (a: boolean[]) => a.filter(Boolean).length;
+    const talking = count(this.loud) >= n(TALK.lasts);
+    if (want === "whisper") {
+      if (guide) this.whisper.reset(); // the guide's own voice, or its echo
+      else if (this.whisper.push(f, this.room)) { this.reset(); return "whisper"; }
+      if (!talking || count(this.voice) < n(TALK.voice)) return null;
+    } else {
+      this.whisper.reset();
+      if (!talking) return null;
+    }
     this.reset();
     this.hearing = true;
     return "speech";
@@ -94,7 +109,7 @@ export class Detector {
 
   /** The visitor pressed Done. */
   finish() { this.hearing = false; this.reset(); }
-  private reset() { this.loud = []; this.clap = null; this.quiet = 0; }
+  private reset() { this.loud = []; this.voice = []; this.whisper.reset(); this.clap = null; this.quiet = 0; }
 
   private isClap(f: Frame, guide: boolean) {
     const c = this.clap;

@@ -5,7 +5,13 @@ const SILENCE = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9A
 const FETCH_MS = 6000;
 const LONGEST_MS = 15_000; // lines are under 10 seconds, so after this the sound is stuck
 export const readingTime = (text: string) => Math.min(6000, Math.max(1500, text.length * 65));
+const STUCK_MS = 3000; // a line that is still arriving may pause this long
 const wait = (ms: number) => new Promise<null>((r) => setTimeout(() => r(null), ms));
+
+/** One line's sound. `parts` fills up while it arrives, and `blob` is there once it is complete. */
+type Sound = { parts: Uint8Array<ArrayBuffer>[]; blob: Blob | null; failed: boolean; /** Enough to start playing, or nothing will come. */ ready: Promise<void>; onMore: () => void };
+/** Can this browser play an MP3 while it is still arriving? Safari cannot, so there we wait for all of it. */
+const canStream = () => typeof MediaSource !== "undefined" && MediaSource.isTypeSupported("audio/mpeg");
 
 export class Player {
   muted = false;
@@ -13,7 +19,7 @@ export class Player {
   sounding = false;
   private el: HTMLAudioElement | null = null;
   private unlocked = false;
-  private sounds = new Map<string, Promise<Blob | null>>();
+  private sounds = new Map<string, Sound>();
   private now: { end: (how: "done" | "stopped") => void; read: () => void } | null = null;
 
   constructor(private onChange: (speaking: boolean) => void = () => {}) {}
@@ -29,33 +35,41 @@ export class Player {
     el.play().catch((e) => { if (e?.name === "NotAllowedError") this.unlocked = false; });
   }
 
-  private sound(line: SignedLine) {
+  private sound(line: SignedLine): Sound {
     const had = this.sounds.get(line.mark);
     if (had) return had;
     const { text, language, speaker, mark } = line;
-    const got = fetch("/api/say", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, language, speaker, mark }), signal: AbortSignal.timeout(LONGEST_MS),
-    }).then(async (r) => {
-      if (!r.ok) throw new Error(`say ${r.status}`);
-      return r.status === 204 ? null : await r.blob();
-    }).catch(() => { this.sounds.delete(mark); return null; }); // failed: try again next time
+    const got: Sound = { parts: [], blob: null, failed: false, ready: Promise.resolve(), onMore: () => {} };
+    got.ready = new Promise((ready) => {
+      void fetch("/api/say", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, language, speaker, mark }), signal: AbortSignal.timeout(LONGEST_MS),
+      }).then(async (r) => {
+        if (!r.ok) throw new Error(`say ${r.status}`);
+        if (r.status === 204) return;
+        if (!r.body || !canStream()) { got.blob = await r.blob(); return; }
+        const reader = r.body.getReader();
+        for (let next = await reader.read(); !next.done; next = await reader.read()) { got.parts.push(next.value); ready(); got.onMore(); }
+        if (got.parts.length) got.blob = new Blob(got.parts, { type: "audio/mpeg" });
+      }).catch(() => { got.failed = true; if (this.sounds.get(mark) === got) this.sounds.delete(mark); }) // try again next time
+        .then(() => { ready(); got.onMore(); });
+    });
     this.sounds.set(mark, got);
     if (this.sounds.size > 40) this.sounds.delete(this.sounds.keys().next().value!);
     return got;
   }
 
-  prefetch(line: SignedLine) { if (!this.muted) void this.sound(line); }
+  prefetch(line: SignedLine) { if (!this.muted) this.sound(line); }
 
   say(line: SignedLine): Promise<"done" | "stopped"> {
     this.stop();
     return new Promise((resolve) => {
       const started = Date.now();
-      let timer: ReturnType<typeof setTimeout> | undefined, url = "";
+      let timer: ReturnType<typeof setTimeout> | undefined, stuck: ReturnType<typeof setTimeout> | undefined, url = "";
       const silence = () => {
-        clearTimeout(timer); this.sounding = false;
+        clearTimeout(timer); clearTimeout(stuck); this.sounding = false;
         const el = this.el;
-        if (el && url) { el.onended = el.onerror = null; el.pause(); URL.revokeObjectURL(url); url = ""; }
+        if (el && url) { el.onended = el.onerror = el.ontimeupdate = null; el.pause(); URL.revokeObjectURL(url); url = ""; }
       };
       const me = {
         end: (how: "done" | "stopped") => {
@@ -72,11 +86,17 @@ export class Player {
       this.now = me;
       this.onChange(true);
       if (this.muted) return me.read();
-      void Promise.race([this.sound(line), wait(FETCH_MS)]).then((blob) => {
+      const sound = this.sound(line);
+      void Promise.race([sound.ready, wait(FETCH_MS)]).then(() => {
         if (this.now !== me) return;
-        if (!blob || this.muted) return me.read();
+        if (this.muted || (!sound.blob && (sound.failed || !sound.parts.length))) return me.read();
         const el = this.audio();
-        el.src = url = URL.createObjectURL(blob);
+        if (sound.blob) el.src = url = URL.createObjectURL(sound.blob);
+        else {
+          el.src = url = URL.createObjectURL(feed(sound, () => this.now === me, me.read));
+          const moving = () => { clearTimeout(stuck); stuck = setTimeout(me.read, STUCK_MS); };
+          el.ontimeupdate = moving; moving();
+        }
         el.onended = () => me.end("done");
         el.onerror = me.read;
         timer = setTimeout(() => me.end("done"), LONGEST_MS);
@@ -92,4 +112,27 @@ export class Player {
     this.muted = m;
     if (m) this.now?.read();
   }
+}
+
+/** Hands the parts of a sound to the browser as they arrive. `broken` is called if the rest never comes. */
+function feed(sound: Sound, current: () => boolean, broken: () => void) {
+  const source = new MediaSource();
+  source.onsourceopen = () => {
+    if (!current()) return;
+    let next = 0;
+    try {
+      const buffer = source.addSourceBuffer("audio/mpeg");
+      const more = () => {
+        if (!current() || buffer.updating || source.readyState !== "open") return;
+        try {
+          if (next < sound.parts.length) buffer.appendBuffer(sound.parts[next++]);
+          else if (sound.failed) broken();
+          else if (sound.blob) source.endOfStream();
+        } catch { broken(); }
+      };
+      buffer.onupdateend = sound.onMore = more;
+      more();
+    } catch { broken(); }
+  };
+  return source;
 }

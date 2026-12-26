@@ -44,6 +44,8 @@ test("listen returns the words and the language", async () => {
   const form = new FormData();
   form.append("place", "golconda"); form.append("audio", new Blob([new Uint8Array(4000)], { type: "audio/wav" }));
   expect(await (await listen(post(form))).json()).toMatchObject({ text: expect.any(String), language: "en-IN" });
+  form.set("place", "gol-gumbaz");
+  expect((await (await listen(post(form))).json()).text).toContain("wall");
 });
 test("each route has its own limit", async () => {
   for (let i = 0; i < LIMITS.ask; i++) expect((await ask(post(good))).status).toBe(200);

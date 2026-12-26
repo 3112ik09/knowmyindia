@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { instructions, mockReply, readReply, shorten, signed, signLine, visitorWords } from "@/lib/guide";
-import { findPlace } from "@/lib/places";
+import { instructions, mockReply, practiceWords, readReply, shorten, signed, signLine, visitorWords } from "@/lib/guide";
+import { findPlace, PLACES } from "@/lib/places";
 import { MAX_LINE } from "@/lib/story";
 const place = findPlace("golconda")!;
 test("the guide is given every fact and told not to invent", () => {
@@ -71,4 +71,25 @@ test("practice replies follow the visitor's words, in every language of the plac
 });
 test("the guide is not told about things after his time", () => {
   expect(instructions(place, "en-IN", "after")).not.toContain("1687");
+});
+test("every place has its own practice hint, in its own three languages", () => {
+  const hints = PLACES.flatMap((p) => p.languages.map((l) => {
+    const wrong = mockReply(p, l, `${p.name} is magic`, "after"), right = mockReply(p, l, practiceWords(p), "after");
+    expect(wrong.understood, p.name).toBe("no"); expect(right.understood, p.name).toBe("yes");
+    expect(p.facts.map((f) => f.id)).toContain(right.facts[0]);
+    for (const r of [wrong, right]) expect(r.say.length).toBeLessThanOrEqual(MAX_LINE);
+    return wrong.say;
+  }));
+  expect(new Set(hints).size).toBe(PLACES.length * 3);
+});
+test("practice answers for Gol Gumbaz and Konark are recognised in five languages, but not the place's own name", () => {
+  const cases = {
+    "gol-gumbaz": [["it runs along the wall", "because it is round", "गोल दीवार की वजह से", "deewar ke saath", "ಗೋಡೆ ಬಾಗಿದೆ", "କାନ୍ଥ ପାଇଁ", "గోడ గుండ్రంగా ఉంది"], ["Gol Gumbaz is big", "गोल गुम्बज़ बड़ा है", "magic", "ಗಾಳಿ"]],
+    konark: [["the sun moves", "because of the shadow", "सूरज चलता है", "परछाईं से", "ಸೂರ್ಯನ ನೆರಳು", "ସୂର୍ଯ୍ୟ ଘୁଞ୍ଚେ", "నీడ కదులుతుంది"], ["it is the Sun Temple", "कोणार्क सूर्य मंदिर", "magic", "ଯାଦୁ"]],
+  };
+  for (const [id, [right, wrong]] of Object.entries(cases)) {
+    const p = findPlace(id)!;
+    for (const w of right) expect(mockReply(p, "en-IN", w, "after").understood, w).toBe("yes");
+    for (const w of wrong) expect(mockReply(p, "en-IN", w, "after").understood, w).toBe("no");
+  }
 });

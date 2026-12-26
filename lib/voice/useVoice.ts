@@ -9,8 +9,11 @@ export type VoiceState = "quiet" | "speaking" | "hearing" | "thinking"; // speak
 export type VoiceOptions = {
   place: string;
   /** What to listen for when the mic is on. Speech that has already started is always finished. */
-  want: "clap" | "talk" | "nothing";
+  want: "clap" | "whisper" | "talk" | "nothing";
   onClap: () => void;
+  /** The visitor whispered while `want` was "whisper" and the guide was quiet. The sound is not sent anywhere.
+   *  After this the mic hears nothing at all until `want` changes. */
+  onWhisper?: () => void;
   /** The visitor started talking; the guide has already been stopped. Exactly one onSpeech or onSpeechFailed follows. */
   onSpeechStart: () => void;
   onSpeech: (text: string, language: string | null) => void;
@@ -19,7 +22,9 @@ export type VoiceOptions = {
 
 export function useVoice(o: VoiceOptions) {
   const now = useRef(o);
+  const whispered = useRef(false);
   useLayoutEffect(() => { now.current = o; });
+  useLayoutEffect(() => { whispered.current = false; }, [o.want]);
   const [mic, setMic] = useState<Mic>("off");
   const [speaking, setSpeaking] = useState(false);
   const [visitor, setVisitor] = useState<"hearing" | "thinking" | null>(null);
@@ -50,9 +55,10 @@ export function useVoice(o: VoiceOptions) {
     }
 
     const ear = new Ear({
-      want: () => now.current.want, guide: () => player.sounding, busy: () => sending !== null,
+      want: () => whispered.current ? "nothing" : now.current.want, guide: () => player.sounding, busy: () => sending !== null,
       onMic: setMic,
       onClap: () => now.current.onClap(),
+      onWhisper: () => { whispered.current = true; now.current.onWhisper?.(); },
       onSpeechStart: () => { player.stop(); setVisitor("hearing"); now.current.onSpeechStart(); },
       onSpeech: (wav) => { void send(wav); },
       onNothing: () => { setVisitor(null); now.current.onSpeechFailed("silent"); },

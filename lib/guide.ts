@@ -88,18 +88,58 @@ export function readReply(text: string, place: Place, stage: Stage = "after"): R
 }
 
 // Practice replies, for testing the whole flow without a key. Only the wording a visitor is likely to use is recognised.
-const RIGHT = /\b(dom(e|es|ed)|curv\w*|bounc\w*|echo\w*|reflect\w*|arch(es|ed)?|vault\w*|gumba[dz]|gummatam|vampu)\b|गु[ंम]्?ब[दज]|डोम|मेहराब|गोल पत्थर|गोलाई|घुमाव|मुड़ा|గుమ్మట|గోపుర|వంపు|వంగిన|డోమ్|ಗುಮ್ಮಟ|ಗೋಡೆ|ଗମ୍ବୁଜ|ଛାଇ/i;
-const PRACTICE: Record<Language, { before: string; yes: string; no: string }> = {
-  "en-IN": { before: "Good question! Try it first, and you will see for yourself.", yes: "Yes, that is it! The sound bounces off the stone and stays together.", no: "Hmm, I see why you say that. But what was all around us there?" },
-  "hi-IN": { before: "अच्छा सवाल! पहले करके देखो, ख़ुद समझ जाओगे।", yes: "हाँ, यही बात है! आवाज़ पत्थर से टकराकर लौटती है।", no: "अच्छा, ऐसा लगता है? पर सोचो, वहाँ हमारे चारों तरफ़ क्या था?" },
-  "te-IN": { before: "మంచి ప్రశ్న! ముందు చేసి చూడు, నీకే తెలుస్తుంది.", yes: "అవును, అదే! చప్పుడు రాయికి తగిలి తిరిగి వస్తుంది.", no: "అలా అనిపించిందా? కానీ ఆలోచించు, అక్కడ మన చుట్టూ ఏముంది?" },
-  "kn-IN": { before: "ಒಳ್ಳೆಯ ಪ್ರಶ್ನೆ! ಮೊದಲು ಮಾಡಿ ನೋಡು.", yes: "ಹೌದು, ಅದೇ!", no: "ಇನ್ನೊಮ್ಮೆ ಯೋಚಿಸು. ಅಲ್ಲಿ ಏನು ವಿಶೇಷ?" },
-  "od-IN": { before: "ଭଲ ପ୍ରଶ୍ନ! ଆଗେ କରି ଦେଖ।", yes: "ହଁ, ସେଇଆ!", no: "ଆଉ ଥରେ ଭାବ। ସେଠାରେ କ'ଣ ଅଲଗା ଥିଲା?" },
+type Practice = {
+  /** What the practice microphone "hears". */ heard: string;
+  right: RegExp;
+  /** The fact shown with a right answer. */ fact: string;
+  says: Partial<Record<Language, { yes: string; no: string }>>;
 };
+const PRACTICE: Record<string, Practice> = {
+  golconda: {
+    heard: "The dome keeps the sound together",
+    right: /\b(dom(e|es|ed)|curv\w*|bounc\w*|echo\w*|reflect\w*|arch(es|ed)?|vault\w*|gumba[dz]|gummatam|vampu)\b|गु[ंम]्?ब[दज]|डोम|मेहराब|गोल पत्थर|गोलाई|घुमाव|मुड़ा|గుమ్మట|గోపుర|వంపు|వంగిన|డోమ్|ಗುಮ್ಮಟ|ಗೋಡೆ|ଗମ୍ବୁଜ|ଛାଇ/i,
+    fact: "clap",
+    says: {
+      "en-IN": { yes: "Yes, that is it! The sound bounces off the stone and stays together.", no: "Hmm, I see why you say that. But what was all around us there?" },
+      "hi-IN": { yes: "हाँ, यही बात है! आवाज़ पत्थर से टकराकर लौटती है।", no: "अच्छा, ऐसा लगता है? पर सोचो, वहाँ हमारे चारों तरफ़ क्या था?" },
+      "te-IN": { yes: "అవును, అదే! చప్పుడు రాయికి తగిలి తిరిగి వస్తుంది.", no: "అలా అనిపించిందా? కానీ ఆలోచించు, అక్కడ మన చుట్టూ ఏముంది?" },
+    },
+  },
+  "gol-gumbaz": {
+    heard: "The sound runs along the curved wall",
+    // "Gol" means round, but the name of the place must not count as an answer.
+    right: /\b(walls?|curv\w*|round|circ(le|ular)|(runs?|travels?|goes|slides?|moves?) (along|around)|deewa?ar|diwar|gode|goda)\b|दीवार|गोल(?!\s*गु)|गोलाई|घुमाव|घूम|मुड़|ಗೋಡೆ|ಬಾಗಿ|ವಕ್ರ|ದುಂಡ|ವೃತ್ತ|କାନ୍ଥ|ଗୋଲ(?!\s*ଗୁ)|ବଙ୍କା|గోడ|వంపు|వంగిన|గుండ్ర/i,
+    fact: "gallery",
+    says: {
+      "en-IN": { yes: "Yes, that is it! The whisper runs along the curved wall.", no: "Hmm, I see why you say that. But look, what shape is the wall?" },
+      "hi-IN": { yes: "हाँ, यही बात है! फुसफुसाहट गोल दीवार के साथ-साथ चलती है।", no: "अच्छा, ऐसा लगता है? पर देखो, दीवार का आकार कैसा है?" },
+      "kn-IN": { yes: "ಹೌದು, ಅದೇ! ಪಿಸುಮಾತು ಬಾಗಿದ ಗೋಡೆಯ ಉದ್ದಕ್ಕೂ ಸಾಗುತ್ತದೆ.", no: "ಹಾಗನಿಸಿತಾ? ಆದರೆ ನೋಡು, ಗೋಡೆಯ ಆಕಾರ ಹೇಗಿದೆ?" },
+    },
+  },
+  konark: {
+    heard: "The sun moves, so the shadow moves too",
+    right: /\b(sun(light|shine)?(?! temple)|mov(e|es|ed|ing)|shadows?|sura[jy]|chh?aya|parchh?ai|neralu|needa)\b|सूरज|सूर्य(?!\s*मं)|छाया|छाँव|परछा|खिसक|ಸೂರ್ಯ(?!\s*ದೇ)|ನೆರಳು|ಚಲಿಸ|ସୂର୍ଯ୍ୟ(?!\s*ମ)|ଛାଇ|ଛାୟା|ଘୁଞ୍ଚ|సూర్య(?!\s*దే)|నీడ|కదు|కదిల/i,
+    fact: "shadow",
+    says: {
+      "en-IN": { yes: "Yes, that is it! The sun moves, so the shadow moves on the wheel.", no: "Hmm, I see why you say that. But what moves across the sky all day?" },
+      "hi-IN": { yes: "हाँ, यही बात है! सूरज चलता है, तो पहिये पर छाया भी चलती है।", no: "अच्छा, ऐसा लगता है? पर सोचो, दिन भर आसमान में क्या चलता है?" },
+      "od-IN": { yes: "ହଁ, ସେଇଆ! ସୂର୍ଯ୍ୟ ଘୁଞ୍ଚିଲେ ଚକ ଉପରେ ଛାଇ ବି ଘୁଞ୍ଚେ।", no: "ସେମିତି ଲାଗିଲା? କିନ୍ତୁ ଭାବ, ଦିନସାରା ଆକାଶରେ କ'ଣ ଚାଲେ?" },
+    },
+  },
+};
+const TRY_FIRST: Record<Language, string> = {
+  "en-IN": "Good question! Try it first, and you will see for yourself.",
+  "hi-IN": "अच्छा सवाल! पहले करके देखो, ख़ुद समझ जाओगे।",
+  "te-IN": "మంచి ప్రశ్న! ముందు చేసి చూడు, నీకే తెలుస్తుంది.",
+  "kn-IN": "ಒಳ್ಳೆಯ ಪ್ರಶ್ನೆ! ಮೊದಲು ಮಾಡಿ ನೋಡು.",
+  "od-IN": "ଭଲ ପ୍ରଶ୍ନ! ଆଗେ କରି ଦେଖ।",
+};
+export const practiceWords = (place: Place) => PRACTICE[place.id].heard;
 export function mockReply(place: Place, language: Language, text: string, stage: Stage): Reply {
-  const p = PRACTICE[language];
-  if (stage === "before") return { say: p.before, understood: "not_an_answer", facts: [] };
-  return RIGHT.test(text) ? { say: p.yes, understood: "yes", facts: [place.facts[0].id] } : { say: p.no, understood: "no", facts: [] };
+  if (stage === "before") return { say: TRY_FIRST[language], understood: "not_an_answer", facts: [] };
+  const p = PRACTICE[place.id], says = p.says[language]!; // a test checks that every place has its three languages
+  // Some Indian letters can be written in two ways, so both sides use the same one.
+  return new RegExp(p.right.source.normalize("NFC"), "i").test(text.normalize("NFC")) ? { say: says.yes, understood: "yes", facts: [p.fact] } : { say: says.no, understood: "no", facts: [] };
 }
 
 // The speech route only speaks text that our own server wrote, so nobody can spend our credits on their own text.

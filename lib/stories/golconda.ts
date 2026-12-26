@@ -52,7 +52,6 @@ export const LINES = {
   },
 } satisfies Record<string, Words>;
 export type LineId = keyof typeof LINES;
-export const LINE_IDS = Object.keys(LINES) as LineId[];
 
 /** Words on the screen that are not spoken. */
 export const UI = {
@@ -65,27 +64,13 @@ export const UI = {
   goDome: { "te-IN": "గుమ్మటం కిందకి వెళ్దాం", "hi-IN": "गुंबद के नीचे चलो", "en-IN": "Go under the dome" },
   climbing: { "te-IN": "విను... చప్పుడు కొండ ఎక్కుతోంది.", "hi-IN": "सुनो... आवाज़ पहाड़ी चढ़ रही है।", "en-IN": "Listen... it is climbing the hill." },
   scatter: { "te-IN": "చప్పుడు అన్ని వైపులా పోతోంది...", "hi-IN": "आवाज़ हर तरफ़ जा रही है...", "en-IN": "The sound goes every way..." },
-  mic: { "te-IN": "మైక్ ఆన్ చేయి", "hi-IN": "माइक चालू करो", "en-IN": "Turn on the mic" },
   micClap: { "te-IN": "నిజంగా చప్పట్లు కొట్టు", "hi-IN": "सच में ताली बजाओ", "en-IN": "Clap for real" },
-  micOn: { "te-IN": "వింటున్నాను", "hi-IN": "सुन रहा हूँ", "en-IN": "Listening" },
-  micNo: { "te-IN": "మైక్ లేదు. ఫర్వాలేదు, నొక్కు లేదా టైప్ చేయి.", "hi-IN": "माइक नहीं मिला। कोई बात नहीं, दबाओ या लिखो।", "en-IN": "No microphone. That's fine: tap or type." },
-  speak: { "te-IN": "మాట్లాడు", "hi-IN": "बोलो", "en-IN": "Speak" },
-  stopSpeak: { "te-IN": "అయిపోయింది", "hi-IN": "बोल लिया", "en-IN": "Done" },
-  hearing: { "te-IN": "వింటున్నాను...", "hi-IN": "सुन रहा हूँ...", "en-IN": "I am listening..." },
   thinking: { "te-IN": "బషీర్ ఆలోచిస్తున్నాడు...", "hi-IN": "बशीर सोच रहा है...", "en-IN": "Bashir is thinking..." },
   type: { "te-IN": "బషీర్‌తో చెప్పు...", "hi-IN": "बशीर से कहो...", "en-IN": "Tell Bashir..." },
-  send: { "te-IN": "చెప్పు", "hi-IN": "कहो", "en-IN": "Say it" },
-  noHear: { "te-IN": "నాకు వినపడలేదు. మళ్లీ చెప్పు, లేదా కింద నొక్కు.", "hi-IN": "सुनाई नहीं दिया। फिर बोलो, या नीचे दबाओ।", "en-IN": "I did not hear that. Say it again, or tap below." },
-  broken: { "te-IN": "ఇప్పుడు జవాబు రాలేదు. మళ్లీ ప్రయత్నించు, లేదా నొక్కు.", "hi-IN": "अभी जवाब नहीं आया। फिर कोशिश करो, या दबाओ।", "en-IN": "No answer just now. Try again, or tap." },
-  soundOn: { "te-IN": "శబ్దం ఆన్", "hi-IN": "आवाज़ चालू", "en-IN": "Sound on" },
-  soundOff: { "te-IN": "శబ్దం ఆఫ్", "hi-IN": "आवाज़ बंद", "en-IN": "Sound off" },
   dome: { "te-IN": "చప్పుడు రాయికి తగిలి తిరిగొచ్చింది", "hi-IN": "आवाज़ पत्थर से टकराकर लौटी", "en-IN": "The sound bounced off the stone" },
   louder: { "te-IN": "ఇక్కడ గట్టిగా కొట్టాం", "hi-IN": "यहाँ ताली ज़ोर से बजी", "en-IN": "We clapped louder here" },
   wind: { "te-IN": "గాలి తీసుకెళ్లింది", "hi-IN": "हवा ले गई", "en-IN": "The wind carried it" },
-  finish: { "te-IN": "ముద్ర తీసుకో", "hi-IN": "मुहर लो", "en-IN": "Get your stamp" },
-  again: { "te-IN": "మళ్లీ ఆడు", "hi-IN": "फिर से खेलो", "en-IN": "Play again" },
   stamp: { "te-IN": "కోట విన్నది", "hi-IN": "क़िले ने सुना", "en-IN": "The fort heard you" },
-  source: { "te-IN": "ఆధారం", "hi-IN": "स्रोत", "en-IN": "Source" },
   invented: {
     "te-IN": "బషీర్, మిగతా మనుషులు, కథ, దాని కాలం, దీపం కల్పితం. చప్పుడు దారి, సమయం సులువుగా చూపించాం. గొంతులు AI చేసినవి. మీ మాటలు Sarvam కి వెళ్తాయి.",
     "hi-IN": "बशीर, बाक़ी लोग, कहानी, उसका समय और दीया काल्पनिक हैं। आवाज़ का रास्ता और समय आसान करके दिखाया है। आवाज़ें AI की हैं। आपकी बात Sarvam को भेजी जाती है।",

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Detector, FRAME_MS, measure, type Heard, type Want } from "@/lib/voice/detect";
 import { Player, readingTime } from "@/lib/voice/player";
 import { toWav } from "@/lib/voice/wav";
+import { voiced } from "@/lib/voice/whisper";
 import type { SignedLine } from "@/lib/story";
 
 // Made-up sound at 48 kHz, so the measuring is tested too.
@@ -18,10 +19,14 @@ const talk = (ms: number, size = 0.25) => make(ms, (t) => {
 });
 const hear = (want: Want, sounds: Float32Array[], guide = false) => {
   const d = new Detector(), out: { heard: Heard; at: number }[] = [];
-  let at = 0;
-  for (const s of sounds) for (let i = 0; i + FRAME <= s.length; i += FRAME, at += FRAME_MS) {
-    const heard = d.push(measure(s.subarray(i, i + FRAME), RATE), want, guide);
-    if (heard) out.push({ heard, at });
+  const all = new Float32Array(sounds.reduce((t, s) => t + s.length, 0));
+  sounds.reduce((o, s) => (all.set(s, o), o + s.length), 0);
+  let voice = false;
+  for (let i = 0; i + FRAME <= all.length; i += FRAME) {
+    // As in ear.ts: one answer for each 20 ms, from the last 40 ms.
+    if (want === "whisper" && i % (FRAME * 4) === 0 && i) voice = voiced(all.subarray(i - FRAME * 4, i + FRAME * 4), RATE);
+    const heard = d.push({ ...measure(all.subarray(i, i + FRAME), RATE), voiced: voice }, want, guide);
+    if (heard) out.push({ heard, at: (i / FRAME) * FRAME_MS });
   }
   return out;
 };
@@ -75,6 +80,61 @@ describe("the detector", () => {
   test("a clap is not taken for speech when waiting for talk, and nothing is heard when nothing is wanted", () => {
     expect(names("talk", [room(1000), clap(0.9, 0.03), room(1500)])).toEqual([]);
     expect(names("nothing", [room(1000), clap(), room(1000), talk(2000), room(1500)])).toEqual([]);
+  });
+});
+
+describe("waiting for a whisper", () => {
+  /** Syllables of breath, about four a second. */
+  const whisper = (ms: number, size = 0.03) => make(ms, (t) => {
+    const inside = t % 0.25;
+    return noise() * size * (inside < 0.2 ? Math.min(1, inside / 0.03) * Math.min(1, (0.2 - inside) / 0.05) : 0);
+  });
+  const hiss = (ms: number, size: number) => make(ms, () => noise() * size);
+
+  test("whispered syllables count once, soft or close to the phone, in a quiet or a noisy room", () => {
+    for (const size of [0.015, 0.03, 0.1, 0.3]) expect(names("whisper", [room(1000), whisper(950, size), room(1500)]), `${size}`).toEqual(["whisper"]);
+    expect(names("whisper", [hiss(1500, 0.01), whisper(950, 0.08), hiss(1500, 0.01)])).toEqual(["whisper"]);
+  });
+  test("it counts when it ends, or after about 1.2 s", () => {
+    const short = hear("whisper", [room(1000), whisper(700), room(1500)]);
+    expect(short[0].at - 1700).toBeGreaterThan(50); expect(short[0].at - 1700).toBeLessThan(350);
+    const long = hear("whisper", [room(1000), whisper(2000), room(500)]);
+    expect(long[0].at - 1000).toBeGreaterThan(1100); expect(long[0].at - 1000).toBeLessThan(1400);
+  });
+  test("talking is speech with the same timing as before, never a whisper", () => {
+    for (const size of [0.05, 0.25, 0.6]) {
+      const sounds = [room(1000), talk(2000, size), room(1500)];
+      expect(names("whisper", sounds)).toEqual(["speech", "silence"]);
+      expect(hear("whisper", sounds)[0].at - hear("talk", sounds)[0].at).toBeLessThan(60);
+    }
+    // A single short word is neither.
+    expect(names("whisper", [room(1000), talk(190), room(1500)])).toEqual([]);
+  });
+  test("a whisper that turns into talking is speech", () => {
+    expect(names("whisper", [room(1000), whisper(700), talk(1500), room(1500)])).toEqual(["speech", "silence"]);
+  });
+  test("a hiss is not a whisper: always there, switched on, passing by, or on for a moment", () => {
+    expect(names("whisper", [hiss(6000, 0.05)])).toEqual([]);
+    expect(names("whisper", [room(1000), hiss(6000, 0.05)])).toEqual([]);
+    expect(names("whisper", [room(1000), make(4000, (t) => noise() * 0.05 * Math.sin((Math.PI * t) / 4)), room(1500)])).toEqual([]);
+    expect(names("whisper", [room(1000), hiss(2500, 0.05), room(1500)])).toEqual([]);
+  });
+  test("a clap, taps, a low bump and one short breath are nothing", () => {
+    expect(names("whisper", [room(1000), clap(), room(1500)])).toEqual([]);
+    expect(names("whisper", [room(1000), clap(0.9, 0.03), room(1500)])).toEqual([]);
+    expect(names("whisper", [room(1000), clap(0.1), clap(0.1), clap(0.1), clap(0.1), room(1500)])).toEqual([]);
+    // Rumbling, such as a hand on the phone: no voice in it, but it is too low for breath.
+    let low = 0, lower = 0;
+    expect(names("whisper", [room(1000), make(600, () => { low += (noise() - low) * 0.02; lower += (low - lower) * 0.02; return lower * 2; }), room(1500)])).toEqual([]);
+    for (const size of [0.03, 0.1, 0.3]) expect(names("whisper", [room(1000), hiss(240, size), room(1500)]), `${size}`).toEqual([]);
+  });
+  test("nothing counts while the guide talks, except the visitor talking", () => {
+    expect(names("whisper", [room(1000), whisper(950, 0.1), room(1500)], true)).toEqual([]);
+    expect(names("whisper", [room(1000), talk(3000, 0.03)], true)).toEqual([]);
+    expect(names("whisper", [room(1000), talk(2000, 0.3), room(1500)], true)).toEqual(["speech", "silence"]);
+  });
+  test("a whisper means nothing to the other moments", () => {
+    for (const want of ["clap", "talk", "nothing"] as const) expect(names(want, [room(1000), whisper(950), room(1500)])).not.toContain("whisper");
   });
 });
 
@@ -160,5 +220,57 @@ describe("the player", () => {
     await settle(); p.setMuted(true);
     expect(FakeAudio.all[0].paused).toBe(true);
     expect((await lasts(said)).how).toBe("done");
+  });
+
+  describe("while the sound is still arriving", () => {
+    class FakeBuffer { updating = false; got: number[] = []; onupdateend: (() => void) | null = null;
+      appendBuffer(b: Uint8Array) { this.updating = true; this.got.push(...b); setTimeout(() => { this.updating = false; this.onupdateend?.(); }, 1); } }
+    class FakeSource { static last: FakeSource; static isTypeSupported = () => true;
+      readyState = "closed"; onsourceopen: (() => void) | null = null; buffer = new FakeBuffer();
+      constructor() { FakeSource.last = this; setTimeout(() => { this.readyState = "open"; this.onsourceopen?.(); }, 1); }
+      addSourceBuffer() { return this.buffer; } endOfStream() { this.readyState = "ended"; } }
+    let part: (b: number) => void, close: () => void, fail: () => void;
+    const f = vi.fn();
+    beforeEach(() => {
+      vi.stubGlobal("MediaSource", FakeSource);
+      vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:x"); vi.spyOn(URL, "revokeObjectURL").mockReturnValue();
+      f.mockReset().mockImplementation(async () => new Response(new ReadableStream({ start(c) {
+        part = (b) => c.enqueue(new Uint8Array([b])); close = () => c.close(); fail = () => c.error(new Error("cut off"));
+      } }), { status: 200 }));
+      vi.stubGlobal("fetch", f);
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    test("it starts with the first part, plays every part in order, and is kept for next time", async () => {
+      const p = new Player(), said = p.say(line("a"));
+      await settle(); expect(p.sounding).toBe(false);
+      part(1); await settle(); expect(p.sounding).toBe(true);
+      part(2); part(3); await settle(); close(); await settle();
+      expect(FakeSource.last.buffer.got).toEqual([1, 2, 3]); expect(FakeSource.last.readyState).toBe("ended");
+      FakeAudio.all[0].onended!(); expect(await said).toBe("done");
+      const first = FakeSource.last;
+      void p.say(line("a")); await settle();
+      expect(p.sounding).toBe(true); expect(f).toHaveBeenCalledTimes(1); expect(FakeSource.last).toBe(first);
+    });
+    test("if the rest breaks off or never comes, the line still finishes", async () => {
+      for (const end of [() => fail(), () => {}]) {
+        const p = new Player(), said = p.say(line("a"));
+        await settle(); part(1); await settle(); end();
+        const l = await lasts(said);
+        expect(l.how).toBe("done"); expect(l.ms).toBeLessThan(5000); expect(FakeAudio.all.at(-1)!.paused).toBe(true);
+      }
+    });
+    test("an empty sound waits a reading time", async () => {
+      const said = new Player().say(line("a")); await settle(); close();
+      expect((await lasts(said)).how).toBe("done");
+    });
+    test("stop is instant, and parts that come later stay silent but are kept", async () => {
+      const p = new Player(), said = p.say(line("a"));
+      await settle(); part(1); await settle(); p.stop();
+      expect(await said).toBe("stopped"); expect(FakeAudio.all[0].paused).toBe(true);
+      part(2); close(); await settle();
+      expect(p.sounding).toBe(false); expect(FakeSource.last.buffer.got).toEqual([1]);
+      void p.say(line("a")); await settle(); expect(p.sounding).toBe(true); expect(f).toHaveBeenCalledTimes(1);
+    });
   });
 });
