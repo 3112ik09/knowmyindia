@@ -365,7 +365,7 @@ export default function Scene({ who, phase, talking, label, domeLabel, onDome, o
       <g aria-hidden="true" className="gc-people">
         {phase !== "waiting" && phase !== "arrive" && phase !== "imagine" && (
           <g style={at(l.runner, GROUND, l.people)}>
-            <g key={phase === "messenger" ? "run" : "stay"} className={phase === "messenger" ? "gc-run-in" : undefined}><Messenger talking={talking === "messenger"} running={phase === "messenger"} /></g>
+            <g key={phase === "messenger" ? "run" : "stay"} className={phase === "messenger" ? "gc-run-in" : undefined}><Messenger talking={talking === "second"} running={phase === "messenger"} /></g>
           </g>
         )}
         {!upTop && <g className={phase === "dome" ? "gc-walk" : undefined} style={at(underDome ? l.gate : l.road, GROUND, l.people)}><Figure who={who} pose={clapping ? "clap" : "rest"} talking={guideTalks} /></g>}

@@ -4,11 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { tagOf, type Language } from "@/lib/languages";
 import { addStamp } from "@/lib/stamps";
 import { COMMON } from "@/lib/stories/common";
-import type { Kit } from "@/lib/content";
+import type { Content, Kit, StoryId } from "@/lib/content";
 import type { SignedLine } from "@/lib/story";
 import { useVoice, type VoiceOptions } from "@/lib/voice/useVoice";
 
 export type Lines<L extends Language, Id extends string> = Record<L, Record<Id, SignedLine>>;
+/** The guide's lines at a place, by their short names. */
+export const linesOf = <S extends StoryId>(kit: Kit, place: S) =>
+  ({ [kit.language]: Object.fromEntries(Object.keys(kit.words[place].lines).map((id) => [id, kit.lines[`${place}-${id}`]])) }) as Lines<Language, keyof Content[S]["lines"] & string>;
 /** What the guide should know about how far the visitor is. See lib/guide.ts. */
 type Stage = "before" | "read" | "after";
 type Answer = { line: SignedLine; understood: "yes" | "partly" | "no" | "not_an_answer"; speaks?: Language; error?: string };
@@ -22,7 +25,7 @@ export type VisitOptions<P extends string, L extends Language, Id extends string
   /** The first moment after the language is picked. */
   first: P;
   /** The line said in each moment. */
-  says: Partial<Record<P, Id>>;
+  says: Partial<Record<P, NoInfer<Id>>>;
   /** Moments that move on by themselves when their line ends. */
   next: Partial<Record<P, P>>;
   /** The moment when the visitor explains. Only then can an answer be right. */
@@ -32,7 +35,7 @@ export type VisitOptions<P extends string, L extends Language, Id extends string
   /** Moments where the guide says his line again after answering something else, because the visitor needs it. */
   repeats?: (p: P) => boolean;
   /** The guide's line for a right answer. */
-  praise: Id;
+  praise: NoInfer<Id>;
   want: (p: P) => VoiceOptions["want"];
   onClap?: () => void;
   onWhisper?: () => void;
@@ -161,6 +164,12 @@ export function useVisit<P extends string, L extends Language, Id extends string
   function typing() { if (!moveOn(true)) v.stop(); }
 
   useEffect(() => () => { asking.current?.abort(); clearTimeout(settle.current); }, []);
+  // The tap on the map already started the visit. A page opened from a link has had no tap yet, so the browser would block the voice.
+  useEffect(() => {
+    if (!o.kit || !navigator.userActivation?.hasBeenActive) return;
+    const start = setTimeout(() => begin(o.languages[0]), 50);
+    return () => clearTimeout(start);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // A note covers the guide's line, so it goes away again.
   useEffect(() => { if (!note) return; const x = setTimeout(() => setNote(""), 4500); return () => clearTimeout(x); }, [note]);
 

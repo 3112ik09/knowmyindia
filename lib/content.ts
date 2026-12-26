@@ -33,6 +33,8 @@ export function kitFor(language: Language): Kit {
     offers: Object.fromEntries(others.map((l) => [l, { ask: CONTENT[l]!.common.offer, tag: GUIDES[l]!.tag }])),
   };
 }
-/** The telling words at Golconda in every open language, because a visitor may answer in another one. */
-export const golcondaWords = () => { const all = openLanguages().map((l) => CONTENT[l]!.golconda.heard); return { reason: all.flatMap((h) => h.reason), near: all.flatMap((h) => h.near) }; };
+/** The places whose words are in content/. */
+export type StoryId = Extract<keyof Content, "golconda" | "gol-gumbaz">;
+/** The telling words of a place in every open language, because a visitor may answer in another one. */
+export const heardWords = (place: string) => { const all = openLanguages().map((l) => CONTENT[l]![place as StoryId]?.heard ?? { reason: [], near: [] }); return { reason: all.flatMap((h) => h.reason), near: all.flatMap((h) => h.near) }; };
 export const languageOfTag = (tag: unknown) => openLanguages().find((l) => GUIDES[l]!.tag === tag);

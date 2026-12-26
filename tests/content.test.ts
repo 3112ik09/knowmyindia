@@ -22,8 +22,7 @@ test("every language has every word that English has, and nothing is empty", () 
 test("no other script appears in a guide's words", () => {
   const letters: Partial<Record<Language, RegExp>> = { "hi-IN": /\p{Script=Devanagari}/u, "en-IN": /[A-Za-z]/ };
   for (const l of languages) {
-    const { heard: _heard, ...golconda } = CONTENT[l]!.golconda;
-    for (const [k, v] of flat({ ...CONTENT[l], golconda, checked: "", hello: HELLO[l]!.text })) for (const c of String(v).replaceAll("{guide}", "").match(/\p{L}/gu) ?? []) expect(c, `${l} ${k}: ${v}`).toMatch(letters[l]!);
+    for (const [k, v] of flat({ ...CONTENT[l], checked: "", hello: HELLO[l]!.text }).filter(([k]) => !k.endsWith("/heard/reason") && !k.endsWith("/heard/near"))) for (const c of String(v).replaceAll("{guide}", "").match(/\p{L}/gu) ?? []) expect(c, `${l} ${k}: ${v}`).toMatch(letters[l]!);
   }
 });
 test("every line that never changes is short, and its audio is saved", () => {

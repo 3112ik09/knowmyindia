@@ -2,6 +2,7 @@
 // The Gol Gumbaz picture. Play.tsx says which moment it is, this file draws it and moves the camera.
 // Inside, everything stands on one circle seen in perspective, so the wall, the people and the sound agree.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import Figure from "../../guide/Figure";
 import type { Phase, SceneProps } from "./scene-types";
 import "./scene.css";
 
@@ -23,18 +24,18 @@ const line = (p: Point[]) => `M${p.map(([x, y]) => `${r1(x)} ${r1(y)}`).join("L"
 
 /* The round gallery. The wall has radius 1, the viewer stands 2.2 from the middle. */
 const D = 2.2, RAIL = 0.72, RAIL_H = 0.11, WALK = 0.87, EAR = 0.27;
-/** Angles in degrees: 0 is beside us on Fatima's side, 90 the far wall. The wall is seen from -27 to 207. */
-const EDGE = -27, SPOT = -10, FATIMA = -62, FRIEND = 142;
+/** Angles in degrees: 0 is beside us on the guide's side, 90 the far wall. The wall is seen from -27 to 207. */
+const EDGE = -27, SPOT = -10, GUIDE = -62, FRIEND = 142;
 
 type Layout = ReturnType<typeof layoutFor>;
 
 /** Sizes for a stage of w by h pixels. The drawing uses the same pixels. */
 function layoutFor(w: number, h: number) {
-  const phone = w <= 700, side = phone ? 1 : -1; // Fatima is on the right on a phone, clear of the title and the buttons.
+  const phone = w <= 700, side = phone ? 1 : -1; // The guide is on the right on a phone, clear of the title and the buttons.
   const reach = Math.min(w * 0.47, h * 0.9), f = reach * Math.sqrt(D * D - 1);
   const eye = phone ? Math.min(1.15, Math.max(0.85, h / w)) : 0.6;
   const tall = phone ? 0.42 : 0.37, cx = w / 2;
-  const fy = Math.sin((FATIMA * Math.PI) / 180) * WALK;
+  const fy = Math.sin((GUIDE * Math.PI) / 180) * WALK;
   const horizon = h - 12 - Math.max(0, h - 255) * (phone ? 0.14 : 0.02) - (f * eye) / (D + fy);
   /** A place in the gallery: angle, distance from the middle, height. Gives x, y and pixels per unit there. */
   const at = (deg: number, r = 1, z = 0) => {
@@ -42,14 +43,14 @@ function layoutFor(w: number, h: number) {
     return { x: cx + side * Math.cos(a) * r * k, y: horizon + (eye - z) * k, k };
   };
   const person = (deg: number) => { const p = at(deg, WALK); return { x: p.x, y: p.y, k: (p.k * tall) / 125 }; };
-  const fatima = person(FATIMA), friend = person(FRIEND), spot = at(SPOT, WALK);
-  // When she asks "why", Fatima stands close to us, seen from the knees up.
+  const guide = person(GUIDE), friend = person(FRIEND), spot = at(SPOT, WALK);
+  // When the guide asks "why", they stand close to us, seen from the knees up.
   const bigK = Math.min((h * (phone ? 0.6 : 0.68)) / 90, w / 150, phone ? (h - 112) / 86 : 9);
   const big = { x: phone ? w * 0.76 : w * 0.24, y: h + 35 * bigK, k: bigK };
 
   const base: Cam = { x: 0, y: 0, w, h };
   const inside = (c: Cam): Cam => ({ ...c, x: Math.min(w - c.w, Math.max(0, c.x)), y: Math.min(h - c.h, Math.max(0, c.y)) });
-  // Close to the friend: her head sits just under the buttons, the railing at the bottom.
+  // Close to the friend: his head sits just under the buttons, the railing at the bottom.
   const top = phone ? Math.max(114, h * 0.3) : h * 0.26, zoom = Math.max(1.6, Math.min((h - top) / (friend.k * 108), w / (friend.k * 135)));
   const close = inside({ x: friend.x - (w / zoom) * (phone ? 0.4 : 0.52), y: friend.y - 122 * friend.k - top / zoom, w: w / zoom, h: h / zoom });
   const follow = (deg: number, z = 0.56): Cam => {
@@ -61,7 +62,9 @@ function layoutFor(w: number, h: number) {
   const pad = phone ? Math.min(104, h * 0.34) : 74, ground = h * 0.1;
   const k = Math.min((h - pad - ground) / 402, (w * 0.96) / 440);
   const out = { x: phone ? w * (h < 300 ? 0.4 : 0.5) : w * 0.62, y: h - ground - (phone ? Math.max(0, h - pad - ground - 402 * k) * 0.35 : 0), k };
-  return { w, h, phone, side, reach, cx, at, fatima, friend, spot, big, base, close, follow, out };
+  // The guide, in front of the building.
+  const front = { x: phone ? w * 0.17 : w * 0.26, y: h - 10, k: Math.min(h * 0.42, w * 0.42) / 120 };
+  return { w, h, phone, side, reach, cx, at, guide, friend, spot, big, base, close, follow, out, front };
 }
 const restCam = (p: Phase, l: Layout) => (p === "heard" ? l.close : l.base);
 const soundDeg = (u: number) => mix(SPOT - 2, FRIEND - 9, u);
@@ -140,43 +143,8 @@ const Hall = memo(function Hall({ l }: { l: Layout }) {
   );
 });
 
-/** Fatima, who looks after the gallery: long teal dress, salt headscarf with a red edge, round glasses, keys. Feet at 0 0, 125 tall. */
-function Fatima({ talking, hush }: { talking: boolean; hush: boolean }) {
-  const near = hush ? "M-17-58Q-34-60-12-74" : "M-17-60Q-34-46-12-42", far = "M17-60Q34-46 11-41";
-  return (
-    <g className={talking ? "gg-talking" : undefined}>
-      <path d="M-13-3h11M3-3h11" stroke={INK} strokeWidth="7" strokeLinecap="round" />
-      <path d="M-15-66h30l12 60q-27 9-54 0z" fill={TEAL} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-      <path d="M-25-16q25 8 50 0l1.5 9q-26 8-53 0z" fill={RED} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-      <g className="gg-head">
-        <path d="M-25-68Q-29-126 0-126T25-68Q0-52-25-68z" fill={SALT} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-        <path d="M-19-88Q-20-116 0-116T19-88Q17-70 0-70T-19-88z" fill="#8a4a2b" stroke={RED} strokeWidth="3.5" />
-        <path d="M-16-99Q-12-113 0-113T16-99Q6-108 0-108T-16-99z" fill="#c9b3b0" />
-        <circle cx="-8" cy="-92" r="6.2" fill="#c98d68" stroke={INK} strokeWidth="2" /><circle cx="8" cy="-92" r="6.2" fill="#c98d68" stroke={INK} strokeWidth="2" />
-        <circle cx="-12" cy="-82" r="3.2" fill="#a85a3c" /><circle cx="12" cy="-82" r="3.2" fill="#a85a3c" />
-        <path d="M-13-101q5-4 9-1M13-101q-5-4-9-1" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M-2-92h4" stroke={INK} strokeWidth="2" />
-        <circle cx="-8.5" cy="-92" r="2.8" fill={INK} /><circle cx="7.5" cy="-92" r="2.8" fill={INK} />
-        <path d="M-1-89q-3 4 1 5" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
-        {talking ? <g className="gg-mouth"><path d="M-6.5-80h13q-1 8-6.5 8t-6.5-8z" fill={INK} stroke={INK} strokeWidth="1.5" strokeLinejoin="round" /></g> : <path d="M-6-79q6 5.5 12 0" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />}
-      </g>
-      {/* the end of the scarf, over one shoulder */}
-      <path d="M-24-70Q0-50 23-70L26-62Q8-48-4-49L-9-24-21-26-17-52Q-24-58-24-70z" fill={SALT} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-      <path d="M-8.5-28l-12-2-.7 5 12 2z" fill={RED} />
-      <circle cx="14" cy="-31" r="5" fill="none" stroke={INK} strokeWidth="5" /><circle cx="14" cy="-31" r="5" fill="none" stroke={SHADE} strokeWidth="2" />
-      <path d="M12-26l-2 10M16-26l2 10" stroke={INK} strokeWidth="5" strokeLinecap="round" /><path d="M12-26l-2 10M16-26l2 10" stroke={SHADE} strokeWidth="2.2" strokeLinecap="round" />
-      {[near, far].map((d, i) => (
-        <g key={i} fill="none" strokeLinecap="round">
-          <path d={d} stroke={INK} strokeWidth="13" /><path d={d} stroke={TEAL} strokeWidth="8.5" />
-          <circle cx={i ? 10 : -11} cy={i ? -41 : hush ? -75 : -42} r="5.5" fill="#8a4a2b" stroke={INK} strokeWidth="2" />
-        </g>
-      ))}
-    </g>
-  );
-}
-
 type Mood = "waiting" | "ears" | "joy" | "talk";
-/** The friend: a girl in a red frock with two plaits. Feet at 0 0, 125 tall. */
+/** The friend: a boy in a red kurta. Feet at 0 0, 125 tall. */
 function Friend({ mood, talking }: { mood: Mood; talking: boolean }) {
   const skin = "#b06a40", arms = {
     waiting: ["M-13-60Q-24-48-20-34", "M13-60Q24-48 20-34"], ears: ["M-13-58Q-40-66-21-90", "M13-58Q40-66 21-90"],
@@ -185,17 +153,10 @@ function Friend({ mood, talking }: { mood: Mood; talking: boolean }) {
   const hands = { waiting: [[-20, -33], [20, -33]], ears: [[-20, -91], [20, -91]], joy: [[-33, -102], [33, -102]], talk: [[-9, -46], [34, -84]] }[mood];
   return (
     <g className={talking ? "gg-talking" : undefined}>
-      <path d="M-7-26V-4M7-26V-4" stroke={INK} strokeWidth="11" strokeLinecap="round" /><path d="M-7-26V-4M7-26V-4" stroke={skin} strokeWidth="6.5" strokeLinecap="round" />
-      <path d="M-13-66h26l12 44q-25 9-50 0z" fill={RED} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-      <path d="M-22.5-31q22.5 8 45 0l1.5 6q-24 8-48 0z" fill={SALT} />
+      <path d="M-7-26V-4M7-26V-4" stroke={INK} strokeWidth="11" strokeLinecap="round" /><path d="M-7-26V-4M7-26V-4" stroke={SALT} strokeWidth="6.5" strokeLinecap="round" />
+      <path d="M-13-66h26l7 44q-20 7-40 0z" fill={RED} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
       <path d="M-9-66q9 11 18 0z" fill={SALT} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
       <g className="gg-head">
-        {[-1, 1].map((s) => (
-          <g key={s} transform={`scale(${s} 1)`}>
-            <path d="M16-100q14 6 11 20t0 18" fill="none" stroke={INK} strokeWidth="9" strokeLinecap="round" />
-            <path d="M27-62l-8 9 8-2 8 2z" fill={SALT} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-          </g>
-        ))}
         <circle cy="-90" r="20" fill={skin} stroke={INK} strokeWidth="2.5" />
         <path d="M-21-90Q-24-114 0-115T21-90Q14-103 0-107-14-103-21-90z" fill={INK} />
         {mood === "ears" ? (
@@ -219,7 +180,7 @@ function Friend({ mood, talking }: { mood: Mood; talking: boolean }) {
   );
 }
 
-/** A small clay lamp on the railing beside the friend. She lights it when she hears you. */
+/** A small clay lamp on the railing beside the friend. It lights when he hears you. */
 function Diya({ l, lit }: { l: Layout; lit: boolean }) {
   const p = l.at(FRIEND - 10, RAIL, RAIL_H + 0.02);
   return (
@@ -268,10 +229,10 @@ function Jumble({ l, u }: { l: Layout; u: number }) {
   );
 }
 
-function Inside({ l, phase, fx, talking }: { l: Layout; phase: Phase; fx: Fx | null; talking: SceneProps["talking"] }) {
+function Inside({ l, who, phase, fx, talking }: { l: Layout; who: string; phase: Phase; fx: Fx | null; talking: SceneProps["talking"] }) {
   const there = phase === "whisper" && fx?.step === "there", heard = there || phase === "heard" || phase === "why";
   const mood: Mood = phase === "shout" ? "ears" : there ? "joy" : phase === "heard" ? "talk" : "waiting";
-  const f = phase === "why" ? l.big : l.fatima, spotSize = l.spot.k * 0.12, dash = l.reach / 45;
+  const f = phase === "why" ? l.big : l.guide, spotSize = l.spot.k * 0.12, dash = l.reach / 45;
   const put = (p: { x: number; y: number; k: number }, flip: number) => ({ transform: `translate(${r1(p.x)}px, ${r1(p.y)}px) scale(${Math.round(p.k * flip * 1000) / 1000}, ${Math.round(p.k * 1000) / 1000})` });
   const edge = (Math.asin(RAIL / D) * 180) / Math.PI;
   return (
@@ -284,7 +245,7 @@ function Inside({ l, phase, fx, talking }: { l: Layout; phase: Phase; fx: Fx | n
         {phase === "heard" || there ? <path d={line(arc(l, 1, EAR, soundDeg(0), soundDeg(1), 2))} strokeWidth={r1(l.friend.k * 4)} opacity="0.7" /> : <Whisper l={l} u={fx?.step === "run" ? fx.u : 0} />}
       </g>}
       <g style={put(l.friend, l.side)}>
-        <g className={there ? "gg-jump" : phase === "shout" ? "gg-wince" : undefined}><Friend mood={mood} talking={talking === "friend"} /></g>
+        <g className={there ? "gg-jump" : phase === "shout" ? "gg-wince" : undefined}><Friend mood={mood} talking={talking === "second"} /></g>
       </g>
       <Hall l={l} />
       <Rail l={l} a={-edge} b={180 + edge} />
@@ -294,7 +255,7 @@ function Inside({ l, phase, fx, talking }: { l: Layout; phase: Phase; fx: Fx | n
         <ellipse rx={r1(spotSize)} ry={r1(spotSize * 0.36)} fill={INK} />
         <ellipse className={phase === "ready" ? "gg-spot gg-invite" : "gg-spot"} rx={r1(spotSize * 0.8)} ry={r1(spotSize * 0.27)} fill={phase === "why" || phase === "heard" ? SALT : SEA} />
       </g>
-      <g className={phase === "why" ? "gg-step" : undefined} style={put(f, l.side)}><Fatima talking={talking === "guide"} hush={phase === "whisper"} /></g>
+      <g className={phase === "why" ? "gg-step" : undefined} style={put(f, l.side)}><Figure who={who} pose={phase === "ready" ? "show" : "rest"} talking={talking === "guide"} /></g>
     </g>
   );
 }
@@ -373,7 +334,7 @@ const Outside = memo(function Outside({ l, lit }: { l: Layout; lit: boolean }) {
   );
 });
 
-export default function Scene({ phase, talking, label, onJumbled, onHeard }: SceneProps) {
+export default function Scene({ who, phase, talking, label, onJumbled, onHeard }: SceneProps) {
   const svg = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState(FIRST);
   const [fxState, setFx] = useState<Fx | null>(null);
@@ -381,7 +342,7 @@ export default function Scene({ phase, talking, label, onJumbled, onHeard }: Sce
   const layout = useRef(l), cam = useRef<Cam | null>(null), moving = useRef(false), wasOut = useRef(true), calls = useRef({ onJumbled, onHeard });
   // Only trust the sound's state if it belongs to this moment.
   const fx = fxState?.phase === phase ? fxState : null;
-  const out = phase === "waiting" || phase === "done";
+  const out = phase === "waiting" || phase === "arrive" || phase === "done";
 
   const look = (c: Cam) => { cam.current = c; svg.current?.setAttribute("viewBox", `${c.x} ${c.y} ${c.w} ${c.h}`); };
 
@@ -442,7 +403,7 @@ export default function Scene({ phase, talking, label, onJumbled, onHeard }: Sce
       else play(2000, (u) => setFx({ phase, step: "jumble", u }), () => later(250, "onJumbled"));
     } else {
       const target = () => restCam(phase, layout.current);
-      if (still || !from || phase === "waiting" || phase === "done" || Math.abs(from.w - target().w) < 1) look(target());
+      if (still || !from || phase === "waiting" || phase === "arrive" || phase === "done" || Math.abs(from.w - target().w) < 1) look(target());
       else { moving.current = true; play(900, (u) => look(mixCam(from, target(), ease(u))), rest); }
     }
     return () => { cancelAnimationFrame(frame); clearTimeout(timer); moving.current = false; setFx(null); };
@@ -452,7 +413,7 @@ export default function Scene({ phase, talking, label, onJumbled, onHeard }: Sce
 
   return (
     <svg ref={svg} className="gg-scene" viewBox={`0 0 ${FIRST.w} ${FIRST.h}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={label}>
-      <g aria-hidden="true">{out ? <Outside l={l} lit={phase === "done"} /> : <Inside l={l} phase={phase} fx={fx} talking={talking} />}</g>
+      <g aria-hidden="true">{out ? <><Outside l={l} lit={phase === "done"} /><g transform={`translate(${r1(l.front.x)} ${r1(l.front.y)}) scale(${r1(l.front.k * 100) / 100})`}><Figure who={who} talking={talking === "guide"} /></g></> : <Inside l={l} who={who} phase={phase} fx={fx} talking={talking} />}</g>
     </svg>
   );
 }

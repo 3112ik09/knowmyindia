@@ -161,5 +161,63 @@
         "gumbad"
       ]
     }
+  },
+  "gol-gumbaz": {
+    "ui": {
+      "title": "The wall that whispers",
+      "where": "Gol Gumbaz, Vijayapura",
+      "description": "Whisper at Gol Gumbaz and see it run along the wall.",
+      "friend": "Friend",
+      "begin": "Go to Gol Gumbaz",
+      "whisper": "Whisper",
+      "shout": "Shout!",
+      "mic": "Whisper for real",
+      "running": "Shh... watch. Where is it going?",
+      "jumble": "Oh... oh... oh... oh...",
+      "yes": "It ran along the round wall",
+      "middle": "It went straight across",
+      "pipe": "There is a pipe in the wall",
+      "stamp": "The wall whispered",
+      "invented": "{guide} and the friend are invented. The sound's path is simplified. The voices are AI. What you say is sent to Sarvam."
+    },
+    "lines": {
+      "arrive": "This is Gol Gumbaz in Vijayapura, Karnataka. It is the tomb of Mohammed Adil Shah.",
+      "ready": "Imagine my friend is far across this round gallery. Whisper to him, close to the wall!",
+      "shout": "Oh, too loud! Every sound echoes here, again and again. Now try a soft whisper.",
+      "heard": "I heard you! It was as if you were standing right next to me!",
+      "why": "So far away, and only a whisper! Now you tell me: how did it reach him?",
+      "yes": "Yes! The sound travels along the round wall. That is why it is heard so far away. Well done!",
+      "middle": "Through the middle it would spread out and fade. Look at its path: what did it run beside?",
+      "pipe": "No pipe, just the wall! Look all around you: what shape is it?",
+      "close": "You are close! Look all around us: what shape is this wall?",
+      "hint": "Look at the path of the whisper. What did it run beside?"
+    },
+    "facts": {
+      "tomb": "Gol Gumbaz is the tomb of Mohammed Adil Shah, who ruled Bijapur in the 1600s.",
+      "whisper": "A whisper on one side of the gallery can be heard on the other side, almost 40 metres away.",
+      "wall": "The sound hugs the curved inside of the dome.",
+      "gallery": "Sounds in the Whispering Gallery repeat many times.",
+      "towers": "An eight-sided tower, seven storeys high, stands at each corner."
+    },
+    "heard": {
+      "reason": [
+        "along",
+        "follow",
+        "slid",
+        "hug",
+        "curv",
+        "round wall",
+        "it is round",
+        "it's round",
+        "circular"
+      ],
+      "near": [
+        "wall",
+        "dome",
+        "round",
+        "echo",
+        "gumbaz"
+      ]
+    }
   }
 }

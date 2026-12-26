@@ -14,8 +14,8 @@ type Props<L extends Language> = {
   /** The visitor's own guide. Places that still have their old guide have none. */
   kit?: Kit;
   /** This place's own words, already in the visitor's language. */
-  words: { title: string; where: string; thinking: string; type: string; stamp: string; invented: string; mic?: string };
-  begin: Record<L, string>;
+  words: { title: string; where: string; /** Only where the old guide still is. */ thinking?: string; type?: string; stamp: string; invented: string; mic?: string };
+  begin: Record<L, string> | string;
   who: string;           // the name of the person speaking
   doing?: string;        // shown instead of a line while a sound travels
   scene: ReactNode;
@@ -30,8 +30,9 @@ export default function Frame<L extends Language>({ visit, kit, words, begin, wh
   const { language, phase, voice: v, status } = visit;
   const t = (k: keyof typeof COMMON) => kit?.words.common[k] ?? COMMON[k][language];
   const map = kit ? `/map?lang=${kit.guide.tag}` : "/map";
+  const type = words.type ?? t("type" as "mic"), begins = (l: Language) => typeof begin === "string" ? begin : begin[l as L];
   const start = visit.begin as (l: Language) => void;
-  const said = status === "hearing" ? t("hearing") : status === "thinking" ? words.thinking : visit.note || doing || visit.line?.text || "";
+  const said = status === "hearing" ? t("hearing") : status === "thinking" ? words.thinking ?? t("thinking" as "mic") : visit.note || doing || visit.line?.text || "";
   // The button that was pressed is often gone in the next moment. Keyboard users then carry on from the first new one.
   const page = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -57,7 +58,7 @@ export default function Frame<L extends Language>({ visit, kit, words, begin, wh
       <section className="talk">
         {phase === "waiting" ? (
           <div className="start acts">
-            {kit ? <button className="go" onClick={() => start(language)}>{begin[language as L]}</button> : visit.languages.map((l, i) => <button key={l} lang={tagOf(l)} className={i ? "" : "go"} onClick={() => start(l)}>{NAMES[l]} <small>{begin[l as L]}</small></button>)}
+            {kit ? <button className="go" onClick={() => start(language)}>{begins(language)}</button> : visit.languages.map((l, i) => <button key={l} lang={tagOf(l)} className={i ? "" : "go"} onClick={() => start(l)}>{NAMES[l]} <small>{begins(l)}</small></button>)}
           </div>
         ) : phase === "done" ? (
           <div className="end">
@@ -76,7 +77,7 @@ export default function Frame<L extends Language>({ visit, kit, words, begin, wh
                   : v.mic === "on" ? <button type="button" className="mic on" aria-pressed="true" onClick={v.closeMic}>{t("micOn")}</button>
                   : v.mic === "refused" ? null
                   : <button type="button" className={visit.asksNow ? "mic go" : "mic"} disabled={v.mic === "asking"} onClick={() => { v.unlock(); v.openMic(); }}>{visit.asksNow ? t("speak") : words.mic ?? t("mic")}</button>}
-                <input name="words" aria-label={words.type} placeholder={words.type} value={visit.text} maxLength={400} autoComplete="off" onChange={(e) => visit.setText(e.target.value)} onFocus={visit.typing} />
+                <input name="words" aria-label={type} placeholder={type} value={visit.text} maxLength={400} autoComplete="off" onChange={(e) => visit.setText(e.target.value)} onFocus={visit.typing} />
                 <button disabled={!visit.text.trim()}>{t("send")}</button>
                 {visit.offer && kit && <Link className="other" lang={kit.offers[visit.offer]!.tag} href={`/?lang=${kit.offers[visit.offer]!.tag}`}>{kit.offers[visit.offer]!.ask}</Link>}
                 {v.mic === "refused" && <p className="refused">{t("micNo")}</p>}

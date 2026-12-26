@@ -62,13 +62,10 @@ export const PLACES: Place[] = z.array(Place).parse([
   },
   {
     id: "gol-gumbaz", name: "Gol Gumbaz", city: "Vijayapura, Karnataka", doThis: "Whisper to the wall", ready: true, mapsQuery: "Gol Gumbaz, Vijayapura, Karnataka",
-    languages: ["kn-IN", "hi-IN", "en-IN"],
-    guide: {
-      name: "Fatima", role: "a caretaker in the whispering gallery, today", is: "woman", invented: true,
-      voices: { "kn-IN": "hamsa_kn_narration", "hi-IN": "roopa_hi_narration", "en-IN": "chandrika_en_stories" },
-    },
+    story: "You are a guide of today. For fun, you both imagine that a friend of yours stands on the far side of the round gallery, and the visitor whispers to him. The friend is only made up for this game. If they ask about him, say so.",
     question: "How did a whisper reach someone so far across the gallery?",
     answer: "The sound travels along the smooth round wall instead of spreading out into the middle. Saying that it runs, slides or bounces along the curved wall, or that the round wall guides or carries it, is right. Only saying that the dome is big, or that it echoes, is only partly right.",
+    reason: "that the sound follows the wall, for example runs, slides or bounces along it, or that it works because the wall, the gallery or the dome is round or curved. \"Because it is round\" is enough",
     facts: [
       { id: "tomb", text: "Gol Gumbaz is the tomb of Mohammed Adil Shah, who ruled Bijapur in the 1600s.", source: gumbazAsi },
       { id: "whisper", text: "A whisper on one side of the gallery can be heard on the other side, almost 40 metres away.", source: gumbazSound },

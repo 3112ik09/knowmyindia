@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { golcondaWords, isOpen, kitFor } from "@/lib/content";
+import { heardWords, isOpen, kitFor } from "@/lib/content";
 import { instructions, mockReply, ownLetters, readReply, replySchema, settle, signLine, STAGES, visitorWords } from "@/lib/guide";
 import { isLanguage, type Language } from "@/lib/languages";
 import { problem, tooMany } from "@/lib/limit";
@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     if (slipped && !(place.reason && stage === "after")) throw new Error("The reply was in the wrong language");
     let line: SignedLine = signLine("guide", reply.say, language, guide.speaker);
     if (place.reason && stage === "after") {
-      const kit = kitFor(language), { understood, ready } = settle(reply, text, earlier, golcondaWords());
+      const kit = kitFor(language), { understood, ready } = settle(reply, text, earlier, heardWords(place.id));
       reply = { ...reply, understood };
       const id = ready ?? (slipped ? (understood === "yes" ? "yes" : "hint") : null);
       if (id) line = kit.lines[`${place.id}-${id}`];

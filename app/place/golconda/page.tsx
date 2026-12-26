@@ -1,21 +1,7 @@
-import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { kitFor } from "@/lib/content";
-import { findPlace, mapsLink } from "@/lib/places";
-import { isMock } from "@/lib/sarvam";
-import { chosenLanguage, type Search } from "@/lib/visitor";
+import type { Search } from "@/lib/visitor";
+import { openPlace, titleOf } from "../visit/open";
 import Play from "./Play";
 
-/** The three facts on the last screen. */
-const SHOWN = ["clap", "warning", "fall"];
-
-export async function generateMetadata({ searchParams }: { searchParams: Search }): Promise<Metadata> {
-  const l = await chosenLanguage(searchParams);
-  return l ? { title: `${kitFor(l).words.golconda.ui.title} | ${kitFor(l).words.app.title}`, description: kitFor(l).words.golconda.ui.description } : {};
-}
-export default async function Page({ searchParams }: { searchParams: Search }) {
-  const language = await chosenLanguage(searchParams);
-  if (!language) redirect("/");
-  const place = findPlace("golconda")!;
-  return <Play kit={kitFor(language)} facts={place.facts.filter((f) => SHOWN.includes(f.id))} mapUrl={mapsLink(place)} mock={isMock()} />;
-}
+type Props = { searchParams: Search };
+export const generateMetadata = ({ searchParams }: Props) => titleOf("golconda", searchParams);
+export default async function Page({ searchParams }: Props) { return <Play {...await openPlace("golconda", ["clap", "warning", "fall"], searchParams)} />; }

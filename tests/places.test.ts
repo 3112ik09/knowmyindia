@@ -2,7 +2,6 @@ import { existsSync } from "node:fs";
 import { expect, test } from "vitest";
 import { findPlace, languagesOf, mapsLink, PLACES, voiceOf } from "@/lib/places";
 import type { Language } from "@/lib/languages";
-import * as gumbaz from "@/lib/stories/gol-gumbaz";
 import * as konark from "@/lib/stories/konark";
 import * as daulatabad from "@/lib/stories/daulatabad";
 import * as hawa from "@/lib/stories/hawa-mahal";
@@ -22,7 +21,7 @@ test("every guide has a voice made for each of their languages, and no two guide
   for (const p of PLACES) for (const l of languagesOf(p)) expect(voiceOf(p, l)).toContain(`_${l === "od-IN" ? "or" : l.slice(0, 2)}_`);
 });
 const STORIES = {
-  "gol-gumbaz": { story: gumbaz, other: gumbaz.FRIEND }, konark: { story: konark, other: {} },
+  konark: { story: konark, other: {} },
   daulatabad: { story: daulatabad, other: {} }, "hawa-mahal": { story: hawa, other: {} }, hampi: { story: hampi, other: {} },
 };
 test("the second voice never sounds like the guide", () => {

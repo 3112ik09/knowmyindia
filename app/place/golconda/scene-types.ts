@@ -16,7 +16,7 @@ export type SceneProps = {
   who: string;        // which guide to draw, from app/guide/Figure.tsx
   phase: Phase;
   /** Who is talking now, so that person can move a little. */
-  talking: "guide" | "messenger" | null;
+  talking: "guide" | "second" | null;
   label: string;      // description for screen readers
   domeLabel: string;  // name of the tappable dome
   onDome: () => void; // the dome was tapped. Only offered in "fail"
