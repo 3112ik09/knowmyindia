@@ -1,0 +1,164 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { Detector, FRAME_MS, measure, type Heard, type Want } from "@/lib/voice/detect";
+import { Player, readingTime } from "@/lib/voice/player";
+import { toWav } from "@/lib/voice/wav";
+import type { SignedLine } from "@/lib/story";
+
+// Made-up sound at 48 kHz, so the measuring is tested too.
+const RATE = 48000, FRAME = (RATE * FRAME_MS) / 1000;
+let seed = 1;
+const noise = () => { seed = (seed * 16807) % 2147483647; return (seed / 2147483647) * 2 - 1; };
+const make = (ms: number, f: (t: number) => number) => Float32Array.from({ length: (RATE * ms) / 1000 }, (_, i) => f(i / RATE) + noise() * 0.002);
+const room = (ms: number) => make(ms, () => 0);
+const clap = (size = 0.9, fade = 0.012) => { let last = 0; return make(200, (t) => { const x = noise(), y = (x + last) / 2; last = x; return y * size * Math.exp(-t / fade); }); };
+/** Syllables of a low voice with overtones, about four a second. */
+const talk = (ms: number, size = 0.25) => make(ms, (t) => {
+  const inside = t % 0.25, shape = inside < 0.19 ? Math.min(1, inside / 0.03) * Math.min(1, (0.19 - inside) / 0.05) : 0;
+  return size * shape * [1, 2, 3, 4, 5].reduce((a, h) => a + Math.sin(2 * Math.PI * 140 * h * t) / h, 0);
+});
+const hear = (want: Want, sounds: Float32Array[], guide = false) => {
+  const d = new Detector(), out: { heard: Heard; at: number }[] = [];
+  let at = 0;
+  for (const s of sounds) for (let i = 0; i + FRAME <= s.length; i += FRAME, at += FRAME_MS) {
+    const heard = d.push(measure(s.subarray(i, i + FRAME), RATE), want, guide);
+    if (heard) out.push({ heard, at });
+  }
+  return out;
+};
+const names = (want: Want, sounds: Float32Array[], guide = false) => hear(want, sounds, guide).map((h) => h.heard);
+
+describe("the detector", () => {
+  test("hears a clap, within 150 ms", () => {
+    const h = hear("clap", [room(1000), clap(), room(1500)]);
+    expect(h.map((x) => x.heard)).toEqual(["clap"]);
+    expect(h[0].at - 1000).toBeLessThan(150);
+  });
+  test("hears a clap in an echoing room and in a noisy one", () => {
+    expect(names("clap", [room(1000), clap(0.9, 0.03), room(1500)])).toEqual(["clap"]);
+    expect(names("clap", [make(1500, () => noise() * 0.02), clap(), make(1500, () => noise() * 0.02)])).toEqual(["clap"]);
+  });
+  test("a double clap counts once, and a later clap counts again", () => {
+    expect(names("clap", [room(1000), clap(), clap(), room(1500)])).toEqual(["clap"]);
+    expect(names("clap", [room(1000), clap(), room(1500), clap(), room(500)])).toEqual(["clap", "clap"]);
+  });
+  test("speech is speech, never a clap", () => {
+    for (const size of [0.05, 0.25, 0.6]) expect(names("clap", [room(1000), talk(2000, size), room(1500)])).toEqual(["speech", "silence"]);
+  });
+  test("one short shouted word is not a clap", () => {
+    // Shaped like real short words: full loudness for about 80 ms, with a lot of high sound.
+    const word = make(200, (t) => 0.5 * Math.min(1, t / 0.01) * (t < 0.08 ? 1 : Math.exp(-(t - 0.08) / 0.01)) * Math.sin(2 * Math.PI * 1000 * t));
+    expect(names("clap", [room(1000), word, room(1500)])).toEqual([]);
+  });
+  test("steady noise, a quiet tap and a low thump are nothing", () => {
+    expect(names("clap", [make(5000, () => noise() * 0.1)])).toEqual([]);
+    expect(names("clap", [room(1000), clap(0.1), room(1500)])).toEqual([]);
+    expect(names("clap", [room(1000), make(200, (t) => 0.8 * Math.sin(2 * Math.PI * 90 * t) * Math.exp(-t / 0.02)), room(1500)])).toEqual([]);
+  });
+  test("a microphone that starts with pure zeros does not make a fan sound like speech", () => {
+    expect(names("talk", [new Float32Array(RATE), make(4000, () => noise() * 0.04)])).toEqual([]);
+  });
+  test("speech starts after about 250 ms and ends after about 1.1 s of silence", () => {
+    const h = hear("talk", [room(1000), talk(2000), room(2000)]);
+    expect(h.map((x) => x.heard)).toEqual(["speech", "silence"]);
+    expect(h[0].at - 1000).toBeGreaterThanOrEqual(240); expect(h[0].at - 1000).toBeLessThan(450);
+    expect(h[1].at - 3000).toBeGreaterThan(1000); expect(h[1].at - 3000).toBeLessThan(1300);
+  });
+  test("a short word is not an interruption, and a pause inside a sentence does not end it", () => {
+    expect(names("talk", [room(1000), talk(190), room(1500)])).toEqual([]);
+    expect(names("talk", [room(1000), talk(1000), room(700), talk(1000), room(1500)])).toEqual(["speech", "silence"]);
+  });
+  test("while the guide talks, its soft echo is ignored but the visitor is heard", () => {
+    expect(names("clap", [room(1000), talk(3000, 0.03)], true)).toEqual([]);
+    expect(names("clap", [room(1000), talk(3000, 0.03)])).toContain("speech");
+    expect(names("clap", [room(1000), talk(2000, 0.3), room(1500)], true)).toEqual(["speech", "silence"]);
+  });
+  test("a clap is not taken for speech when waiting for talk, and nothing is heard when nothing is wanted", () => {
+    expect(names("talk", [room(1000), clap(0.9, 0.03), room(1500)])).toEqual([]);
+    expect(names("nothing", [room(1000), clap(), room(1000), talk(2000), room(1500)])).toEqual([]);
+  });
+});
+
+test("speech becomes a 16 kHz mono WAV file, and quiet speech is turned up", async () => {
+  const wav = toWav([make(500, (t) => 0.05 * Math.sin(2 * Math.PI * 200 * t)), room(500)], RATE);
+  const v = new DataView(await wav.arrayBuffer());
+  expect(wav.type).toBe("audio/wav");
+  expect([v.getUint32(24, true), v.getUint16(22, true), v.getUint32(40, true), wav.size]).toEqual([16000, 1, 32000, 32044]);
+  let peak = 0;
+  for (let i = 44; i < wav.size; i += 2) peak = Math.max(peak, Math.abs(v.getInt16(i, true)));
+  expect(peak).toBeGreaterThan(0.3 * 32767);
+});
+
+describe("the player", () => {
+  const line = (mark: string, text = "Salaam! Come, clap with me."): SignedLine => ({ who: "guide", text, language: "en-IN", speaker: "girish_en_documentary", mark });
+  class FakeAudio {
+    static all: FakeAudio[] = []; static play = () => Promise.resolve();
+    src = ""; paused = true; onended: (() => void) | null = null; onerror: (() => void) | null = null;
+    constructor() { FakeAudio.all.push(this); }
+    play() { this.paused = false; return FakeAudio.play(); }
+    pause() { this.paused = true; }
+  }
+  const mp3 = () => ({ ok: true, status: 200, blob: async () => new Blob(["sound"], { type: "audio/mpeg" }) });
+  beforeEach(() => { vi.useFakeTimers(); FakeAudio.all = []; FakeAudio.play = () => Promise.resolve(); vi.stubGlobal("Audio", FakeAudio); });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+  const settle = () => vi.advanceTimersByTimeAsync(5);
+  const lasts = async (p: Promise<string>) => { const t = Date.now(); let end = -1, how = ""; void p.then((h) => { end = Date.now(); how = h; }); await vi.advanceTimersByTimeAsync(30_000); return { how, ms: end - t }; };
+
+  test("a line is done when its sound ends", async () => {
+    vi.stubGlobal("fetch", async () => mp3());
+    const p = new Player(), said = p.say(line("a"));
+    await settle();
+    expect(p.sounding).toBe(true);
+    FakeAudio.all[0].onended!();
+    expect(await said).toBe("done"); expect(p.sounding).toBe(false);
+  });
+  test("with no sound for any reason, it waits a reading time", async () => {
+    const read = readingTime(line("a").text);
+    const near = (ms: number) => { expect(ms).toBeGreaterThanOrEqual(read - 5); expect(ms).toBeLessThan(read + 50); };
+    for (const f of [async () => new Response(null, { status: 204 }), async () => new Response("", { status: 502 }), async () => { throw new Error("offline"); }]) {
+      vi.stubGlobal("fetch", f);
+      near((await lasts(new Player().say(line("a")))).ms);
+    }
+    vi.stubGlobal("fetch", async () => mp3());
+    FakeAudio.play = () => Promise.reject(new DOMException("blocked", "NotAllowedError"));
+    near((await lasts(new Player().say(line("a")))).ms);
+    const muted = new Player(); muted.setMuted(true);
+    near((await lasts(muted.say(line("a")))).ms);
+  });
+  test("a server that never answers, and a sound that never ends, do not hang", async () => {
+    vi.stubGlobal("fetch", () => new Promise(() => {}));
+    const slow = await lasts(new Player().say(line("a")));
+    expect(slow.how).toBe("done"); expect(slow.ms).toBeLessThan(7000);
+    vi.stubGlobal("fetch", async () => mp3());
+    expect((await lasts(new Player().say(line("a")))).how).toBe("done");
+  });
+  test("a new line or stop ends the old one at once, with only one voice", async () => {
+    vi.stubGlobal("fetch", async () => mp3());
+    const p = new Player(), one = p.say(line("a"));
+    await settle();
+    const two = p.say(line("b"));
+    expect(await one).toBe("stopped"); expect(FakeAudio.all[0].paused).toBe(true);
+    await settle();
+    expect(FakeAudio.all).toHaveLength(1);
+    p.stop();
+    expect(await two).toBe("stopped"); expect(FakeAudio.all[0].paused).toBe(true);
+    // Stopped while still loading: the sound must not start later.
+    const three = p.say(line("c")); p.stop();
+    expect(await three).toBe("stopped"); await settle(); expect(p.sounding).toBe(false);
+  });
+  test("prefetched lines are fetched once, and a failed one is tried again", async () => {
+    const f = vi.fn(async () => mp3()); vi.stubGlobal("fetch", f);
+    const p = new Player(); p.prefetch(line("a")); p.prefetch(line("a")); await settle();
+    void p.say(line("a")); await settle();
+    expect(f).toHaveBeenCalledTimes(1); p.stop();
+    const bad = vi.fn(async () => new Response("", { status: 502 })); vi.stubGlobal("fetch", bad);
+    p.prefetch(line("b")); await settle(); p.prefetch(line("b")); await settle();
+    expect(bad).toHaveBeenCalledTimes(2);
+  });
+  test("turning the sound off in the middle of a line stops the sound, and the line still finishes", async () => {
+    vi.stubGlobal("fetch", async () => mp3());
+    const p = new Player(), said = p.say(line("a"));
+    await settle(); p.setMuted(true);
+    expect(FakeAudio.all[0].paused).toBe(true);
+    expect((await lasts(said)).how).toBe("done");
+  });
+});

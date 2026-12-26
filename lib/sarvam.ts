@@ -32,18 +32,17 @@ export async function listen(audio: Blob, keyterms: string[] = []) {
   return { text: String(r.transcript ?? "").trim(), language: (r.language_code ?? null) as string | null };
 }
 
-/** Sarvam 105B: returns JSON text that follows the given schema. */
+/** Sarvam 105B, the version tuned for live talk. It never "thinks" first, so no reasoning setting is needed. Returns JSON text. */
 export async function think(system: string, user: string, schema: object) {
   const r = await (await call("/v2/chat/completions", JSON.stringify({
-    model: "sarvam-105b", temperature: 0.4, max_tokens: 900, reasoning_effort: "none",
+    model: "sarvam-105b-conversations", temperature: 0.4, max_tokens: 500,
     messages: [{ role: "system", content: system }, { role: "user", content: user }],
     response_format: { type: "json_schema", json_schema: { name: "reply", strict: true, schema } },
-  }), 20_000, "application/json")).json();
+  }), 12_000, "application/json")).json();
   return String(r.choices?.[0]?.message?.content ?? "");
 }
 
 /** Bulbul: text to speech, sent on as MP3 while it is still being made. */
-export async function speak(text: string, language: Language) {
-  const speaker = process.env.SARVAM_SPEAKER || undefined;
+export async function speak(text: string, language: Language, speaker: string) {
   return (await call("/text-to-speech/stream", JSON.stringify({ text, language_code: language, model: "bulbul:v4-flash", speaker }), 20_000, "application/json")).body!;
 }

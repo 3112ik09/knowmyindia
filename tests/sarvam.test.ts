@@ -11,15 +11,30 @@ test("listen sends plain audio and finds the language itself", async () => {
   expect((form.get("file") as File).type).toBe("audio/webm");
   expect(form.get("language_code")).toBe("unknown");
 });
-test("think returns the model's words", async () => {
-  answer(Response.json({ choices: [{ message: { content: "{}" } }] }));
+test("a Safari recording and a WAV file keep a type Sarvam knows", async () => {
+  for (const [type, name] of [["audio/mp4;codecs=mp4a.40.2", "speech.mp4"], ["audio/wav", "speech.wav"]]) {
+    const f = answer(Response.json({ transcript: "" }));
+    await listen(new Blob(["x"], { type }));
+    expect(((f.mock.calls[0][1].body as FormData).get("file") as File).name).toBe(name);
+  }
+});
+test("the voice always gets its speaker", async () => {
+  const f = answer(new Response("mp3"));
+  await speak("Salaam", "hi-IN", "ashok_hi_character");
+  expect(JSON.parse(f.mock.calls[0][1].body as string)).toEqual({ text: "Salaam", language_code: "hi-IN", model: "bulbul:v4-flash", speaker: "ashok_hi_character" });
+});
+test("think returns the model's words, and uses the live-talk model without a reasoning setting", async () => {
+  const f = answer(Response.json({ choices: [{ message: { content: "{}" } }] }));
   expect(await think("a", "b", {})).toBe("{}");
+  const sent = JSON.parse(f.mock.calls[0][1].body as string);
+  expect(sent.model).toBe("sarvam-105b-conversations");
+  expect(sent).not.toHaveProperty("reasoning_effort");
 });
 test("a refusal and a slow answer both become clear errors without the key", async () => {
   answer(new Response("no", { status: 429 }));
-  await expect(speak("hi", "en-IN")).rejects.toMatchObject({ status: 429 });
+  await expect(speak("hi", "en-IN", "girish_en_documentary")).rejects.toMatchObject({ status: 429 });
   answer(new DOMException("slow", "TimeoutError"));
-  const e = await speak("hi", "en-IN").catch((e) => e);
+  const e = await speak("hi", "en-IN", "girish_en_documentary").catch((e) => e);
   expect(e).toBeInstanceOf(SarvamError);
   expect(e.message).not.toContain("test-key");
 });

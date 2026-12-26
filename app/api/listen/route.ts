@@ -3,7 +3,7 @@ import { findPlace } from "@/lib/places";
 import { isMock, listen } from "@/lib/sarvam";
 
 export async function POST(req: Request) {
-  if (tooMany(req)) return problem("Please wait a minute, then try again.", 429);
+  if (tooMany(req, "listen")) return problem("Please wait a minute, then try again.", 429);
   if (Number(req.headers.get("content-length") ?? 0) > 3_000_000) return problem("That recording is too long.", 413);
   const form = await req.formData().catch(() => null);
   const audio = form?.get("audio");

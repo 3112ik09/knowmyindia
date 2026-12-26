@@ -1,0 +1,88 @@
+"use client";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { SignedLine } from "../story";
+import { Ear, type Mic } from "./ear";
+import { Player } from "./player";
+
+export type { Mic };
+export type VoiceState = "quiet" | "speaking" | "hearing" | "thinking"; // speaking = the guide; hearing = the visitor is talking; thinking = turning speech into text
+export type VoiceOptions = {
+  place: string;
+  /** What to listen for when the mic is on. Speech that has already started is always finished. */
+  want: "clap" | "talk" | "nothing";
+  onClap: () => void;
+  /** The visitor started talking; the guide has already been stopped. Exactly one onSpeech or onSpeechFailed follows. */
+  onSpeechStart: () => void;
+  onSpeech: (text: string, language: string | null) => void;
+  onSpeechFailed: (why: "silent" | "error") => void;
+};
+
+export function useVoice(o: VoiceOptions) {
+  const now = useRef(o);
+  useLayoutEffect(() => { now.current = o; });
+  const [mic, setMic] = useState<Mic>("off");
+  const [speaking, setSpeaking] = useState(false);
+  const [visitor, setVisitor] = useState<"hearing" | "thinking" | null>(null);
+  const [muted, setMutedState] = useState(false);
+
+  // Made once. It uses no browser features until a method is called, so it is safe on the server.
+  const [voice] = useState(() => {
+    const player = new Player(setSpeaking);
+    let sending: AbortController | null = null;
+
+    async function send(wav: Blob) {
+      const mine = (sending = new AbortController());
+      setVisitor("thinking");
+      const slow = setTimeout(() => mine.abort(), 15_000);
+      let text = "", language: string | null = null, why: "silent" | "error" = "silent";
+      try {
+        const form = new FormData();
+        form.append("audio", wav); form.append("place", now.current.place);
+        const r = await fetch("/api/listen", { method: "POST", body: form, signal: mine.signal });
+        if (!r.ok) throw new Error(`listen ${r.status}`);
+        const d = await r.json();
+        text = String(d.text ?? "").trim(); language = d.language ?? null;
+      } catch { why = "error"; }
+      clearTimeout(slow);
+      if (sending !== mine) return; // the page was closed
+      sending = null; setVisitor(null);
+      if (text) now.current.onSpeech(text, language); else now.current.onSpeechFailed(why);
+    }
+
+    const ear = new Ear({
+      want: () => now.current.want, guide: () => player.sounding, busy: () => sending !== null,
+      onMic: setMic,
+      onClap: () => now.current.onClap(),
+      onSpeechStart: () => { player.stop(); setVisitor("hearing"); now.current.onSpeechStart(); },
+      onSpeech: (wav) => { void send(wav); },
+      onNothing: () => { setVisitor(null); now.current.onSpeechFailed("silent"); },
+    });
+
+    return {
+      openMic: () => ear.open(),
+      closeMic: () => ear.close(),
+      unlock: () => player.unlock(),
+      say: (line: SignedLine) => player.say(line),
+      prefetch: (line: SignedLine) => player.prefetch(line),
+      stop: () => player.stop(),
+      finishSpeech: () => ear.finish(),
+      setMuted: (m: boolean) => { player.setMuted(m); setMutedState(m); },
+      leave: () => { sending?.abort(); sending = null; player.stop(); setVisitor(null); ear.release(false); },
+      hidden: () => { if (document.hidden) ear.release(); },
+    };
+  });
+
+  useEffect(() => {
+    document.addEventListener("visibilitychange", voice.hidden);
+    window.addEventListener("pagehide", voice.leave);
+    return () => {
+      document.removeEventListener("visibilitychange", voice.hidden);
+      window.removeEventListener("pagehide", voice.leave);
+      voice.leave();
+    };
+  }, [voice]);
+
+  const { openMic, closeMic, unlock, say, prefetch, stop, finishSpeech, setMuted } = voice;
+  const state: VoiceState = visitor ?? (speaking ? "speaking" : "quiet");
+  return { mic, state, muted, openMic, closeMic, unlock, say, prefetch, stop, finishSpeech, setMuted };
+}

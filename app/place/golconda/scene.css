@@ -1,0 +1,45 @@
+.gc-scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #e5432d; overflow: hidden }
+/* The server draws a wide picture. On a phone, wait for the real size instead of showing it cropped. */
+@media (max-width: 700px) { .gc-scene:not([data-ready]) { visibility: hidden } }
+.gc-people { pointer-events: none }
+.gc-sound { fill: none; stroke: #7fe8d6; stroke-linecap: round }
+.gc-sound text { fill: #fff3dc; stroke: #34102f; paint-order: stroke; stroke-linejoin: round; font-weight: 700 }
+
+.gc-dome { cursor: pointer; outline: none }
+.gc-focus { opacity: 0 }
+.gc-dome:focus-visible .gc-focus { opacity: 1 }
+
+/* Moving parts turn around their own feet, neck or shoulder. Values are in the person's own units. */
+.gc-mouth { transform-box: fill-box; transform-origin: center; transform: scaleY(.35) }
+.gc-flame { transform-box: fill-box; transform-origin: 50% 100% }
+.gc-leg-a, .gc-leg-b { transform-origin: 0 -36px }
+.gc-head { transform-origin: 0 -76px }
+
+@media (prefers-reduced-motion: no-preference) {
+  .gc-walk { transition: transform .8s ease-in-out }
+  .gc-invite { animation: gc-pulse 1.1s ease-in-out infinite }
+  .gc-talking .gc-mouth { animation: gc-speak .3s ease-in-out infinite alternate }
+  .gc-talking .gc-head { animation: gc-nod 1.1s ease-in-out infinite alternate }
+  .gc-clapping .gc-l { animation: gc-left .26s ease-in 3 }
+  .gc-clapping .gc-r { animation: gc-right .26s ease-in 3 }
+  .gc-run-in { animation: gc-run-in 1.6s cubic-bezier(.3, .5, .5, 1) }
+  .gc-running .gc-leg-a { animation: gc-stride .17s ease-in-out 9 alternate }
+  .gc-running .gc-leg-b { animation: gc-stride .17s ease-in-out 9 alternate-reverse }
+  .gc-running .gc-pant { animation: gc-hop .17s ease-in-out 9 alternate, gc-pant .42s 1.6s ease-in-out infinite alternate }
+  .gc-resting .gc-pant { animation: gc-pant .75s ease-in-out infinite alternate }
+  .gc-climb { animation: gc-climb 1s ease-out }
+  .gc-flame { animation: gc-flame .5s ease-in-out infinite alternate }
+  .gc-arms-up { animation: gc-cheer .3s ease-in-out 5 alternate }
+}
+@keyframes gc-pulse { 50% { stroke-width: 15px; opacity: .55 } }
+@keyframes gc-speak { to { transform: scaleY(1.5) } }
+@keyframes gc-nod { from { transform: rotate(-3deg) } to { transform: rotate(4deg) } }
+@keyframes gc-left { 45% { transform: translateX(-13px) } }
+@keyframes gc-right { 45% { transform: translateX(13px) } }
+@keyframes gc-run-in { from { transform: translateX(-260px) } }
+@keyframes gc-stride { from { transform: rotate(42deg) } to { transform: rotate(-42deg) } }
+@keyframes gc-hop { from { transform: translateY(0) rotate(7deg) } to { transform: translateY(-6px) rotate(7deg) } }
+@keyframes gc-pant { from { transform: translateY(0) rotate(3deg) } to { transform: translateY(3px) rotate(6deg) } }
+@keyframes gc-climb { from { transform: translate(-30px, 130px) } }
+@keyframes gc-flame { to { transform: scale(.9, 1.12) } }
+@keyframes gc-cheer { from { transform: translateY(9px) } }

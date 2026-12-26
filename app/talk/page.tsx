@@ -1,73 +1,74 @@
 "use client";
 // A plain page to test the voice before it goes into the real scene.
 import { useRef, useState } from "react";
-import { LANGUAGES, isLanguage, type Language } from "@/lib/languages";
+import { LANGUAGES } from "@/lib/languages";
+import { findPlace } from "@/lib/places";
+import type { SignedLine } from "@/lib/story";
+import { useVoice } from "@/lib/voice/useVoice";
 
-type Answer = { say: string; understood: string; mark: string; language: Language; mock?: boolean; sources: { text: string; source: string }[]; error?: string };
+type Answer = { say: string; understood: string; line: SignedLine; mock: boolean; sources: { text: string; source: string }[]; error?: string };
+const place = findPlace("golconda")!;
 
 export default function Talk() {
-  const [language, setLanguage] = useState<Language>("hi-IN");
+  const [language, setLanguage] = useState(place.languages[0]);
+  const [stage, setStage] = useState<"before" | "after">("after");
+  const [want, setWant] = useState<"clap" | "talk">("talk");
+  const [claps, setClaps] = useState(0);
   const [text, setText] = useState("");
   const [status, setStatus] = useState("Ask Bashir something, or tell him why the clap works.");
   const [answer, setAnswer] = useState<Answer | null>(null);
-  const [recording, setRecording] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const recorder = useRef<MediaRecorder | null>(null);
-  const audio = useRef<HTMLAudioElement | null>(null);
+  const turn = useRef(0);
+  const earlier = useRef<string[]>([]);
+
+  const voice = useVoice({
+    place: place.id, want,
+    onClap: () => setClaps((c) => c + 1),
+    onSpeechStart: () => { turn.current++; setStatus("I am listening..."); },
+    onSpeech: (words) => { setText(words); void ask(words); },
+    onSpeechFailed: (why) => setStatus(why === "silent" ? "I heard nothing. Try again, or type." : "I could not hear that. You can type instead."),
+  });
 
   async function ask(words: string) {
     if (!words.trim()) return;
-    setBusy(true); setStatus("Bashir is thinking..."); audio.current?.pause();
+    const mine = ++turn.current;
+    voice.stop(); setStatus("Bashir is thinking...");
     const started = performance.now();
     try {
-      const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ place: "golconda", text: words, language }) });
+      const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ place: place.id, text: words, language, stage, earlier: earlier.current }) });
       const a: Answer = await r.json();
+      if (mine !== turn.current) return; // the visitor said something else meanwhile
       if (!r.ok) return setStatus(a.error ?? "Something went wrong.");
-      setAnswer(a); setStatus(`Understood: ${a.understood}. Reply in ${((performance.now() - started) / 1000).toFixed(1)} s.${a.mock ? " Mock mode: no Sarvam call was made." : ""}`);
-      const s = await fetch("/api/say", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: a.say, language: a.language, mark: a.mark }) });
-      if (s.status === 200) {
-        const url = URL.createObjectURL(await s.blob());
-        audio.current = new Audio(url);
-        audio.current.onended = () => URL.revokeObjectURL(url);
-        await audio.current.play().catch(() => setStatus("Your browser blocked the sound. The words are below."));
-      }
-    } catch { setStatus("No connection. Please try again."); } finally { setBusy(false); }
-  }
-
-  async function record() {
-    if (recording) return recorder.current?.stop();
-    audio.current?.pause();
-    let stream: MediaStream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-    catch { return setStatus("The microphone is not available. You can type instead."); }
-    const m = new MediaRecorder(stream), parts: Blob[] = [];
-    const timer = setTimeout(() => m.state === "recording" && m.stop(), 25_000);
-    m.ondataavailable = (e) => parts.push(e.data);
-    m.onstop = async () => {
-      clearTimeout(timer); stream.getTracks().forEach((t) => t.stop()); setRecording(false); setBusy(true); setStatus("Listening back...");
-      const form = new FormData(); form.append("audio", new Blob(parts, { type: m.mimeType })); form.append("place", "golconda");
-      try {
-        const r = await fetch("/api/listen", { method: "POST", body: form }), d = await r.json();
-        if (!r.ok || !d.text) { setBusy(false); return setStatus(d.error ?? "I heard nothing. Try again."); }
-        setText(d.text); await ask(d.text);
-      } catch { setBusy(false); setStatus("No connection. Please try again."); }
-    };
-    recorder.current = m; m.start(); setRecording(true); setStatus("Speak now. Press again when you finish.");
+      earlier.current = [...earlier.current, words].slice(-3);
+      setAnswer(a);
+      setStatus(`Understood: ${a.understood}. Reply in ${((performance.now() - started) / 1000).toFixed(1)} s.${a.mock ? " Mock mode: no Sarvam call was made." : ""}`);
+      await voice.say(a.line);
+    } catch { if (mine === turn.current) setStatus("No connection. Please try again."); }
   }
 
   return (
     <main>
       <h1>Talk to Bashir</h1>
       <p role="status">{status}</p>
+      <p>Microphone: {voice.mic}. Now: {voice.state}. Claps heard: {claps}.</p>
       <div className="row">
-        <select aria-label="Language" value={language} onChange={(e) => isLanguage(e.target.value) && setLanguage(e.target.value)}>
-          {Object.keys(LANGUAGES).map((l) => <option key={l}>{l}</option>)}
+        <select aria-label="Language" value={language} onChange={(e) => setLanguage(place.languages.find((l) => l === e.target.value)!)}>
+          {place.languages.map((l) => <option key={l} value={l}>{LANGUAGES[l]}</option>)}
         </select>
-        <button onClick={record} disabled={busy}>{recording ? "Stop" : "Speak"}</button>
+        <select aria-label="Stage" value={stage} onChange={(e) => setStage(e.target.value as typeof stage)}>
+          <option value="before">Before it works</option><option value="after">After it works</option>
+        </select>
+        <select aria-label="Listen for" value={want} onChange={(e) => setWant(e.target.value as typeof want)}>
+          <option value="talk">Talk</option><option value="clap">Clap or talk</option>
+        </select>
       </div>
-      <form className="row" onSubmit={(e) => { e.preventDefault(); ask(text); }}>
+      <div className="row">
+        <button onClick={() => { voice.unlock(); if (voice.mic === "on") voice.closeMic(); else void voice.openMic(); }}>{voice.mic === "on" ? "Turn mic off" : "Turn mic on"}</button>
+        {voice.mic === "on" && <button onClick={voice.finishSpeech} disabled={voice.state === "thinking"}>Done</button>}
+        <button onClick={() => voice.setMuted(!voice.muted)}>{voice.muted ? "Sound off" : "Sound on"}</button>
+      </div>
+      <form className="row" onSubmit={(e) => { e.preventDefault(); voice.unlock(); void ask(text); }}>
         <input aria-label="Your words" value={text} maxLength={400} onChange={(e) => setText(e.target.value)} placeholder="Or type here" />
-        <button disabled={busy}>Send</button>
+        <button>Send</button>
       </form>
       <p className="said">{answer?.say}</p>
       {answer?.sources.map((s) => <p key={s.text}>{s.text} <a href={s.source}>Source</a></p>)}

@@ -8,7 +8,7 @@ export default function Home() {
         {PLACES.map((p) => (
           <li key={p.id}>
             <span><strong>{p.name}</strong><br />{p.city}</span>
-            {p.ready ? <a href={`/prototype/${p.id}.html`}>{p.doThis}</a> : <span className="soon">{p.doThis}: coming soon</span>}
+            {p.ready ? <a href={`/place/${p.id}`}>{p.doThis}</a> : <span className="soon">{p.doThis}: coming soon</span>}
           </li>
         ))}
       </ul>

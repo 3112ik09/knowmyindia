@@ -1,13 +1,18 @@
 import { z } from "zod";
+import { isLanguage, type Language } from "./languages";
 
-const Fact = z.object({ id: z.string(), text: z.string().min(10), source: z.url() });
+/** One bulbul:v4-flash speaker for each language, from Sarvam's speaker list. A wrong name makes the voice fail. */
+const Voices = z.partialRecord(z.custom<Language>(isLanguage), z.string().regex(/^[a-z]+_(te|kn|or|hi|en)_[a-z_]+$/));
+const Fact = z.object({ id: z.string(), text: z.string().min(10), source: z.url(), /** Happened after the guide's time, so only the last screen shows it. */ later: z.literal(true).optional() });
 export const Place = z.object({
   id: z.string().regex(/^[a-z-]+$/),
   name: z.string(),
   city: z.string(),
   doThis: z.string(),
   ready: z.boolean(),
-  guide: z.object({ name: z.string(), role: z.string(), invented: z.literal(true) }),
+  /** The guide's own language comes first. */
+  languages: z.array(z.custom<Language>(isLanguage)).length(3),
+  guide: z.object({ name: z.string(), role: z.string(), invented: z.literal(true), voices: Voices }),
   question: z.string(),
   /** What a correct explanation must contain, in plain words. */
   answer: z.string(),
@@ -15,7 +20,8 @@ export const Place = z.object({
 });
 export type Place = z.infer<typeof Place>;
 
-const telangana = "https://telanganatourism.gov.in/partials/destinations/heritage-spots/hyderabad/golconda-fort.html";
+const hyderabad = "https://hyderabad.telangana.gov.in/tourist-place/golconda-fort/";
+const acoustics = "https://www.sonicwonders.org/golkonda-india/";
 const gumbaz = "https://incredibleindia.gov.in/en/karnataka/vijayapura/gol-gumbaz";
 const konark = "https://www.incredibleindia.gov.in/en/odisha/puri/konark-temple";
 const arts = "https://artsandculture.google.com/story/QQWBA0GilmjVKA";
@@ -23,19 +29,28 @@ const arts = "https://artsandculture.google.com/story/QQWBA0GilmjVKA";
 export const PLACES: Place[] = z.array(Place).parse([
   {
     id: "golconda", name: "Golconda Fort", city: "Hyderabad, Telangana", doThis: "Clap at the gate", ready: true,
-    guide: { name: "Bashir", role: "a guard at the outer gate, around 1590", invented: true },
-    question: "Why does a clap carry from under the dome, but not from the open road?",
-    answer: "The curved stone of the dome reflects the sound and keeps it together, instead of letting it spread out in every direction.",
+    languages: ["te-IN", "hi-IN", "en-IN"],
+    guide: {
+      name: "Bashir", role: "a guard at the outer gate, around 1590", invented: true,
+      voices: { "te-IN": "chiranjeevi_te_stories", "hi-IN": "ashok_hi_character", "en-IN": "girish_en_documentary" },
+    },
+    question: "Why did the clap carry from under the dome, but not from the open road?",
+    answer: "The stone building around them reflects (bounces) the sound, so it can be heard far away. On the open road it only spreads out and fades. Saying that the sound bounces, echoes, or is kept in by the stone, the dome, the walls or the roof is right. Naming the dome or the stone without saying what it does to the sound is only partly right.",
     facts: [
-      { id: "clap", text: "A clap under the dome of the outer gate can be heard at the Bala Hisar pavilion at the top, about a kilometre away.", source: telangana },
-      { id: "warning", text: "The sound was used to warn people in the fort of danger.", source: telangana },
-      { id: "fall", text: "The Mughal emperor Aurangzeb took the fort in 1687.", source: telangana },
-      { id: "kings", text: "Golconda was the main capital of the Qutb Shahi kings.", source: telangana },
+      { id: "clap", text: "A clap near the dome at the outer gate can be heard at the hilltop pavilion, almost a kilometre away.", source: hyderabad },
+      { id: "warning", text: "The clap is said to have warned people in the fort of danger.", source: hyderabad },
+      { id: "why", text: "The sound is reflected by a nearby building, so it can be heard far away.", source: acoustics },
+      { id: "kings", text: "Golconda was the main capital of the Qutb Shahi kings.", source: hyderabad },
+      { id: "fall", text: "The Mughal emperor Aurangzeb took the fort in 1687.", source: hyderabad, later: true },
     ],
   },
   {
     id: "gol-gumbaz", name: "Gol Gumbaz", city: "Vijayapura, Karnataka", doThis: "Whisper to the wall", ready: false,
-    guide: { name: "Fatima", role: "a caretaker in the whispering gallery", invented: true },
+    languages: ["kn-IN", "hi-IN", "en-IN"],
+    guide: {
+      name: "Fatima", role: "a caretaker in the whispering gallery", invented: true,
+      voices: { "kn-IN": "hamsa_kn_narration", "hi-IN": "roopa_hi_narration", "en-IN": "chandrika_en_stories" },
+    },
     question: "Why can someone far across the gallery hear your whisper?",
     answer: "The sound travels along the smooth curved wall instead of spreading out into the middle.",
     facts: [
@@ -46,7 +61,11 @@ export const PLACES: Place[] = z.array(Place).parse([
   },
   {
     id: "konark", name: "Konark Sun Temple", city: "Konark, Odisha", doThis: "Move the sun", ready: false,
-    guide: { name: "Madhav", role: "a stone carver", invented: true },
+    languages: ["od-IN", "hi-IN", "en-IN"],
+    guide: {
+      name: "Madhav", role: "a stone carver", invented: true,
+      voices: { "od-IN": "prasanta_or_documentary", "hi-IN": "mahesh_hi_documentary", "en-IN": "sarang_en_narration" },
+    },
     question: "How can a stone wheel tell you the time?",
     answer: "The sun moves across the sky, so the shadow on the wheel moves too, and its position shows the time.",
     facts: [
@@ -57,3 +76,4 @@ export const PLACES: Place[] = z.array(Place).parse([
   },
 ]);
 export const findPlace = (id: string) => PLACES.find((p) => p.id === id);
+export const voiceOf = (p: Place, language: Language) => p.guide.voices[language];
