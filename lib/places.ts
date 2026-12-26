@@ -91,14 +91,11 @@ export const PLACES: Place[] = z.array(Place).parse([
   },
   {
     id: "daulatabad", name: "Daulatabad Fort", city: "Near Chhatrapati Sambhajinagar, Maharashtra", doThis: "Find your way in the dark", ready: true, mapsQuery: "Daulatabad Fort",
-    languages: ["mr-IN", "hi-IN", "en-IN"],
-    guide: {
-      name: "Tukaram", role: "an old guard of the dark passage", is: "man", invented: true,
-      voices: { "mr-IN": "mukul_mr_stories", "hi-IN": "mukul_hi_suspense", "en-IN": "rustom_en_suspense" },
-    },
+    story: "You are a guide of today. For fun, you both imagine that you are walking through the dark passage of the fort long ago, with only your lamp. The lamp, the bats and the way through are only made up for this game.",
     reading: "The visitor is walking through the dark passage with you and must say left or right at each turn. You have just given them a clue. You want them to work it out from the clue, so never tell them which way to go, and never say if a way is right. If they ask what the passage is for, say you will ask them that at the other end. Do not ask them anything: you will say the clue again yourself, right after this reply.",
     question: "Why would a fort want a dark passage full of turns?",
     answer: "Enemies cannot see and do not know the turns, so they get confused, slow down and can be trapped. The guards know the way. Any ONE of these is enough for \"yes\", with nothing more needed: enemies get lost, confused, slowed down, stuck or trapped. Saying only that it is dark, or only that it protects the fort, is \"partly\". Any other purpose, such as keeping cool or being a short cut, is \"no\". Unless they are right, do not say what the dark or the turns do to anyone, and do not say that the passage confuses, traps, hides or stops. Ask them who might come in here without a guide.",
+    reason: "what the passage does to enemies or strangers, for example that they get confused, lost, slowed down, stuck or trapped, or do not know the way. \"It is dark\" or \"it protects the fort\" alone is false",
     facts: [
       { id: "passage", text: "The dark passage, called Andheri, was made to confuse and trap attackers.", source: daulatabad, spoils: true },
       { id: "turns", text: "The passage is dark and full of turns.", source: daulatabad },

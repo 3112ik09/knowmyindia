@@ -36,10 +36,11 @@ export async function POST(req: Request) {
     let reply = speaks || !own(first) ? await ask(speaks) : first;
     // Hindi in English letters looks like English, so after a change of language the words are checked too.
     const slipped = !own(reply) || (!!speaks && !!(await otherLanguage(reply.say, language)));
-    if (slipped && !(place.reason && stage === "after")) throw new Error("The reply was in the wrong language");
+    const kit = place.guide ? null : kitFor(language), after = stage === "after";
+    if (slipped && !(after && kit?.lines[`${place.id}-hint`])) throw new Error("The reply was in the wrong language");
     let line: SignedLine = signLine("guide", reply.say, language, guide.speaker);
-    if (place.reason && stage === "after") {
-      const kit = kitFor(language), { understood, ready } = settle(reply, text, earlier, heardWords(place.id));
+    if (kit && after && (place.reason || slipped)) {
+      const { understood, ready } = place.reason ? settle(reply, text, earlier, heardWords(place.id)) : { understood: reply.understood, ready: null };
       reply = { ...reply, understood };
       const id = ready ?? (slipped ? (understood === "yes" ? "yes" : "hint") : null);
       if (id) line = kit.lines[`${place.id}-${id}`];

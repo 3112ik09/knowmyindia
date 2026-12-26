@@ -1,11 +1,12 @@
 "use client";
 // The Daulatabad picture. Play.tsx says which moment it is, this file draws it.
-// One unit is one screen pixel. Tukaram, the bats and the hill are drawn in their own units and scaled.
+// One unit is one screen pixel. The bats and the hill are drawn in their own units and scaled.
 import { memo, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import Figure from "../../guide/Figure";
 import type { Phase, SceneProps } from "./scene-types";
 import "./scene.css";
 
-const INK = "#34102f", SALT = "#fff3dc", SEA = "#7fe8d6", RED = "#e5432d", LAMP = "#ffc83d", SKIN = "#8a4a2b", PEACH = "#ffd9a0";
+const INK = "#34102f", SALT = "#fff3dc", SEA = "#7fe8d6", RED = "#e5432d", LAMP = "#ffc83d", PEACH = "#ffd9a0";
 const PLUM = "#6b1d3f", WINE = "#8f2a48", ROSE = "#b8415a", CLAY = "#d98560", FLAME = "#f28a2e", HOLE = "#0c040b";
 /** The same rock three times: out of the light, at its edge, and close to the lamp. */
 const DARK = { rock: "#1b0a19", light: "#250f22", deep: "#150713", line: "#0f050e", floor: "#150713", rim: "#30132c", tread: "#30132c", riser: "#1b0a19" };
@@ -122,52 +123,20 @@ function Bat({ x, y, k, hangs, late = 0, className }: { x: number; y: number; k:
   );
 }
 
-const Arm = ({ d, x, y }: { d: string; x: number; y: number }) => (
-  <g strokeLinecap="round"><path d={d} fill="none" stroke={INK} strokeWidth="14" /><path d={d} fill="none" stroke={SALT} strokeWidth="9" /><circle cx={x} cy={y} r="6.2" fill={SKIN} strokeWidth="2.2" /></g>
-);
-/** Where the flame is in Tukaram's own units. */
-const FLAME_AT = { x: 41, y: -80 };
-
-/** Tukaram. Feet at 0 0, about 138 tall. `turned` is his back, with his face to the side: then his right is our right too. */
-const Tukaram = memo(function Tukaram({ talking, turned, look = 1, feels, wind }: { talking: boolean; turned?: boolean; look?: 1 | -1; feels?: boolean; wind?: boolean }) {
-  const lampSide = turned ? -1 : 1;
+/** Where the flame is in the guide's own units. */
+const FLAME_AT = { x: 43, y: -80 };
+/** The guide with a clay lamp on one hand. `wind`: air from the right bends the flame. */
+function Lamplit({ who, talking, wind }: { who: string; talking: boolean; wind?: boolean }) {
   return (
-    <g className={`dl-person${talking ? " dl-talking" : ""}`} stroke={INK} strokeWidth="2.6" strokeLinejoin="round">
-      <path d="M-11-10V-3M11-10V-3" stroke={INK} strokeWidth="11" /><path d="M-11-10V-3M11-10V-3" stroke={SKIN} strokeWidth="6" />
-      <path d={turned ? "M-19-1h14v-5h-10zM19-1h-14v-5h10z" : "M-21-1h16v-6h-9zM21-1h-16v-6h9z"} fill={WINE} />
-      <path d="M-18-42H18L21-10Q12-5 3-9L0-24-3-9Q-12-5-21-10Z" fill={SALT} /><path d="M-10-34Q-9-20-14-10M10-34Q9-20 14-10M0-38V-24" fill="none" strokeWidth="1.8" />
-      <g className="dl-body">
-        <path d="M-21-30Q-23-76 0-78 23-76 21-30 0-24-21-30Z" fill={SALT} />
-        {turned ? <path d="M-19-66Q0-54 19-66L21-48Q0-36-21-48Z" fill={CLAY} />
-          : <><path d="M0-74V-50M-7-30V-38" fill="none" strokeWidth="1.8" /><circle cx="4" cy="-62" r="1.6" fill={INK} stroke="none" /><circle cx="4" cy="-54" r="1.6" fill={INK} stroke="none" /><path d="M-19-70L-6-77-5-34-18-32Z" fill={CLAY} /><path d="M-18-40L-5-42" stroke={RED} strokeWidth="4" /></>}
-        <g transform={`scale(${-lampSide} 1)`}>{feels ? <><Arm d="M16-66Q28-58 42-68" x={45} y={-70} /><path d="M46-75l1-8M50-73l5-6M51-69l7-2" stroke={INK} strokeWidth="6" strokeLinecap="round" /><path d="M46-75l1-8M50-73l5-6M51-69l7-2" stroke={SKIN} strokeWidth="2.6" strokeLinecap="round" /></> : <Arm d="M17-66Q28-52 20-42" x={19} y={-41} />}</g>
-        <g className="dl-head">
-          {turned ? (
-            <g transform={`scale(${look} 1)`}>
-              <path d="M-16-104Q-20-74-2-73 10-71 17-78L19-86 24-90 19-97V-106Z" fill={SKIN} /><circle cx="11" cy="-96" r="2.5" fill={INK} stroke="none" /><path d="M7-102q4-3 8-1" stroke={SALT} strokeWidth="2.8" fill="none" /><path d="M-6-95q-6 1-4 8 4 2 5-3" fill={SKIN} strokeWidth="2" />
-              <ellipse className="dl-mouth" cx="14" cy="-79.5" rx="4" ry="3.4" fill={INK} stroke="none" /><path d="M22-88Q12-91 4-80 0-76-3-79 0-72 8-76 16-79 22-83Z" fill={SALT} strokeWidth="2" />
-              <path d="M-14-108Q-34-100-26-68L-17-72Q-20-92-8-104Z" fill={RED} />
-              <path d="M-22-100Q-32-126-8-135 18-142 25-118 27-108 21-101 0-110-22-100Z" fill={RED} /><path d="M-24-112Q0-122 24-108M-19-126Q6-130 25-115M-23-104Q-6-116 10-139" fill="none" stroke={PEACH} strokeWidth="2.4" />
-            </g>
-          ) : <>
-            <path d="M18-112Q36-104 27-72L18-75Q22-92 12-104Z" fill={RED} />
-            <circle cy="-92" r="19" fill={SKIN} /><path d="M-19-94q-6 0-4 7 2 5 6 3M19-94q6 0 4 7-2 5-6 3" fill={SKIN} strokeWidth="2.2" />
-            <circle cx="-7" cy="-94" r="2.7" fill={INK} stroke="none" /><circle cx="7" cy="-94" r="2.7" fill={INK} stroke="none" />
-            <path d="M-12-100q4-3 9-1M3-101q5-2 9 1" fill="none" stroke={SALT} strokeWidth="3" /><path d="M-13-89q3 2 5 0M8-89q3 2 5 0" fill="none" strokeWidth="1.4" />
-            <ellipse className="dl-mouth" cy="-78.5" rx="5" ry="3.8" fill={INK} stroke="none" />
-            <path d="M0-86Q-9-90-14-82-18-77-23-81-20-73-12-75-5-77 0-82 5-77 12-75 20-73 23-81 18-77 14-82 9-90 0-86Z" fill={SALT} strokeWidth="2" /><path d="M-2-93q-3 6 2 6" fill="none" strokeWidth="1.8" />
-            <path d="M-24-100Q-34-126-10-136 16-143 26-122 31-110 24-100 0-111-24-100Z" fill={RED} /><path d="M-27-112Q0-124 26-106M-22-126Q6-132 27-114M-25-104Q-8-116 14-138" fill="none" stroke={PEACH} strokeWidth="2.4" />
-          </>}
-        </g>
-        <g transform={`scale(${lampSide} 1)`}>
-          <Arm d="M17-66Q27-50 38-60" x={39} y={-61} />
-          <path d="M27-70H55Q53-59 41-59 29-59 27-70Z" fill={CLAY} /><path d="M27-70H55" strokeWidth="3.4" />
-          <g transform={wind ? "rotate(34 41 -70)" : undefined}><g className="dl-flame"><path d="M41-94Q51-80 47-73 41-67 35-73 31-80 41-94Z" fill={FLAME} strokeWidth="2.2" /><path d="M41-84Q45-77 41-72 37-77 41-84Z" fill={PEACH} stroke="none" /></g></g>
-        </g>
+    <>
+      <Figure who={who} pose="lamp" talking={talking} />
+      <g transform="translate(2 1)" stroke={INK} strokeWidth="2.6" strokeLinejoin="round">
+        <path d="M27-70H55Q53-59 41-59 29-59 27-70Z" fill={CLAY} /><path d="M27-70H55" strokeWidth="3.4" />
+        <g transform={wind ? "rotate(-34 41 -70)" : undefined}><g className="dl-flame"><path d="M41-94Q51-80 47-73 41-67 35-73 31-80 41-94Z" fill={FLAME} strokeWidth="2.2" /><path d="M41-84Q45-77 41-72 37-77 41-84Z" fill={PEACH} stroke="none" /></g></g>
       </g>
-    </g>
+    </>
   );
-});
+}
 
 /** What gives the way away at each turn, drawn so it works without sound. */
 function Clue({ l, phase }: { l: Layout; phase: Phase }) {
@@ -188,13 +157,13 @@ function Clue({ l, phase }: { l: Layout; phase: Phase }) {
   return null;
 }
 
-/** Inside: the passage, the light of one lamp, and Tukaram. */
-function Cave({ l, phase, talking, onWay }: { l: Layout; phase: Phase; talking: boolean; onWay: SceneProps["onWay"] }) {
+/** Inside: the passage, the light of one lamp, and the guide. */
+function Cave({ l, who, phase, talking, onWay }: { l: Layout; who: string; phase: Phase; talking: boolean; onWay: SceneProps["onWay"] }) {
   const id = useId(), turn = phase.startsWith("turn"), wall = phase.startsWith("wall"), n = (/\d/.exec(phase)?.[0] ?? "1") as keyof typeof LOOKS;
   const look = useMemo<Look>(() => (wall ? { shape: 0, steps: 0, seed: 50 + Number(n), wall: true } : LOOKS[n]), [wall, n]);
-  const lx = round(l.cx + (turn ? -1 : 1) * FLAME_AT.x * l.k), ly = round(l.feet + FLAME_AT.y * l.k), far = Math.max((l.right - l.cx + l.ow / 2) * 1.16, l.base - l.top) * (wall ? 0.72 : 1), u = l.k * 0.62;
+  const lx = round(l.cx + FLAME_AT.x * l.k), ly = round(l.feet + FLAME_AT.y * l.k), far = Math.max((l.right - l.cx + l.ow / 2) * 1.16, l.base - l.top) * (wall ? 0.72 : 1), u = l.k * 0.62;
   return (
-    <g key={`${wall}${n}`} className={phase === "waiting" ? undefined : "dl-walk"} style={{ transformOrigin: `${l.cx}px ${round(l.base * 0.8)}px` }} aria-hidden="true">
+    <g key={`${wall}${n}`} className={"dl-walk"} style={{ transformOrigin: `${l.cx}px ${round(l.base * 0.8)}px` }} aria-hidden="true">
       <clipPath id={`${id}a`}><circle className="dl-ring" cx={lx} cy={ly} style={{ r: `${round(far)}px` }} r={round(far)} /></clipPath>
       <clipPath id={`${id}b`}><circle className="dl-ring" cx={lx} cy={ly} style={{ r: `${round(far * 0.62)}px` }} r={round(far * 0.62)} /></clipPath>
       {/* the opacity makes the browser cut each layer once, as a whole. Otherwise its edge shows as a thin line inside the openings */}
@@ -214,18 +183,18 @@ function Cave({ l, phase, talking, onWay }: { l: Layout; phase: Phase; talking: 
           <Bat x={l.w * 0.4} y={l.h * 0.5} k={u} late={0.1} className="dl-past" /><Bat x={l.w * 0.62} y={l.h * 0.45} k={u} late={0.35} className="dl-past dl-from-right" />
         </>}
         <ellipse cx={l.cx} cy={l.feet} rx={round(29 * l.k)} ry={round(5 * l.k)} fill={INK} />
-        <g transform={`translate(${l.cx} ${l.feet}) scale(${l.k})`}><Tukaram talking={talking} turned={turn} look={phase === "turn3" ? -1 : 1} feels={phase === "turn1"} wind={phase === "turn1"} /></g>
+        <g transform={`translate(${l.cx} ${l.feet}) scale(${l.k})`}><Lamplit who={who} talking={talking} wind={phase === "turn1"} /></g>
       </g>
     </g>
   );
 }
 
 /** The way out: dark rock all round, a doorway, and daylight falling in. The top left stays dark for the title. */
-function Doorway({ l, near, talking }: { l: Layout; near: boolean; talking: boolean }) {
+function Doorway({ l, who, near, talking }: { l: Layout; who: string; near: boolean; talking: boolean }) {
   const id = useId(), { w, h, base: b, phone, line } = l, { x, top } = l.door, half = l.door.half * (near ? 1.12 : 1), H = b - top;
   const look = useMemo<Look>(() => ({ shape: 0, steps: 0, seed: 71, wall: true }), []);
   const edge = (g: number) => `M${round(x - half - g)} ${b}L${round(x - half * 0.96 - g)} ${round(top + H * 0.3)}L${round(x - half * 0.62 - g * 0.6)} ${round(top + H * 0.06 - g * 0.7)}L${round(x - half * 0.1)} ${round(top - g)}L${round(x + half * 0.5 + g * 0.5)} ${round(top + H * 0.05 - g * 0.8)}L${round(x + half * 0.95 + g)} ${round(top + H * 0.26)}L${round(x + half + g)} ${b}Z`;
-  // Close up only his head and chest are in the picture, and his turban stays under the buttons.
+  // Close up only the head and chest are in the picture, and the hair stays under the buttons.
   const k = near ? Math.min((h - (phone ? 112 : h * 0.13)) / (phone ? 92 : 98), w / 116) : l.k * (phone ? 0.86 : 1), px = near ? (phone ? w / 2 : x - half * 0.1) : phone ? x - half * 0.5 : x - half * 0.95, py = near ? round(h + (phone ? 46 : 42) * k) : l.feet;
   return (
     <g className="dl-out-there" style={{ transformOrigin: `${round(x)}px ${b}px` }} aria-hidden="true">
@@ -239,7 +208,7 @@ function Doorway({ l, near, talking }: { l: Layout; near: boolean; talking: bool
         <path d={`M${round(x - half)} ${b}L${round(x - half * 0.985)} ${round(b - H * 0.2)}Q${round(x - half * 0.5)} ${round(b - H * 0.32)} ${round(x)} ${round(b - H * 0.17)}T${round(x + half * 0.985)} ${round(b - H * 0.22)}L${round(x + half)} ${b}Z`} fill={PEACH} />
         <path d={edge(0)} fill="none" stroke={INK} strokeWidth={line} strokeLinejoin="round" />
       </g>
-      <g transform={`translate(${round(px)} ${py}) scale(${round(k * 100) / 100})`}><Tukaram talking={talking} /></g>
+      <g transform={`translate(${round(px)} ${py}) scale(${round(k * 100) / 100})`}><Figure who={who} talking={talking} /></g>
     </g>
   );
 }
@@ -267,7 +236,7 @@ const Hill = memo(function Hill() {
 });
 
 /** Outside, looking back at the fort from under the last of the rock. */
-function Outside({ l, talking }: { l: Layout; talking: boolean }) {
+function Outside({ l, who, talking }: { l: Layout; who: string; talking: boolean }) {
   const { w, h, phone, line } = l, g = h - (phone ? h * 0.1 : h * 0.13), roof = phone ? 116 : h * 0.16, k = Math.min((g - roof) / 290, w * (phone ? 0.86 : 0.54) / 580), x = w * (phone ? 0.55 : 0.64), t = phone ? 80 : 212, s = phone ? w * 0.5 : Math.min(w * 0.5, 640);
   const tk = l.k * (phone ? 0.62 : 0.8);
   return (
@@ -278,12 +247,12 @@ function Outside({ l, talking }: { l: Layout; talking: boolean }) {
       <path d={`M-9 ${round(g)}H${w + 9}V${h + 9}H-9Z`} fill={RED} stroke={INK} strokeWidth={line} /><path d={`M${round(x - 14 * k)} ${round(g)}H${round(x + 14 * k)}L${round(x + 70 * k)} ${h + 9}H${round(x - 90 * k)}Z`} fill={LAMP} stroke={INK} strokeWidth={line} />
       <path d={`M-9-9H${round(s * 1.16)}L${round(s * 1.04)} ${round(t * 0.55)}L${round(s * 0.9)} ${round(t * 0.98)}L${round(s * 0.52)} ${round(t * 1.05)}L${round(s * 0.24)} ${round(t * 1.22)}L${round(s * 0.13)} ${round(h * 0.62)}L${round(s * 0.07)} ${round(h * 0.86)}L${round(s * 0.1)} ${h + 9}H-9Z`} fill={INK} />
       <path d={`M${round(s * 0.2)} ${round(t * 1.12)}L${round(s * 0.08)} ${round(h * 0.6)}L${round(s * 0.03)} ${h}M${round(s * 0.5)} ${round(t * 0.98)}L${round(s * 0.2)} ${round(t * 1.12)}L-9 ${round(t * 1.2)}`} fill="none" stroke={PLUM} strokeWidth={line} />
-      <g transform={`translate(${round(phone ? w * 0.15 : w * 0.22)} ${l.feet}) scale(${round(tk * 100) / 100})`}><Tukaram talking={talking} /></g>
+      <g transform={`translate(${round(phone ? w * 0.15 : w * 0.22)} ${l.feet}) scale(${round(tk * 100) / 100})`}><Figure who={who} talking={talking} /></g>
     </g>
   );
 }
 
-export default function Scene({ phase, talking, label, onWay }: SceneProps) {
+export default function Scene({ who, phase, talking, label, onWay }: SceneProps) {
   const svg = useRef<SVGSVGElement>(null), [size, setSize] = useState(FIRST);
   const l = useMemo(() => layoutFor(size.w, size.h), [size]), talk = talking === "guide";
   useLayoutEffect(() => {
@@ -300,7 +269,7 @@ export default function Scene({ phase, talking, label, onWay }: SceneProps) {
   }, []);
   return (
     <svg ref={svg} className="dl-scene" viewBox={`0 0 ${l.w} ${l.h}`} preserveAspectRatio="xMidYMax slice" role="img" aria-label={label}>
-      {phase === "light" || phase === "why" ? <Doorway key={phase} l={l} near={phase === "why"} talking={talk} /> : phase === "done" ? <Outside l={l} talking={talk} /> : <Cave l={l} phase={phase} talking={talk} onWay={onWay} />}
+      {phase === "light" || phase === "why" ? <Doorway key={phase} l={l} who={who} near={phase === "why"} talking={talk} /> : phase === "waiting" || phase === "arrive" || phase === "done" ? <Outside l={l} who={who} talking={talk} /> : <Cave l={l} who={who} phase={phase} talking={talk} onWay={onWay} />}
     </svg>
   );
 }

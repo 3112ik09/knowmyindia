@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import "./figure.css";
 
 const INK = "#34102f", SALT = "#fff3dc", SEA = "#7fe8d6", RED = "#e5432d", PEACH = "#ffd9a0", ROSE = "#b83a63", HAIR = "#2a0d27";
-/** "rest", "palms" together, "bow", "clap", or "show" with one arm up towards something. */
-export type Pose = "rest" | "palms" | "bow" | "clap" | "show";
+/** "rest", "palms" together, "bow", "clap", "show" with one arm up towards something, or "lamp" with one hand held out. */
+export type Pose = "rest" | "palms" | "bow" | "clap" | "show" | "lamp";
 type Look = { skin: string; sleeve: string; legs: ReactNode; behind: ReactNode; body: ReactNode; hair: ReactNode; /** Over the clothes and under the arms. */ over?: ReactNode };
 const line = { stroke: INK, strokeWidth: 2.5, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
 

@@ -22,7 +22,7 @@ test("every guide has a voice made for each of their languages, and no two guide
   for (const p of PLACES) for (const l of languagesOf(p)) expect(voiceOf(p, l)).toContain(`_${l === "od-IN" ? "or" : l.slice(0, 2)}_`);
 });
 const STORIES = {
-  daulatabad: { story: daulatabad, other: {} }, "hawa-mahal": { story: hawa, other: {} }, hampi: { story: hampi, other: {} },
+  "hawa-mahal": { story: hawa, other: {} }, hampi: { story: hampi, other: {} },
 };
 test("the second voice never sounds like the guide", () => {
   for (const [id, { other }] of Object.entries(STORIES))
@@ -74,7 +74,7 @@ test("Daulatabad: left and right are understood in many languages", () => {
 test("Daulatabad: each clue points the way the route goes", () => {
   // A clue names one side. Only the bats are a warning, so that turn goes the other way.
   daulatabad.ROUTE.forEach((way, i) => {
-    const line = daulatabad.LINES[`clue${i + 1}` as daulatabad.DaulatabadLine]["en-IN"], side = /left/.test(line) ? "left" : "right";
+    const line = en.daulatabad.lines[`clue${i + 1}` as "clue1"], side = /left/.test(line) ? "left" : "right";
     expect(/bats/.test(line) ? (side === "left" ? "right" : "left") : side).toBe(way);
   });
 });

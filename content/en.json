@@ -280,5 +280,72 @@
         "line"
       ]
     }
+  },
+  "daulatabad": {
+    "ui": {
+      "title": "The way in the dark",
+      "where": "Daulatabad Fort, Maharashtra",
+      "description": "Find your way through the dark passage at Daulatabad by voice.",
+      "begin": "Go to Daulatabad",
+      "start": "Let's go",
+      "back": "Go back",
+      "left": "Left",
+      "right": "Right",
+      "repeat": "Say the clue again",
+      "mic": "Say left or right",
+      "yes": "It confuses the enemy",
+      "short": "It is a short cut",
+      "cool": "It stays cool inside",
+      "stamp": "You found the way",
+      "invented": "{guide}, the story and the route in this game are invented. The voices are AI. What you say is sent to Sarvam."
+    },
+    "lines": {
+      "arrive": "This is Daulatabad Fort in Maharashtra. It was first called Deogiri.",
+      "greet": "Imagine we are in its dark passage, long ago. My lamp is the only light. Stay close to me!",
+      "job": "We must get to the other end. Tell me: left or right?",
+      "clue1": "Do you feel that? Cool air is coming from the right.",
+      "clue2": "Listen. The bats are on the right.",
+      "clue3": "The steps on the left are worn by many feet.",
+      "clue4": "On the right I see a tiny bit of light.",
+      "wall": "A wall! Just what an enemy would find. Come back.",
+      "light": "Daylight! You made it through.",
+      "why": "Tell me, why would a fort want a passage like this?",
+      "hint": "Think of an enemy who comes here without a guide.",
+      "yes": "Yes! Here, not knowing the way was the trap.",
+      "close": "You are close! What would happen to a stranger who came in here?"
+    },
+    "facts": {
+      "passage": "The dark passage, called Andheri, was made to confuse and trap attackers.",
+      "turns": "The passage is dark and full of turns.",
+      "names": "The fort was once known as Deogiri."
+    },
+    "heard": {
+      "reason": [
+        "confus",
+        "lost",
+        "lose",
+        "trap",
+        "stuck",
+        "slow",
+        "catch",
+        "caught",
+        "find the way",
+        "know the way",
+        "mislead",
+        "trick",
+        "puzzle"
+      ],
+      "near": [
+        "dark",
+        "turn",
+        "enem",
+        "attack",
+        "protect",
+        "defen",
+        "safe",
+        "hide",
+        "guard"
+      ]
+    }
   }
 }

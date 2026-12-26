@@ -49,3 +49,4 @@
 .play[data-theme] .talk { border-top: 16px solid; border-image: var(--border) 24 / 16px 0 0 / 0 round }
 .other { display: inline-flex; align-items: center; min-height: 46px; padding: 4px 14px; border: 2.500px solid var(--ink); border-radius: 8px; background: var(--accent); color: var(--ink); font-weight: 700; text-decoration: none }
 .play[data-theme] h1 { font-size: clamp(33px, 4vw, 52px) } .play[data-theme] header { width: fit-content; padding: 4px 14px 8px; border-radius: 8px; background: var(--ink) }
+.play .acts button span[aria-hidden] { white-space: pre }
