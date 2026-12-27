@@ -22,8 +22,10 @@ export type VoiceOptions = {
   /** Live calls are off. Claps and whispers still work, because they are heard here in the browser. Speech is not sent. */
   off?: boolean;
   /** What to listen for when the mic is on. Speech that has already started is always finished. */
-  want: "clap" | "whisper" | "talk" | "nothing";
+  want: "clap" | "beat" | "whisper" | "talk" | "nothing";
   onClap: () => void;
+  /** Every sharp loud sound while `want` was "beat": a clap or a spoken "ta!". It comes at once, so quick beats count one by one. */
+  onBeat?: () => void;
   /** The visitor whispered while `want` was "whisper" and the guide was quiet. The sound is not sent anywhere.
    *  After this the mic hears nothing at all until `want` changes. */
   onWhisper?: () => void;
@@ -74,6 +76,7 @@ export function useVoice(o: VoiceOptions) {
       want: () => whispered.current ? "nothing" : now.current.want, guide: () => player.sounding, busy: () => sending !== null,
       onMic: setMic,
       onClap: () => now.current.onClap(),
+      onBeat: () => now.current.onBeat?.(),
       onWhisper: () => { whispered.current = true; now.current.onWhisper?.(); },
       onShout: () => { whispered.current = true; now.current.onShout?.(); },
       onSpeechStart: () => { sending?.abort(); sending = null; player.stop(); setVisitor("hearing"); now.current.onSpeechStart(); },

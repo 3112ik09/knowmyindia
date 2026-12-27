@@ -29,6 +29,7 @@ export type EarEvents = {
   busy: () => boolean;
   onMic: (m: Mic) => void;
   onClap: () => void;
+  onBeat?: () => void;
   onWhisper: () => void;
   onShout: () => void;
   onSpeechStart: () => void;
@@ -114,6 +115,7 @@ export class Ear {
     for (let i = 0; i + this.frame <= sound.length; i += this.frame) {
       const heard = this.detector.push({ ...measure(sound.subarray(i, i + this.frame), this.rate), voiced: voice }, this.on.busy() && (want !== "talk" || this.full) ? "nothing" : this.on.want(), guide);
       if (heard === "clap") this.on.onClap();
+      if (heard === "beat") this.on.onBeat?.();
       if (heard === "whisper") this.on.onWhisper();
       if (heard === "shout") this.on.onShout();
       if (heard === "speech") { this.first = this.on.busy() ? this.sent : []; this.from = Math.min((guide ? BEFORE_OVER_GUIDE_MS : BEFORE_MS) / 20, this.kept.length); this.on.onSpeechStart(); }

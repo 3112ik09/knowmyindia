@@ -2,11 +2,11 @@
 // No browser code here, so it can be tested with made-up sound.
 import { Whisper } from "./whisper";
 
-export type Want = "clap" | "whisper" | "talk" | "nothing";
+export type Want = "clap" | "beat" | "whisper" | "talk" | "nothing";
 /** One slice of sound. `level` is its loudness from 0 to 1, `pitch` its rough average frequency in Hz.
  *  `voiced` (see whisper.ts) is only needed while waiting for a whisper. */
 export type Frame = { level: number; pitch: number; voiced?: boolean };
-export type Heard = "clap" | "whisper" | "shout" | "speech" | "silence" | null;
+export type Heard = "clap" | "beat" | "whisper" | "shout" | "speech" | "silence" | null;
 export const FRAME_MS = 5;
 
 export function measure(s: Float32Array, rate: number): Frame {
@@ -33,6 +33,12 @@ const CLAP = {
   body: 40,         // time spent above half its peak. Even a short shouted word holds its loudness for 60 ms or more.
   stay: 40,         // ...and stay down this long
   rest: 700,        // a double clap counts once
+};
+/** One beat of a rhythm: a clap, a tap on the table or a spoken "ta!". It counts at once, on its first loud moment. */
+const BEAT = {
+  level: 0.045, levelOverGuide: 0.2,
+  overRoom: 6, rise: 3, // times louder than the room, and than just before
+  rest: 170,            // quick beats count one by one, but a beat and its echo are one
 };
 const TALK = {
   level: 0.004, overRoom: 3.5, // a soft voice, or one far from the phone, is only about 0.005
@@ -93,6 +99,13 @@ export class Detector {
     if (this.rest > 0) { this.rest--; return null; }
     if (want === "nothing") { this.reset(); return null; }
 
+    if (want === "beat") {
+      this.reset(); // while a rhythm is given, nothing is speech
+      const min = Math.max(guide ? BEAT.levelOverGuide : BEAT.level, this.room * BEAT.overRoom, mean(this.past.slice(0, -2)) * BEAT.rise);
+      if (f.level < min) return null;
+      this.rest = n(BEAT.rest);
+      return "beat";
+    }
     if (this.isClap(f, guide)) {
       this.reset();
       this.rest = n(CLAP.rest); // also keeps the echo of the clap from counting as speech
