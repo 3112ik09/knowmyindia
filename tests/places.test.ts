@@ -17,11 +17,11 @@ test("a place marked ready has a scene to open", () => {
   for (const p of PLACES.filter((p) => p.ready)) expect(existsSync(`app${pathOf(p)}/page.tsx`)).toBe(true);
 });
 test("an unknown place is not found", () => expect(findPlace("atlantis")).toBeUndefined());
-test("every place has its facts in every language, and the last words of a right answer", () => {
+test("every place has its facts in every language, and where there is a question the last words of a right answer", () => {
   for (const p of PLACES) for (const [l, c] of Object.entries(CONTENT)) if (shown(p, l as keyof typeof CONTENT)) {
     const words = c[p.id as StoryId];
     expect(Object.keys(words.facts).sort()).toEqual(p.facts.map((f) => f.id).sort());
-    expect(words.lines).toMatchObject({ arrive: expect.any(String), yes: expect.any(String), hint: expect.any(String) });
+    expect(words.lines).toMatchObject({ arrive: expect.any(String), ...(p.question && { yes: expect.any(String), hint: expect.any(String) }) });
   }
 });
 test("the English facts are the ones we have a source for", () => {

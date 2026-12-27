@@ -9,7 +9,6 @@ export type Phase =
   | "answer"  // the instrument plays what the visitor said
   | "wrong"   // the guide is kind about it. Then "show" again
   | "win"     // sound, movement and light
-  | "ask"     // the question
   | "free"    // play as long as you like
   | "done";   // the stamp
 

@@ -185,7 +185,7 @@ export default function Stage({ who, phase, talking, label, cues, start, beats, 
     return () => watch.disconnect();
   }, []);
   useDance(svg, l, cues, start);
-  const { floor, line } = l, mid = onFloor(floor, 0, 0), petals = phase === "finale" || phase === "win", game = !["waiting", "arrive", "job", "ask", "done"].includes(phase);
+  const { floor, line } = l, mid = onFloor(floor, 0, 0), petals = phase === "finale" || phase === "win", game = !["waiting", "arrive", "job", "done"].includes(phase);
   const guide: Pose = phase === "watch" || phase === "finale" || phase === "win" ? "clap" : phase === "turn" || phase === "leading" ? "lamp" : "rest";
   const k = round((l.tall / 120) * (l.phone ? 0.92 : 1.02) * 100) / 100;
   return (

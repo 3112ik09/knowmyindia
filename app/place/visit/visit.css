@@ -23,7 +23,7 @@
 .play .start, .play .end, .play .reply, .play .note { grid-column: 1 / -1 }
 .play .start button { font-size: 22px; min-height: 58px; padding: 8px 30px }
 .play .start small { display: block; font-size: 15px; font-weight: 500 }
-.play[data-settling=true] .talk { pointer-events: none }
+.play[data-settling=true] .talk { pointer-events: none } .play[data-settling=true] .talk [type=submit]:enabled { pointer-events: auto }
 .play .reply { display: flex; flex-wrap: wrap; gap: 10px } .play .reply input { flex: 1 1 150px; background: #fff; text-overflow: ellipsis }
 .play .mic.on { background: var(--accent); color: var(--ink) } .play .refused { flex-basis: 100%; margin: 0; font-size: 16px }
 .play .note { margin: 0; font-size: 14px }

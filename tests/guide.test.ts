@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { instructions, mockReply, ownLetters, practiceWords, readReply, sendsOn, settle, settleTwo, shorten, signed, signLine, visitorWords } from "@/lib/guide";
+import { instructions, judged, mockReply, ownLetters, practiceWords, readReply, sendsOn, settle, settleTwo, shorten, signed, signLine, visitorWords } from "@/lib/guide";
 import { CONTENT, openLanguages } from "@/lib/content";
 import { findPlace, PLACES, shown } from "@/lib/places";
 import { MAX_LINE } from "@/lib/story";
@@ -126,14 +126,14 @@ test("half an answer gets a line that asks for the other half, and a right one g
   for (const id of ["yes", "air", "unseen", "hint"]) expect(CONTENT["en-IN"]!["hawa-mahal"].lines).toHaveProperty(id);
 });
 test("every place has its own practice hint, in its own languages", () => {
-  const hints = PLACES.flatMap((p) => openLanguages().filter((l) => shown(p, l)).map((l) => {
+  const asking = PLACES.filter((p) => p.question), hints = asking.flatMap((p) => openLanguages().filter((l) => shown(p, l)).map((l) => {
     const wrong = mockReply(p, l, `${p.name} is magic`, "after"), right = mockReply(p, l, practiceWords(p), "after");
     expect(wrong.understood, p.name).toBe("no"); expect(right.understood, p.name).toBe("yes");
     expect(p.facts.map((f) => f.id)).toContain(right.facts[0]);
     for (const r of [wrong, right]) expect(r.say.length).toBeLessThanOrEqual(MAX_LINE);
     return wrong.say;
   }));
-  expect(new Set(hints).size).toBe(PLACES.reduce((n, p) => n + openLanguages().filter((l) => shown(p, l)).length, 0));
+  expect(new Set(hints).size).toBe(asking.reduce((n, p) => n + openLanguages().filter((l) => shown(p, l)).length, 0));
 });
 test("practice answers for the other places are recognised in many languages, but not the place's own name", () => {
   const cases = {
@@ -214,4 +214,29 @@ test("Taj Mahal: a safe tomb is only half the answer, and the guide never states
   }
   for (const s of ["before", "after"] as const) expect(instructions(findPlace("taj-mahal")!, "en-IN", s)).toContain("have not found proof");
   expect(instructions(findPlace("taj-mahal")!, "en-IN", "before")).not.toContain(findPlace("taj-mahal")!.answer);
+});
+
+const chatty = PLACES.filter((p) => p.world !== "monuments"), stages = ["before", "read", "after"] as const;
+test("only monuments ask a question, and each one still does", () => {
+  expect(chatty.map((p) => p.id)).toEqual(["garba", "tabla"]);
+  for (const p of PLACES) { expect(!!p.question, p.id).toBe(p.world === "monuments"); expect(!!p.answer, p.id).toBe(p.world === "monuments"); expect(judged(p, "after"), p.id).toBe(p.world === "monuments"); }
+});
+test("where nothing is asked, nothing is judged, whatever the model or the page says", () => {
+  for (const p of chatty) for (const s of stages) {
+    for (const understood of ["yes", "partly", "no", "not_an_answer"]) expect(readReply(JSON.stringify({ say: "It is old. Do you like it?", understood, facts: [] }), p, s)).toMatchObject({ understood: "not_an_answer", say: "It is old. Do you like it?" });
+    for (const l of openLanguages().filter((l) => shown(p, l))) for (const w of [practiceWords(p), "it got faster", "to remember it"]) {
+      const r = mockReply(p, l, w, s); expect(r.understood).toBe("not_an_answer"); expect(r.say.length).toBeLessThanOrEqual(MAX_LINE);
+    }
+  }
+});
+test("at Garba and the Tabla the guide chats from every fact, and never quizzes", () => {
+  for (const p of chatty) for (const s of stages) {
+    const told = instructions(p, "en-IN", s);
+    for (const f of p.facts) expect(told).toContain(f.text);
+    expect(told).toContain("Never quiz them"); expect(told).toContain("such as a joke"); expect(told).toContain(p.id === "garba" ? "back to the dance" : "back to the drums");
+    expect(told).not.toMatch(/You asked them|A right answer|undefined|find out by trying|they must find it|small hint|only ask them|never say or hint/i);
+  }
+  expect(instructions(findPlace("tabla")!, "en-IN", "before")).toContain("The black spot on the skin is a dried paste. It helps shape the sound.");
+  expect(mockReply(findPlace("tabla")!, "en-IN", "Why is there a black spot on the drum?", "before").say).toContain("dried paste");
+  for (const kept of ["worship", "clay pot; it is not a goddess", "never say everyone does"]) expect(instructions(findPlace("garba")!, "en-IN", "before")).toContain(kept);
 });

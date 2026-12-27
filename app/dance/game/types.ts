@@ -11,7 +11,6 @@ export type Phase =
   | "leading" // about ten seconds of any beat they like
   | "finale"  // one big moment, without words
   | "win"     // the guide is delighted
-  | "ask"     // the question
   | "done";   // the stamp
 
 export type StageProps = {

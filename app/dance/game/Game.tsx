@@ -26,11 +26,11 @@ export default function Game({ dance, Stage, opened }: { dance: Dance; Stage: Co
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
 
   const visit = useVisit({
-    place: dance.id, kit, first: "arrive" as Phase, asks: "ask", praise: "yes",
-    says: { arrive: "arrive", job: "job", next: "next", lead: "lead", win: "win", ask: "ask" },
-    next: { arrive: "job", job: "watch", next: "watch", lead: "leading", win: "ask" },
+    place: dance.id, kit, first: "arrive" as Phase,
+    says: { arrive: "arrive", job: "job", next: "next", lead: "lead", win: "win" },
+    next: { arrive: "job", job: "watch", next: "watch", lead: "leading", win: "done" },
     // Between the rounds people go on clapping. That must not be taken for speech.
-    want: (p) => (p === "turn" || p === "leading" ? "beat" : p === "arrive" || p === "job" || p === "ask" ? "talk" : "nothing"),
+    want: (p) => (p === "turn" || p === "leading" ? "beat" : p === "arrive" || p === "job" ? "talk" : "nothing"),
     onBeat: () => beat("mic"),
   });
   const { phase, go, voice: v } = visit;
@@ -44,7 +44,7 @@ export default function Game({ dance, Stage, opened }: { dance: Dance; Stage: Co
     if (!beats.take(at, from)) return;
     if (from === "touch") { drum.wake(); v.unlock(); }
     if (p === "job") { cues.beat(at, from); void go("watch"); return; } // already clapping, so no more words
-    if (p === "waiting" || p === "arrive" || p === "ask" || p === "done") return;
+    if (p === "waiting" || p === "arrive" || p === "done") return;
     cues.beat(at, from);
     // With the microphone on, our own claps would come back in as beats. Then there is light and movement, and the visitor's own sound.
     const aloud = v.mic !== "on";
@@ -129,7 +129,6 @@ export default function Game({ dance, Stage, opened }: { dance: Dance; Stage: Co
       const on = setInterval(() => cues.beat(now(), "party"), phase === "win" ? 480 : 900);
       return () => { clearInterval(on); going.forEach(clearTimeout); };
     }
-    if (phase === "ask") cues.lively = 0;
     return () => going.forEach(clearTimeout);
   }, [phase, dance, drum, cues, beats]);
 
@@ -176,12 +175,7 @@ export default function Game({ dance, Stage, opened }: { dance: Dance; Stage: Co
           {big && <Nudge key="clap" on={phase === "turn" && !lit}><button className="go dance-clap" {...press}>{ui.clap}</button></Nudge>}
           {phase === "arrive" && <button onClick={() => { v.unlock(); void go("job"); }}>{all.common.skip}</button>}
           {stuck && (phase === "turn" || phase === "leading") && <button onClick={skip}>{all.common.skip}</button>}
-          {visit.asksNow && <>
-            <button onClick={() => visit.pick("hint")}>{ui.slower}</button>
-            <button onClick={() => visit.pick("yes")}>{ui.faster}</button>
-            <button onClick={() => visit.pick("hint")}>{ui.same}</button>
-          </>}
-          {phase === "ask" && visit.solved && <Nudge on={visit.yourTurn}><button className="go" onClick={() => go("done")}>{all.common.finish}</button></Nudge>}
+          {phase === "win" && <button onClick={() => go("done")}>{all.common.finish}</button>}
         </>} />
     </div>
   );

@@ -77,8 +77,9 @@ export default function Frame({ visit, kit, words, begin, who, doing, hold, scen
         </div>
       </div>
 
-      {/* The same guard as in visit.css, for a key that is pressed twice or held down. */}
-      <section className="talk" onClickCapture={(e) => { if (visit.settling) { e.preventDefault(); e.stopPropagation(); } }}
+      {/* The same guard as in visit.css, for a key that is pressed twice or held down. Sending is let through: Enter in the box presses that button,
+          and it only works when something is typed, so nobody presses it by accident. */}
+      <section className="talk" onClickCapture={(e) => { if (visit.settling && !(e.target as Element).closest("[type=submit]")) { e.preventDefault(); e.stopPropagation(); } }}
         onKeyDownCapture={(e) => { if (e.repeat && e.key === "Enter") e.preventDefault(); }}>
         {phase === "waiting" ? (
           <div className="start acts">
@@ -105,9 +106,9 @@ export default function Frame({ visit, kit, words, begin, who, doing, hold, scen
               <form className="reply" inert={!!doing} style={doing ? { visibility: "hidden" } : undefined} onSubmit={(e) => { e.preventDefault(); v.unlock(); visit.ask(visit.text); }}>
                 {mic}
                 <input name="words" aria-label={t("type")} placeholder={t("type")} value={visit.text} maxLength={400} autoComplete="off" onChange={(e) => visit.setText(e.target.value)} onFocus={visit.typing} />
-                <button disabled={!visit.text.trim()}>{t("send")}</button>
+                <button type="submit" disabled={!visit.text.trim()}>{t("send")}</button>
                 {visit.offer && <Link className="other" lang={kit.offers[visit.offer]!.tag} href={`/?lang=${kit.offers[visit.offer]!.tag}&place=${visit.place}`}>{kit.offers[visit.offer]!.ask}</Link>}
-                {v.mic === "refused" && <p className="refused">{t("micNo")}</p>}
+                {visit.unsent ? <p className="refused" role="status">{visit.unsent}</p> : v.mic === "refused" && <p className="refused">{t("micNo")}</p>}
               </form>
             ))}
           </>

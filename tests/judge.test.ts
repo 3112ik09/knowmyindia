@@ -56,6 +56,13 @@ test("when the visitor changes language, the guide is told, and their reply is c
   expect(s.asked).toHaveLength(2); expect(s.asked[0]).not.toContain("cannot speak it"); expect(s.asked[1]).toContain("cannot speak it");
   expect(s.checked).toEqual(["awaaz andar hi rehti hai", "Yes, it stays inside!"]);
 });
+test("at a dance or an instrument nothing is judged, and the guide's own words are kept", async () => {
+  for (const place of ["garba", "tabla"]) for (const understood of ["yes", "partly", "no"]) {
+    const s = sarvam([{ say: "It is danced in a circle. Do you like it?", understood }], ["English"]);
+    expect(await at(place, "en-IN", "it gets faster")).toMatchObject({ understood: "not_an_answer", say: "It is danced in a circle. Do you like it?" });
+    expect(s.asked[0]).toContain("Never quiz them");
+  }
+});
 test("a failed call is an error, never a verdict", async () => {
   sarvam([500], ["English"]);
   await expect(at("golconda", "en-IN", "it hits the roof and stays inside")).rejects.toMatchObject({ status: 500 });

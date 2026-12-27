@@ -13,7 +13,17 @@ type LineId<S extends StoryId> = keyof Content[S]["lines"] & string;
 type Stage = "before" | "read" | "after";
 type Answer = { line: SignedLine; understood: "yes" | "partly" | "no" | "not_an_answer"; speaks?: Language };
 
-export type VisitOptions<P extends string, S extends StoryId> = {
+/** Monuments end with a question. A dance or an instrument leaves all of this out: then nothing is ever judged or solved. */
+type Asking<P extends string, S extends StoryId> = {
+  /** The moment when the visitor explains. Only then can an answer be right. */
+  asks: P;
+  /** The guide's line for a right answer. */
+  praise: LineId<S>;
+  /** Moments, besides `asks`, that are not "before". */
+  stage?: Partial<Record<P, Stage>>;
+} | { asks?: undefined; praise?: undefined; stage?: undefined };
+
+export type VisitOptions<P extends string, S extends StoryId> = Asking<P, S> & {
   place: S;
   /** The visitor's own guide and their words. `off`: the page was opened with live calls switched off. */
   kit: Kit & { off?: boolean };
@@ -23,14 +33,8 @@ export type VisitOptions<P extends string, S extends StoryId> = {
   says: Partial<Record<P, LineId<S>>>;
   /** Moments that move on by themselves when their line ends. */
   next: Partial<Record<P, P>>;
-  /** The moment when the visitor explains. Only then can an answer be right. */
-  asks: P;
-  /** Moments, besides `asks`, that are not "before". */
-  stage?: Partial<Record<P, Stage>>;
   /** Moments where the guide says the line again after answering something else, because the visitor needs it. */
   repeats?: (p: P) => boolean;
-  /** The guide's line for a right answer. */
-  praise: LineId<S>;
   want: (p: P) => VoiceOptions["want"];
   onClap?: () => void;
   onBeat?: () => void;
@@ -49,12 +53,14 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
   const [note, setNote] = useState("");
   const [thinking, setThinking] = useState(false);
   const [solved, setSolved] = useState(false);
-  const [text, setText] = useState("");
+  const [text, setTextState] = useState("");
+  const [unsent, setUnsent] = useState(""); // why the words in the box got no answer. It stays beside the box until they change
   const [offer, setOffer] = useState<Language | null>(null); // they spoke a language that another guide speaks
   const [off, setOff] = useState(!!o.kit.off); // no live calls: only taps, claps and whispers
   const phaseNow = useRef<Phase>(phase), spokeIn = useRef<Phase>(phase);
   const earlier = useRef<string[]>([]);
   const asking = useRef<AbortController | null>(null);
+  const typed = useRef(false); // the question that waits for an answer now is still in the box
   const lastId = useRef<Id | undefined>(undefined); // the last written line
 
   // New buttons appear where the old ones were, so a double tap must not press them too.
@@ -63,11 +69,12 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
   const guard = () => { setSettling(true); clearTimeout(settle.current); settle.current = setTimeout(() => setSettling(false), 450); };
   const setPhase = (p: Phase) => { phaseNow.current = p; setPhaseState(p); guard(); };
   const setDone = (s: boolean) => { setSolved(s); guard(); };
-  const hush = (why?: "more") => { asking.current?.abort(why); setThinking(false); };
+  const hush = (why?: "more") => { asking.current?.abort(why); typed.current = false; setThinking(false); };
 
   const wanted = phase === "waiting" || phase === "done" ? "nothing" : o.want(phase);
+  const reason = (why: Why) => o.kit.words.common[why === "busy" ? "resting" : "broken"];
   /** Says kindly why there is no answer. When live calls are off, the page itself says so for the rest of the visit: see Frame. */
-  const sorry = (why: "silent" | Why) => { if (why === "off") setOff(true); else setNote(o.kit.words.common[why === "silent" ? "noHear" : why === "busy" ? "resting" : "broken"]); };
+  const sorry = (why: "silent" | Why) => { if (why === "off") setOff(true); else setNote(why === "silent" ? o.kit.words.common.noHear : reason(why)); };
 
   const v = useVoice({
     place: o.place, language, off,
@@ -93,13 +100,15 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
   const sayId = (id: Id) => { lastId.current = id; return say(lineOf(id)); };
   /** A tap or a new moment: whatever was still being heard or answered no longer counts. */
   const drop = () => { hush(); v.cancel(); };
+  /** The same when the moment changes. A typed question that is lost by it stays in the box, and the page says so. */
+  const leave = () => { if (typed.current) setUnsent(reason("failed")); drop(); };
   const lineOf = (id: Id) => o.kit.lines[`${o.place}-${id}`];
   /** Leaves a moment that would otherwise wait for a line that was cut off. */
   function moveOn(quiet = false) { const p = o.next[phaseNow.current]; if (p) void go(p, quiet); return !!p; }
 
   /** `quiet`: show the line but do not say it, because the visitor is about to type. */
   async function go(p: Phase, quiet = false) {
-    drop(); setNote(""); v.stop(); setPhase(p);
+    leave(); setNote(""); v.stop(); setPhase(p);
     if (p === "done") { v.closeMic(); addStamp(o.place); }
     const id = o.says[p], after = o.next[p], soon = after && o.says[after];
     if (soon) v.prefetch(lineOf(soon));
@@ -114,16 +123,17 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
   function begin() { v.unlock(); if (phaseNow.current === "waiting") void go(o.first); }
 
   /** Starts something that has no words, such as the sound climbing the hill. */
-  function act(p: Phase) { drop(); lastId.current = undefined; v.stop(); v.unlock(); setNote(""); setPhase(p); }
+  function act(p: Phase) { leave(); lastId.current = undefined; v.stop(); v.unlock(); setNote(""); setPhase(p); }
 
   async function ask(words: string) {
     words = words.trim().slice(0, 400);
     if (!words) return;
-    v.stop(); drop();
+    v.stop(); drop(); setUnsent("");
     // Only the words that were sent go away. The visitor may already be typing the next ones.
-    const sent = () => setText((t) => (t.trimStart().startsWith(words) ? t.trimStart().slice(words.length).trimStart() : t));
+    const sent = () => setTextState((t) => (t.trimStart().startsWith(words) ? t.trimStart().slice(words.length).trimStart() : t));
     if (o.onWords?.(words)) return sent();
     const stage = phaseNow.current === o.asks ? "after" : o.stage?.[phaseNow.current] ?? "before";
+    const inBox = (typed.current = text.trim().startsWith(words));
     const mine = (asking.current = new AbortController());
     const slow = setTimeout(() => mine.abort("slow"), 14_000);
     setNote(""); setThinking(true);
@@ -137,8 +147,8 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
       const a: Answer = await r.json();
       if (asking.current !== mine) return;
       earlier.current = [...earlier.current, words].slice(-6);
-      setThinking(false); sent(); setOffer(a.speaks && o.kit.offers[a.speaks] ? a.speaks : null);
-      if (stage === "after" && a.understood === "yes") {
+      typed.current = false; setThinking(false); sent(); setOffer(a.speaks && o.kit.offers[a.speaks] ? a.speaks : null);
+      if (o.asks !== undefined && stage === "after" && a.understood === "yes") {
         if (phaseNow.current !== o.asks) setPhase(o.asks); // explained before being asked
         lastId.current = o.praise; setDone(true);
       }
@@ -148,16 +158,21 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
       // They went on talking before the reply came, so the first part still counts.
       if (mine.signal.reason === "more") earlier.current = [...earlier.current, words].slice(-6);
       if (asking.current !== mine || (mine.signal.aborted && mine.signal.reason !== "slow")) return;
-      setThinking(false); moveOn();
-      sorry(why);
+      typed.current = false; setThinking(false);
+      // The words are still in the box, so the visitor can send them again: the game waits, as it does while they type.
+      if (inBox && why !== "off") { typing(); setUnsent(reason(why)); return; }
+      moveOn(); sorry(why);
     } finally { clearTimeout(slow); }
   }
 
   /** A ready answer was tapped. */
   function pick(id: Id) { drop(); v.unlock(); if (id === o.praise) setDone(true); sayId(id); }
   function again() { setDone(false); setText(""); earlier.current = []; void go(o.first); }
-  /** The visitor is about to type, so the guide goes quiet. A moment without words, such as a tune, would take the text box away, so it waits. */
-  function typing() { const p = o.next[phaseNow.current]; if (!p || !o.says[p] || !moveOn(true)) v.stop(); }
+  /** The visitor is about to type, so the guide goes quiet. A moment without words, such as a tune, would take the text box away, so it waits. So does a question that is still being answered. */
+  function typing() { if (typed.current) return v.stop(); const p = o.next[phaseNow.current]; if (!p || !o.says[p] || !moveOn(true)) v.stop(); }
+
+  /** The words in the box. They may start typing in a box that was already open, while the guide talks. The end of that line must not carry the game away either. */
+  function setText(t: string) { setTextState(t); setUnsent(""); if (t.trim() && v.state === "speaking") typing(); }
 
   useEffect(() => () => { asking.current?.abort(); clearTimeout(settle.current); }, []);
   // The tap on the map already started the visit. A page opened from a link has had no tap yet, so the browser would block the voice.
@@ -173,7 +188,7 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
 
   const status = v.state === "hearing" ? "hearing" as const : thinking || v.state === "thinking" ? "thinking" as const : null;
   return {
-    place: o.place, phase, phaseNow, line, note, status, solved, settling, offer, text, setText, voice: v,
+    place: o.place, phase, phaseNow, line, note, status, solved, settling, offer, text, setText, unsent, voice: v,
     speaker: !status && !note && v.state === "speaking" && line ? line.who : null,
     off,
     /** A clap, a beat or a whisper works now. The browser hears those itself. */

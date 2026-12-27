@@ -1,5 +1,5 @@
 "use client";
-// The music game: touch it, copy a short pattern by voice or by hand, find out why, then play freely.
+// The music game: touch it, copy a short pattern by voice or by hand, then play freely.
 // It is the same for every instrument. The instrument itself is data (lib/music/instruments.ts) and a picture.
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { matches, type Instrument } from "@/lib/music/instruments";
@@ -30,10 +30,9 @@ export default function Game({ kit, facts, mapUrl, world, mock, instrument, Pict
   const ring = useRef<ReturnType<typeof setTimeout>>(undefined), left = useRef<ReturnType<typeof setTimeout>>(undefined), ready = useRef(false);
 
   const visit = useVisit({
-    place: id, kit, first: "arrive" as Phase, asks: "ask", praise: "yes",
-    says: { arrive: "arrive", job: "job", wrong: "wrong", win: "win", ask: "ask", free: "free" },
-    next: { job: "show", wrong: "show", win: "ask" },
-    stage: { win: "after", free: "after" },
+    place: id, kit, first: "arrive" as Phase,
+    says: { arrive: "arrive", job: "job", wrong: "wrong", win: "win", free: "free" },
+    next: { job: "show", wrong: "show", win: "free" },
     want: (p) => (sounding || p === "show" || p === "answer" || p === "free" ? "nothing" : "talk"),
     onWords: (words): boolean => onWords(words),
   });
@@ -64,7 +63,7 @@ export default function Game({ kit, facts, mapUrl, world, mock, instrument, Pict
     const good = matches(said.current.notes, pattern, said.current.spoken, missed.current);
     if (good) { missed.current = 0; void go("win"); } else { missed.current++; void go("wrong"); }
   }
-  /** Only while the guide waits for the pattern. At the question, "na" is not an answer for the drums. */
+  /** Only while the guide waits for the pattern. */
   function onWords(words: string) {
     const p = visit.phaseNow.current, mine = p === "job" || p === "turn" ? read(words) : null;
     if (!mine) return false;
@@ -78,7 +77,7 @@ export default function Game({ kit, facts, mapUrl, world, mock, instrument, Pict
   useEffect(() => { latest.current = { sound, judge, go, act, touch, fresh, visit }; });
   useEffect(() => { prepare(instrument); }, [instrument]);
   useEffect(() => {
-    if (phase === "turn" || phase === "ask" || phase === "job") latest.current.fresh();
+    if (phase === "turn" || phase === "job") latest.current.fresh();
     if (phase === "win") {
       // Everything at once, twice.
       const all = [0, 260].map((ms) => setTimeout(() => Object.values(notes).forEach((p) => latest.current.sound(p)), ms));
@@ -140,12 +139,7 @@ export default function Game({ kit, facts, mapUrl, world, mock, instrument, Pict
           {Object.entries(notes).map(([n, part]) => <button key={n} className="mg-key" data-note={n} onPointerDown={(e) => { if (e.button === 0) touch(part); }} onClick={(e) => { if (e.detail === 0) touch(part); }}>{names[n]}</button>)}
           <button onClick={() => { fresh(); act("show"); }}>{ui.repeat}</button>
         </>}
-        {visit.asksNow && <>
-          <button onClick={() => visit.pick("hint")}>{ui.louder}</button>
-          <button onClick={() => visit.pick("yes")}>{ui.remember}</button>
-          <button onClick={() => visit.pick("hint")}>{ui.rest}</button>
-        </>}
-        {phase === "ask" && visit.solved && <Nudge on={visit.yourTurn}><button className="go" onClick={() => go("free")}>{ui.carry}</button></Nudge>}
+        {phase === "win" && <button className="go" onClick={() => go("free")}>{ui.carry}</button>}
         {phase === "free" && <button className="go" onClick={() => go("done")}>{ui.enough}</button>}
       </>} />
   );
