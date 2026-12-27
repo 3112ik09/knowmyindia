@@ -15,7 +15,7 @@ You never only read. You clap, whisper, dance and play, and India answers.
 | [<img src="docs/video/poster-day2.jpg" width="240" alt="The three painted doors"><br>Day 2 update](docs/video/know-my-india-day2.mp4), 56 seconds | The three doors, the monuments, the languages, Garba and the Tabla |
 | [<img src="docs/video/poster.jpg" width="240" alt="Golconda in Hindi"><br>First video](docs/video/know-my-india.mp4), 55 seconds | The monuments, with the older first screen |
 
-**Not on the live site yet:** Garba, the Tabla and the Taj Mahal. The new videos show parts of them. To try them, [run the app yourself](#run-it).
+**Not on the live site yet:** the three doors, Garba, the Tabla and the Taj Mahal. The new videos show parts of them. To try them, [run the app yourself](#run-it).
 
 ![The welcome page: the sun rises behind six monuments, with one button, Pick a guide](docs/screens/welcome-desktop.png)
 
