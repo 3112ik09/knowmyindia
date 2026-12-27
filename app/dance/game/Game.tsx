@@ -80,7 +80,8 @@ export default function Game({ dance, Stage, opened }: { dance: Dance; Stage: Co
   useEffect(() => {
     const g = play.current, going: ReturnType<typeof setTimeout>[] = [];
     const wait = (ms: number, what: () => void) => { going.push(setTimeout(what, Math.max(0, ms))); };
-    g.over = false; setLate(false); setStuck(false);
+    if (phase !== "turn") g.over = false;
+    setLate(false); setStuck(false);
     if (phase === "watch") {
       const { at, turn } = example(dance.beats, dance.rounds[g.round] ?? dance.rounds[0]), heard = drum.delay;
       setLit(0); cues.waiting = false;
@@ -89,12 +90,13 @@ export default function Game({ dance, Stage, opened }: { dance: Dance; Stage: Co
         wait(ms + heard, () => { setLit(i + 1); cues.beat(now(), "drum"); });
       });
       beats.deafUntil(now() + at.at(-1)! + heard + 230);
-      wait(turn + heard, () => void latest.current.go("turn"));
+      // Cleared here and not after the change, because the first clap may come at the very same moment.
+      wait(turn + heard, () => { Object.assign(g, { times: [], over: false, began: now() }); setLit(0); void latest.current.go("turn"); });
       return () => { going.forEach(clearTimeout); drum.quiet(); };
     }
     if (phase === "turn" || phase === "leading") {
-      if (phase === "turn") setLit(0);
-      g.times = []; g.began = now(); g.stumbled = -1;
+      if (phase === "leading") { g.times = []; g.began = now(); }
+      g.stumbled = -1;
       const look = setInterval(() => {
         const t = now(), last = g.times.at(-1), since = t - (last ?? g.began), n = g.times.length;
         if (phase === "leading") {
