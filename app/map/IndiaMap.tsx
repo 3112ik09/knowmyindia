@@ -40,7 +40,7 @@ export default function IndiaMap({ kit, mock, resting, places, children }: { kit
   const settle = useRef(0);
   const timer = useRef(0), asking = useRef<AbortController | null>(null), offeredNow = useRef<string | null>(null);
 
-  const sorry = (why: "silent" | Why) => { if (why === "off") setOff(true); else setNote(why === "silent" ? t.noHear : why === "busy" ? t.resting : t.broken); };
+  const sorry = (why: "silent" | Why) => { if (why === "off") setOff(true); setNote(why === "silent" ? t.noHear : why === "failed" ? t.broken : t.resting); };
 
   const v = useVoice({
     place: "map", language, off, want: going || off ? "nothing" : "talk",
@@ -149,7 +149,7 @@ export default function IndiaMap({ kit, mock, resting, places, children }: { kit
         <svg viewBox="-34 -122 82 124" aria-hidden="true"><Figure who={guide.theme} pose={offered ? "show" : "rest"} talking={talking} /></svg>
         <div>
           <p className="mm-words" aria-live="polite">{v.state === "hearing" ? t.hearing : thinking || (going && heard) ? `“${heard}”` : v.state === "thinking" ? t.thinking : note || line?.text}</p>
-          {off ? <p className="mm-refused" role="status">{t.resting}</p> : v.mic === "refused" && <p className="mm-refused">{words.map.micNo}</p>}
+          {!off && v.mic === "refused" && <p className="mm-refused">{words.map.micNo}</p>}
           <div className="mm-acts" data-settling={settling} onKeyDown={(e) => { if (e.repeat && e.key === "Enter") e.preventDefault(); }}>
             {offered && <><button className="go" onClick={() => travel(offered)}>{words.map.yes}</button><button onClick={() => { quiet(); next(); }}>{words.map.no}</button></>}
             {v.state === "hearing" ? <button className="mic on" onClick={v.finishSpeech}>{t.stopSpeak}</button>
@@ -160,7 +160,7 @@ export default function IndiaMap({ kit, mock, resting, places, children }: { kit
           </div>
         </div>
       </section>
-      <p className="mm-credit">{mock && <strong>{t.practice} </strong>}{words.map.credit}</p>
+      <p className="mm-credit">{off ? <strong>{t.resting} </strong> : mock && <strong>{t.practice} </strong>}{words.map.credit}</p>
     </main>
   );
 }
