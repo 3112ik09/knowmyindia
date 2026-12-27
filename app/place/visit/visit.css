@@ -2,7 +2,7 @@
 .play .stage { position: relative; overflow: hidden; background: var(--red) }
 .play header { position: absolute; left: max(4vw, 18px); top: 18px; max-width: min(46vw, 520px); pointer-events: none }
 .play h1 { font-size: clamp(33px, 6vw, 68px); line-height: 1.05; color: var(--salt) }
-.play:is(:lang(ta), :lang(te), :lang(kn), :lang(or), :lang(od)) h1 { font-weight: 700; line-height: 1.2 }
+.play:is(:lang(ta), :lang(te), :lang(kn), :lang(or), :lang(ml), :lang(bn), :lang(pa), :lang(gu)) h1 { font-weight: 700; line-height: 1.2 }
 .play header p { margin: 6px 0 0; font-weight: 700; font-size: 19px; color: #fff }
 .play .tools { position: absolute; right: max(3vw, 14px); top: 16px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px }
 /* the box is wider than its buttons, and what lies under it, such as the sun at Konark, must stay in reach */
@@ -14,7 +14,7 @@
 .play .talk { background: var(--salt); color: var(--ink); border-top: 8px double var(--ink); padding: 16px max(4vw, 18px) 14px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px 36px; align-items: center }
 .play .who { margin: 0; font-weight: 700; color: var(--deep) }
 /* Telugu puts parts of a letter far below the line. */
-.play:is(:lang(te), :lang(kn)) .who { line-height: 1.95 } .play:is(:lang(te), :lang(kn)) .note { line-height: 1.7 } .play:is(:lang(te), :lang(kn)) .line { line-height: 1.46 }
+.play:is(:lang(te), :lang(kn)) .who { line-height: 1.95 } .play:is(:lang(te), :lang(kn)) .note { line-height: 1.7 } .play:is(:lang(te), :lang(kn), :lang(ml), :lang(or), :lang(bn), :lang(pa)) .line { line-height: 1.46 } .play:is(:lang(ml), :lang(or), :lang(bn), :lang(pa)) .who { line-height: 1.7 }
 .play .line { margin: 0; font-size: clamp(19px, 2vw, 24px); line-height: 1.38; min-height: 2.8em }
 .play .acts { display: flex; flex-wrap: wrap; gap: 10px }
 .play .go { background: var(--go); color: #fff; font-size: 21px; padding: 8px 28px }
@@ -38,6 +38,8 @@
 .play .real svg { width: .75em; height: .75em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
 .play .stamp { margin: 0; width: 132px; height: 132px; display: grid; place-content: center; text-align: center; border: 6px double var(--deep); border-radius: 50%; color: var(--deep); font-weight: 700; font-size: 20px; line-height: 1.2; transform: rotate(-9deg) }
 .play .stamp span { width: min-content }
+/* many short words: two on a line, or they would run out of the ring */
+.play:is(:lang(pa), :lang(gu), :lang(or), :lang(bn), :lang(mr)) .stamp span { min-width: 3.900em }
 /* what happened after Share, where the browser has no share sheet. It never makes its column wider. */
 .play .told { order: 1; flex-basis: 100%; width: 0; min-width: 100%; margin: 0; font-size: 16px; font-weight: 700; overflow-wrap: anywhere } .play .told:empty { position: absolute }
 .play .sketch { position: absolute; width: 0; height: 0; overflow: hidden } .play .sketch svg { overflow: visible }
@@ -47,10 +49,16 @@
   .play:not(.p-waiting) header { top: 14px; max-width: 44vw } .play:not(.p-waiting) h1, .play[data-theme]:not(.p-waiting) h1 { font-size: 24px; line-height: 1.1 } .play:not(.p-waiting) header p { display: none }
   .play:lang(en):not(.p-waiting) h1 { font-size: 21.5px }
   .play:lang(kn):not(.p-waiting) header { max-width: 40vw } .play:lang(kn):not(.p-waiting) h1 { font-size: 19.5px; line-height: 1.25 }
+  .play:is(:lang(bn), :lang(gu), :lang(pa), :lang(or)):not(.p-waiting) h1 { font-size: 21px; line-height: 1.25 }
+  /* Malayalam words are long. */
+  .play.p-waiting:lang(ml) h1 { font-size: 27px } .play:lang(ml):not(.p-waiting) h1 { font-size: 18px; line-height: 1.25 } .play:lang(ml) .line { font-size: 17.5px } .play:lang(ml) .acts button:not(.go), .play:lang(ml) .end .acts .go { font-size: 16px; padding-inline: 12px } .play:lang(ml) .mic { padding-inline: 14px }
   /* Tamil words are long. */
   .play.p-waiting:lang(ta) h1 { font-size: 26px }
   .play:lang(ta):not(.p-waiting) h1 { font-size: 20px; line-height: 1.2 } .play:lang(ta) .line { font-size: 17.5px } .play:lang(ta) .acts button:not(.go), .play:lang(ta) .end .acts .go { font-size: 16px; padding-inline: 12px } .play:lang(ta) .mic { padding-inline: 18px }
   .play .tools { max-width: 212px; top: 10px; right: 10px }
+  .play.play:lang(ml):not(.p-waiting) .tools :is(a, button) { padding-inline: 7px }
+  /* short button words would all fit in one row, over the title */
+  .play:is(:lang(or), :lang(pa)):not(.p-waiting) .tools { max-width: calc(56vw - 34px) }
   .play .tools button, .play .tools a { font-size: 15px; padding: 4px 10px }
   .play .start button { flex: 1 1 100%; min-height: 50px; font-size: 19px; padding: 6px 14px; display: flex; gap: 12px; align-items: center; text-align: left }
   .play .talk { grid-template-columns: minmax(0, 1fr); padding-top: 12px }
@@ -66,7 +74,7 @@
 .play[data-theme] h1 { font-size: clamp(33px, 4vw, 52px) } .play[data-theme] header { width: fit-content; padding: 4px 14px 8px; border-radius: 8px; background: var(--ink) }
 .play .acts button span[aria-hidden] { white-space: pre }
 /* small phones: a Kannada title needs the room, so the guide button goes on its own row */
-@media (max-width: 380px) { .play:lang(kn) .tools { max-width: 160px } }
+@media (max-width: 380px) { .play:lang(kn) .tools { max-width: 160px } .play:is(:lang(mr), :lang(bn)):not(.p-waiting) header { max-width: 32vw } .play[data-theme]:is(:lang(mr), :lang(bn)):not(.p-waiting) h1 { font-size: 19px; line-height: 1.25 } }
 
 /* Nudge: the main button when it is the visitor's turn */
 .nudge { position: relative; display: inline-flex; max-width: 100%; border-radius: 8px }

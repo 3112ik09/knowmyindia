@@ -2,7 +2,7 @@
 // The first page: the welcome, and then the guides. Tap a guide. They step forward, join their hands, bow, and say hello.
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import type { LineOf } from "@/lib/content";
 import type { Language } from "@/lib/languages";
 import { useVoice } from "@/lib/voice/useVoice";
@@ -54,6 +54,12 @@ export default function Start({ cards, ready, first, place, welcome }: { cards: 
     home.current?.querySelector<HTMLElement>(view === "welcome" ? ".wl-pick" : ".st .go, .st-cards")?.focus({ preventScroll: true });
     if (view === "welcome") { stop(); v.stop(); setPose("rest"); }
   }, [view, made.moved]); // eslint-disable-line react-hooks/exhaustive-deps
+  // With many guides the small row scrolls sideways, so the chosen one is brought into view.
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = row.current, card = box?.querySelector("[aria-pressed=true]");
+    if (box && card) { const a = card.getBoundingClientRect(), b = box.getBoundingClientRect(); box.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; }
+  }, [chosen]);
 
   /** The view moves on this page. Without JavaScript the link opens the same address. */
   function toGuides(e: MouseEvent) {
@@ -76,7 +82,7 @@ export default function Start({ cards, ready, first, place, welcome }: { cards: 
   return (
     <main ref={home} className="home framed" data-view={view} data-moved={made.moved} data-theme={view === "guides" ? chosen?.theme : undefined}>
       {made.welcome && welcome && <Welcome words={cards.map((c) => ({ tag: c.tag, line: c.start.line, pick: c.start.pick }))} names={welcome} first={first} title={cards.find((c) => c.tag === "en")!.title} on={view === "welcome"} muted={v.muted} href={GUIDES} onPick={toGuides} />}
-      {made.guides && <div className="st" data-chosen={!!chosen} data-settling={settling} data-on={view === "guides"} inert={view !== "guides"} lang={chosen?.tag}>
+      {made.guides && <div className="st" data-many={cards.length > 5} data-chosen={!!chosen} data-settling={settling} data-on={view === "guides"} inert={view !== "guides"} lang={chosen?.tag}>
       {chosen && (
         <section className="st-stage">
           <h1>{chosen.title}</h1>
@@ -96,10 +102,10 @@ export default function Start({ cards, ready, first, place, welcome }: { cards: 
         <h1 lang="en">{cards.find((c) => c.tag === "en")!.title}</h1>
       </>}
       {/* Nobody has chosen a language yet, so the name of this group is said in all of them. */}
-      <div className="st-cards" role="group" tabIndex={-1} aria-label={chosen ? chosen.start.choose : cards.map((c) => c.start.choose).join(". ")}>
-        {cards.map((c) => (
+      <div ref={row} className="st-cards" role="group" tabIndex={-1} aria-label={chosen ? chosen.start.choose : cards.map((c) => c.start.choose).join(". ")}>
+        {cards.map((c, i) => (
           <button key={c.tag} lang={c.tag} data-theme={c.theme} aria-pressed={c === chosen} aria-label={`${c.own}, ${c.name}`} onClick={() => choose(c)}>
-            <svg viewBox="-46 -128 92 134" aria-hidden="true"><path d="M-40 6V-78Q-40-124 0-124Q40-124 40-78V6z" fill="var(--ground)" stroke="#34102f" strokeWidth="3" /><g className="st-walk"><Figure who={c.theme} pose={!chosen && c === now ? "wave" : "rest"} /></g></svg>
+            <svg viewBox="-46 -128 92 134" aria-hidden="true"><path d="M-40 6V-78Q-40-124 0-124Q40-124 40-78V6z" fill="var(--ground)" stroke="#34102f" strokeWidth="3" /><g className="st-walk" style={{ "--n": i } as CSSProperties}><Figure who={c.theme} pose={!chosen && c === now ? "wave" : "rest"} /></g></svg>
             <span>{c.own}</span>
           </button>
         ))}

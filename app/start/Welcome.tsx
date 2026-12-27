@@ -61,12 +61,16 @@ function Boat() {
   );
 }
 
-export default function Welcome({ words, names, first, title, on, muted, href, onPick }: {
+/** So many languages take turns, the browser's own among them. More would take too long to come round. */
+const TURNS = 5;
+
+export default function Welcome({ words: open, names, first, title, on, muted, href, onPick }: {
   words: Words[]; /** The six places, in the browser's language. */ names: Record<string, string>; first: string; title: string;
   /** This is what the visitor sees now. */ on: boolean; muted: boolean; href: string; onPick: (e: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const [beat, setBeat] = useState(0);
-  const now = words[(Math.max(0, words.findIndex((w) => w.tag === first)) + Math.max(0, beat - 1)) % words.length].tag;
+  const at = Math.max(0, open.findIndex((w) => w.tag === first)), words = Array.from({ length: Math.min(TURNS, open.length) }, (_, i) => open[(at + i) % open.length]);
+  const now = words[Math.max(0, beat - 1) % words.length].tag;
   const [playing, setPlaying] = useState<Record<string, number>>({});
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   useEffect(() => { const all = timers.current; return () => Object.values(all).forEach(clearTimeout); }, []);
@@ -82,7 +86,7 @@ export default function Welcome({ words, names, first, title, on, muted, href, o
     setPlaying((p) => ({ ...p, [id]: 1 }));
     timers.current[id] = setTimeout(() => setPlaying((p) => ({ ...p, [id]: 0 })), PLAY);
   }
-  /** All five lie on top of each other, so the longest always has room. Only the browser's own language is read out, and only once. */
+  /** They all lie on top of each other, so the longest always has room. Only the browser's own language is read out, and only once. */
   const all = (k: "line" | "pick") => words.map((w) => <span key={w.tag} lang={w.tag} data-now={w.tag === now} aria-hidden={w.tag !== first}>{w[k]}</span>);
 
   return (

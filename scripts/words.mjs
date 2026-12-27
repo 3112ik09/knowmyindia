@@ -4,7 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import env from "@next/env";
 import { GUIDES } from "../lib/guides.ts";
 import { translate } from "../lib/sarvam.ts";
-env.loadEnvConfig(process.cwd(), true, { info() {}, error: console.error });
+env.loadEnvConfig(process.env.KMI_ROOT ?? process.cwd(), true, { info() {}, error: console.error });
 
 const tag = process.argv[2], found = Object.entries(GUIDES).find(([, g]) => g.tag === tag);
 if (!found || tag === "en") { console.error("Which language? For example: node scripts/words.mjs hi"); process.exit(1); }

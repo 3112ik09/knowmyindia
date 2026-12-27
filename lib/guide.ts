@@ -4,6 +4,7 @@ import { guideOf, type Place } from "./places";
 import { CONTENT, type Heard, type StoryId } from "./content";
 import { GUIDES } from "./guides";
 import { LANGUAGES, type Language } from "./languages";
+import { each, more } from "./talk";
 import { MAX_LINE, type SignedLine } from "./story";
 
 /** "before": the visitor has not made it work yet. "read": they have, and are reading what it shows. "after": they may be explaining why. */
@@ -74,7 +75,7 @@ For "partly" and "no", "say" has two parts: a few words about their idea, then o
 For "I don't know", give one small hint. For a question, answer it from the facts, then return to yours.`;
 
 /** Tamil, Telugu and Kannada words are long, so fewer of them fit in MAX_LINE. Without this the question at the end is cut off. */
-const LONG_WORDS = new Set<Language>(["ta-IN", "te-IN", "kn-IN"]);
+const LONG_WORDS = new Set<Language>(["ta-IN", "te-IN", "kn-IN", "ml-IN"]);
 /** `spoke`: another language that the visitor just used. */
 export function instructions(place: Place, language: Language, stage: Stage, spoke?: Language) {
   const me = guideOf(language)!;
@@ -107,7 +108,7 @@ export function shorten(say: string, max = MAX_LINE) {
     kept += s;
   }
   if (kept.trim()) return kept.trim();
-  const end = /[\u0900-\u097F\u0B00-\u0B7F]/.test(text) ? "।" : ".";
+  const end = /[\u0900-\u09FF\u0A00-\u0A7F\u0B00-\u0B7F]/.test(text) ? "।" : ".";
   let cut = "";
   for (const { segment } of new Intl.Segmenter().segment(text)) { // whole letters, so vowel signs are not cut off
     if (cut.length + segment.length > max - end.length) break;
@@ -118,7 +119,7 @@ export function shorten(say: string, max = MAX_LINE) {
 }
 
 /** For these, any letter of another language is wrong. */
-const OWN: Partial<Record<Language, RegExp>> = { "ta-IN": /[\u0B80-\u0BFF]+/g, "te-IN": /[\u0C00-\u0C7F]+/g, "kn-IN": /[\u0C80-\u0CFF]+/g };
+const OWN: Partial<Record<Language, RegExp>> = { "ta-IN": /[\u0B80-\u0BFF]+/g, "te-IN": /[\u0C00-\u0C7F]+/g, "kn-IN": /[\u0C80-\u0CFF]+/g, "ml-IN": /[\u0D00-\u0D7F]+/g, "bn-IN": /[\u0980-\u09FF\u0964]+/g, "gu-IN": /[\u0A80-\u0AFF]+/g, "pa-IN": /[\u0A00-\u0A7F\u0964]+/g, "od-IN": /[\u0B00-\u0B7F\u0964]+/g };
 /** Did the guide answer in their own letters? A Hindi guide may use a few English words, and an English guide no Hindi ones. */
 export function ownLetters(say: string, language: Language) {
   const script = OWN[language];
@@ -126,7 +127,7 @@ export function ownLetters(say: string, language: Language) {
   const latin = (say.match(/[A-Za-z]/g) ?? []).length, other = (say.match(/[\u0900-\u0DFF]/g) ?? []).length;
   return language === "en-IN" ? other === 0 : latin <= other / 3;
 }
-const mentions = (text: string, words: string[]) => words.some((w) => text.toLowerCase().includes(w));
+const mentions = (text: string, words: string[]) => words.some((w) => text.normalize("NFC").toLowerCase().includes(w.normalize("NFC")));
 /** Settles a reply where naming a thing is not enough. `heard` has the telling words, from content/.
  *  "yes" needs the reason itself. A hint that gives the reason away is replaced by a ready line: "close" if they named the thing, otherwise "hint". */
 export function settle(reply: Reply, said: string, earlier: string[], heard: Heard): { understood: Reply["understood"]; ready: "yes" | "close" | "hint" | null } {
@@ -149,7 +150,7 @@ export function settleTwo(reply: Reply): { understood: Reply["understood"]; read
 }
 
 /** Words that send the visitor on, such as "now look at the walls". In English they only do that at the start of a sentence. */
-const SENDS_ON = new Set("देखो बताओ सोचो सुनो करो बोलो जाओ చూడు చెప్పు ఆలోచించు విను చెయ్యి చేయి వెళ్లు பாருங்க சொல்லுங்க யோசிங்க கேளுங்க பண்ணுங்க போங்க ನೋಡು ಹೇಳು ಯೋಚಿಸು ಕೇಳು ಮಾಡು ಹೋಗು ತಟ್ಟು".normalize("NFC").split(" "));
+const SENDS_ON = new Set(`देखो बताओ सोचो सुनो करो बोलो जाओ చూడు చెప్పు ఆలోచించు విను చెయ్యి చేయి వెళ్లు பாருங்க சொல்லுங்க யோசிங்க கேளுங்க பண்ணுங்க போங்க ನೋಡು ಹೇಳು ಯೋಚಿಸು ಕೇಳು ಮಾಡು ಹೋಗು ತಟ್ಟು${more("sendsOn")}`.normalize("NFC").split(" "));
 export const sendsOn = (sentence: string) => /\?\s*$/.test(sentence) || /^\W*(and |but |so )?(now,? )?(look|tell|think|try|see|go|listen|imagine|can you)\b/i.test(sentence) || (sentence.normalize("NFC").match(/[\p{L}\p{M}]+/gu) ?? []).some((w) => SENDS_ON.has(w));
 /** After a right answer the lesson is over, so a question or a new task at the end is dropped if anything else was said. */
 function finished(say: string) {
@@ -158,7 +159,7 @@ function finished(say: string) {
   return all.join("").trim();
 }
 
-const WHAT_ELSE: Partial<Record<Language, string>> = { "en-IN": "What else did we need?", "hi-IN": "और क्या चाहिए था?", "ta-IN": "நமக்கு வேற என்ன வேணும்?", "te-IN": "మనకి ఇంకేం కావాలి?", "kn-IN": "ನಮಗೆ ಇನ್ನೇನು ಬೇಕು?" };
+const WHAT_ELSE: Partial<Record<Language, string>> = { "en-IN": "What else did we need?", "hi-IN": "और क्या चाहिए था?", "ta-IN": "நமக்கு வேற என்ன வேணும்?", "te-IN": "మనకి ఇంకేం కావాలి?", "kn-IN": "ನಮಗೆ ಇನ್ನೇನು ಬೇಕು?", ...each((t) => t.whatElse) };
 /** Checks the model's reply, shortens it, and drops fact ids that do not exist. */
 export function readReply(text: string, place: Place, stage: Stage = "after", language: Language = "en-IN"): Reply {
   const r = Reply.parse(JSON.parse(text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "")));
@@ -186,7 +187,7 @@ type Practice = {
 const PRACTICE: Record<string, Practice> = {
   golconda: {
     heard: "The dome keeps the sound together",
-    right: /\b(dom(e|es|ed)|curv\w*|bounc\w*|echo\w*|reflect\w*|arch(es|ed)?|vault\w*|gumba[dz]|gummatam|vampu)\b|गु[ंम]्?ब[दज]|डोम|मेहराब|गोल पत्थर|गोलाई|घुमाव|मुड़ा|గుమ్మట|గోపుర|వంపు|వంగిన|డోమ్|ప్రతిధ్వ|குவிமாட|கும்மட்ட|கோபுர|டோம்|வளைவ|வளைந்|வளைஞ்|எதிரொலி|ಗುಮ್ಮಟ|ಗೋಡೆ|ಡೋಮ್|ಕಮಾನು|ವಾಪಸ್|ಕಲ್ಲಿಗೆ|ತಿರುಗಿ\s?ಬ|ಪ್ರತಿಧ್ವ|ଗମ୍ବୁଜ|ଛାଇ/i,
+    right: /\b(dom(e|es|ed)|curv\w*|bounc\w*|echo\w*|reflect\w*|arch(es|ed)?|vault\w*|gumba[dz]|gummatam|vampu)\b|गु[ंम]्?ब[दज]|डोम|मेहराब|गोल पत्थर|गोलाई|घुमाव|मुड़ा|గుమ్మట|గోపుర|వంపు|వంగిన|డోమ్|ప్రతిధ్వ|குவிமாட|கும்மட்ட|கோபுர|டோம்|வளைவ|வளைந்|வளைஞ்|எதிரொலி|ಗುಮ್ಮಟ|ಗೋಡೆ|ಡೋಮ್|ಕಮಾನು|ವಾಪಸ್|ಕಲ್ಲಿಗೆ|ತಿರುಗಿ\s?ಬ|ಪ್ರತಿಧ್ವ|ଗମ୍ବୁଜ/i,
     fact: "clap",
     says: {
       "en-IN": { yes: "Yes, that is it! The sound bounces off the stone and stays together.", no: "Hmm, I see why you say that. But what was all around us there?" },
@@ -199,7 +200,7 @@ const PRACTICE: Record<string, Practice> = {
   "gol-gumbaz": {
     heard: "The sound runs along the curved wall",
     // "Gol" means round, but the name of the place must not count as an answer.
-    right: /^(?!.*(pipe|पाइप|குழாய்|పైపు|ಪೈಪ್|ಕೊಳವೆ)).*(\b(walls?|curv\w*|round|circ(le|ular)|(runs?|travels?|goes|slides?|moves?) (along|around)|deewa?ar|diwar|gode|goda)\b|दीवार|गोल(?!\s*गु)|गोलाई|घुमाव|घूम|मुड़|ಗೋಡೆ|ಬಾಗಿ|ವಕ್ರ|ದುಂಡ|ವೃತ್ತ|କାନ୍ଥ|ଗୋଲ(?!\s*ଗୁ)|ବଙ୍କା|గోడ|వంపు|వంగిన|గుండ్ర|சுவர|சுவர்|சுவரு|சுவரி|சுவத்|செவுரு|செவுத்|வளைவ|வளைந்|வளைஞ்|வட்ட|உருண்ட)/i,
+    right: /^(?!.*(pipe|पाइप|पाईप|नळी|ପାଇପ|குழாய்|పైపు|ಪೈಪ್|ಕೊಳವೆ)).*(\b(walls?|curv\w*|round|circ(le|ular)|(runs?|travels?|goes|slides?|moves?) (along|around)|deewa?ar|diwar|gode|goda)\b|दीवार|गोल(?!\s*(गु|घु))|गोलाई|घुमाव|घूम|मुड़|ಗೋಡೆ|ಬಾಗಿ|ವಕ್ರ|ದುಂಡ|ವೃತ್ತ|କାନ୍ଥ|ଗୋଲ(?!\s*ଗ)|ବଙ୍କା|గోడ|వంపు|వంగిన|గుండ్ర|சுவர|சுவர்|சுவரு|சுவரி|சுவத்|செவுரு|செவுத்|வளைவ|வளைந்|வளைஞ்|வட்ட|உருண்ட)/i,
     fact: "gallery",
     says: {
       "en-IN": { yes: "Yes, that is it! The whisper runs along the curved wall.", no: "Hmm, I see why you say that. But look, what shape is the wall?" },
@@ -211,12 +212,11 @@ const PRACTICE: Record<string, Practice> = {
   },
   konark: {
     heard: "The sun moves, so the shadow moves too",
-    right: /\b(sun(light|shine)?(?! temple)|mov(e|es|ed|ing)|shadows?|sura[jy]|chh?aya|parchh?ai|neralu|needa)\b|सूरज|सूर्य(?!\s*मं)|छाया|छाँव|परछा|खिसक|ಸೂರ್ಯ(?!\s*ದೇ)|ನೆರಳು|ಚಲಿಸ|ಸರಿಯು|ಸರಿದ|ସୂର୍ଯ୍ୟ(?!\s*ମ)|ଛାଇ|ଛାୟା|ଘୁଞ୍ଚ|సూర్య(?!\s*(దే|ఆ|మం)|ాల)|నీడ|కదు|కదిల|சூரியன(?!ார்|்?\s*கோ)|நிழல|நெழல|நகர|நகரு/i,
+    right: /\b(sun(light|shine)?(?! temple)|mov(e|es|ed|ing)|shadows?|sura[jy]|chh?aya|parchh?ai|neralu|needa)\b|सूरज|सूर्य(?!(ाच\S*)?\s*मं)|छाया|छाँव|परछा|खिसक|ಸೂರ್ಯ(?!\s*ದೇ)|ನೆರಳು|ಚಲಿಸ|ಸರಿಯು|ಸರಿದ|ସୂର୍ଯ୍ୟ(?!\s*ମ)|ଛାଇ|ଛାୟା|ଘୁଞ୍ଚ|సూర్య(?!\s*(దే|ఆ|మం)|ాల)|నీడ|కదు|కదిల|சூரியன(?!ார்|்?\s*கோ)|நிழல|நெழல|நகர|நகரு/i,
     fact: "shadow",
     says: {
       "en-IN": { yes: "Yes, that is it! The sun moves, so the shadow moves on the wheel.", no: "Hmm, I see why you say that. But what moves across the sky all day?" },
       "hi-IN": { yes: "हाँ, यही बात है! सूरज चलता है, तो पहिये पर छाया भी चलती है।", no: "अच्छा, ऐसा लगता है? पर सोचो, दिन भर आसमान में क्या चलता है?" },
-      "od-IN": { yes: "ହଁ, ସେଇଆ! ସୂର୍ଯ୍ୟ ଘୁଞ୍ଚିଲେ ଚକ ଉପରେ ଛାଇ ବି ଘୁଞ୍ଚେ।", no: "ସେମିତି ଲାଗିଲା? କିନ୍ତୁ ଭାବ, ଦିନସାରା ଆକାଶରେ କ'ଣ ଚାଲେ?" },
       "ta-IN": { yes: "ஆமாங்க, அதேதான்! சூரியன் நகருது, அதனால சக்கரத்து மேல நிழலும் நகருது.", no: "அப்படி தோணுதா? ஆனா யோசிச்சுப் பாருங்க, நாள் முழுக்க வானத்துல என்ன நகருது?" },
       "te-IN": { yes: "అవును, అదే! సూర్యుడు కదిలితే, చక్రం మీద నీడ కూడా కదులుతుంది.", no: "అలా అనిపించిందా? కానీ ఆలోచించు, రోజంతా ఆకాశంలో ఏం కదులుతుంది?" },
       "kn-IN": { yes: "ಹೌದು, ಅದೇ! ಸೂರ್ಯ ಚಲಿಸಿದರೆ ಚಕ್ರದ ಮೇಲಿನ ನೆರಳೂ ಚಲಿಸುತ್ತೆ.", no: "ಹಾಗನಿಸಿತಾ? ಆದರೆ ಯೋಚಿಸು, ದಿನವಿಡೀ ಆಕಾಶದಲ್ಲಿ ಏನು ಚಲಿಸುತ್ತೆ?" },
@@ -224,7 +224,6 @@ const PRACTICE: Record<string, Practice> = {
     read: {
       "en-IN": "Good question! But first, look at the shadow. What time is it?",
       "hi-IN": "अच्छा सवाल! पर पहले छाया देखो। कितने बजे हैं?",
-      "od-IN": "ଭଲ ପ୍ରଶ୍ନ! କିନ୍ତୁ ଆଗେ ଛାଇକୁ ଦେଖ। କେତେ ବାଜିଛି?",
       "ta-IN": "நல்ல கேள்வி! ஆனா முதல்ல நிழலைப் பாருங்க. இப்ப மணி என்ன?",
       "te-IN": "మంచి ప్రశ్న! కానీ ముందు నీడ చూడు. ఇప్పుడు టైం ఎంత?",
       "kn-IN": "ಒಳ್ಳೆ ಪ್ರಶ್ನೆ! ಆದರೆ ಮೊದಲು ನೆರಳು ನೋಡು. ಈಗ ಸಮಯ ಎಷ್ಟು?",
@@ -237,7 +236,6 @@ const PRACTICE: Record<string, Practice> = {
     says: {
       "en-IN": { yes: "Yes! Here, not knowing the way was the trap.", no: "Think of an enemy who comes here without a guide." },
       "hi-IN": { yes: "हाँ! रास्ता न जानना ही यहाँ का जाल था।", no: "सोचो, कोई दुश्मन बिना गाइड के यहाँ आए तो?" },
-      "mr-IN": { yes: "हो! इथे रस्ता माहीत नसणं हाच सापळा होता.", no: "इथे वाटाड्याशिवाय येणाऱ्या शत्रूचा विचार कर." },
       "ta-IN": { yes: "ஆமாங்க! வழி தெரியாததுதான் இங்க பொறி.", no: "வழிகாட்டி இல்லாம இங்க வர்ற ஒரு எதிரியை நினைச்சுப் பாருங்க." },
       "te-IN": { yes: "అవును! దారి తెలియకపోవడమే ఇక్కడ ఉచ్చు.", no: "గైడ్ లేకుండా ఇక్కడికి వచ్చే శత్రువు గురించి ఆలోచించు." },
       "kn-IN": { yes: "ಹೌದು! ದಾರಿ ಗೊತ್ತಿಲ್ಲದಿರುವುದೇ ಇಲ್ಲಿನ ಬಲೆ.", no: "ಗೈಡ್ ಇಲ್ಲದೆ ಇಲ್ಲಿಗೆ ಬರುವ ಶತ್ರುವಿನ ಬಗ್ಗೆ ಯೋಚಿಸು." },
@@ -245,7 +243,6 @@ const PRACTICE: Record<string, Practice> = {
     read: {
       "en-IN": "Good question! But first, tell me: left or right?",
       "hi-IN": "अच्छा सवाल! पर पहले बताओ, बाएँ या दाएँ?",
-      "mr-IN": "चांगला प्रश्न! पण आधी सांग, डावीकडे की उजवीकडे?",
       "ta-IN": "நல்ல கேள்வி! ஆனா முதல்ல சொல்லுங்க, இடதா வலதா?",
       "te-IN": "మంచి ప్రశ్న! కానీ ముందు చెప్పు, ఎడమ వైపా, కుడి వైపా?",
       "kn-IN": "ಒಳ್ಳೆ ಪ್ರಶ್ನೆ! ಆದರೆ ಮೊದಲು ಹೇಳು, ಎಡಕ್ಕಾ, ಬಲಕ್ಕಾ?",
@@ -296,15 +293,17 @@ const TRY_FIRST: Record<Language, string> = {
   "ta-IN": "நல்ல கேள்வி! முதல்ல செஞ்சு பாருங்க, உங்களுக்கே புரியும்.",
   "te-IN": "మంచి ప్రశ్న! ముందు చేసి చూడు, నీకే తెలుస్తుంది.",
   "kn-IN": "ಒಳ್ಳೆಯ ಪ್ರಶ್ನೆ! ಮೊದಲು ಮಾಡಿ ನೋಡು, ನಿನಗೇ ಗೊತ್ತಾಗುತ್ತೆ.",
-  "od-IN": "ଭଲ ପ୍ରଶ୍ନ! ଆଗେ କରି ଦେଖ।",
-  "mr-IN": "चांगला प्रश्न! आधी करून बघ, मग तुलाच समजेल.",
+  ...each((t) => t.tryFirst),
 };
+type Later = ReturnType<typeof each<unknown>>;
+const later = (l: Language, id: string) => each((t) => t.practice[id as keyof typeof t.practice])[l as keyof Later];
 export const practiceWords = (place: Place) => PRACTICE[place.id].heard;
 export function mockReply(place: Place, language: Language, text: string, stage: Stage): Reply {
-  if (stage !== "after") return { say: (stage === "read" && PRACTICE[place.id].read?.[language]) || TRY_FIRST[language], understood: "not_an_answer", facts: [] };
-  const p = PRACTICE[place.id], says = p.says[language]!; // a test checks that every place has every open language
+  if (stage !== "after") return { say: (stage === "read" && (PRACTICE[place.id].read?.[language] ?? later(language, place.id)?.read)) || TRY_FIRST[language], understood: "not_an_answer", facts: [] };
+  const p = PRACTICE[place.id], says = p.says[language] ?? later(language, place.id)!; // a test checks that every place has every open language
   // Some Indian letters can be written in two ways, so both sides use the same one.
-  return new RegExp(p.right.source.normalize("NFC"), "i").test(text.normalize("NFC")) ? { say: says.yes, understood: "yes", facts: [p.fact] } : { say: says.no, understood: "no", facts: [] };
+  const right = [p.right.source, ...Object.values(each((t) => t.practice[place.id as keyof typeof t.practice]?.right))].filter(Boolean).map((r) => `(?:${r})`).join("|");
+  return new RegExp(right.normalize("NFC"), "i").test(text.normalize("NFC")) ? { say: says.yes, understood: "yes", facts: [p.fact] } : { say: says.no, understood: "no", facts: [] };
 }
 
 // The speech route only speaks text that our own server wrote, so nobody can spend our credits on their own text.

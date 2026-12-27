@@ -30,6 +30,14 @@ The app opens on a sunrise over all six monuments. Tap one for a small surprise,
 | Kathir | Tamil |
 | Lakshmi | Telugu |
 | Kiran | Kannada |
+| Mukta | Marathi * |
+| Anik | Bengali * |
+| Hetal | Gujarati * |
+| Anoop | Malayalam * |
+| Jeet | Punjabi * |
+| Lipi | Odia * |
+
+These are the 11 languages that Sarvam's voices can speak. The six marked * are complete, but they stay closed on the public site until their words are approved. `npm run dev` shows them all.
 
 ![The map, where Asha suggests a place](docs/screens/map-desktop.png)
 
@@ -42,7 +50,7 @@ The app opens on a sunrise over all six monuments. Tap one for a small surprise,
 | Hawa Mahal | Open the windows: cool the room, but stay hidden |
 | Vitthala Temple, Hampi | Copy a tune on the stone columns |
 
-Every place is open with every guide. Everything also works by tapping, with no microphone and no sound.
+Every place works with every guide. Everything also works by tapping, with no microphone and no sound.
 
 <img src="docs/screens/golconda-phone.png" width="240" alt="Golconda in Telugu: the lamp is lit, and Lakshmi asks why"> <img src="docs/screens/daulatabad-phone.png" width="240" alt="Daulatabad in Hindi: Meera asks left or right in the dark"> <img src="docs/screens/hawa-mahal-phone.png" width="240" alt="Hawa Mahal in Tamil: Kathir and the small windows">
 
@@ -85,7 +93,7 @@ Every word the visitor sees or hears is in `content/`, one file for each languag
 
 Both scripts need a Sarvam key and Node 22.18 or newer. A language that is not in `lib/languages.ts` needs a line there too, and a new script needs a font in `app/layout.tsx`. The plain words for yes, no, left, right and so on are in `lib/stories/`.
 
-**A new language stays closed on the public site until its words are approved**, with `"checked": true`. Until then it opens only in development and in preview builds. All five languages are open now. If a line sounds wrong in yours, please open an issue.
+**A new language stays closed on the public site until its words are approved**, with `"checked": true`. Until then it opens only in development and in preview builds. Hindi, English, Tamil, Telugu and Kannada are open now. If a line sounds wrong in yours, please open an issue.
 
 ## What is real
 The guides are invented characters, and so are the stories in the games. The app says so. The history and science are real, and [SOURCES.md](SOURCES.md) lists where they come from.

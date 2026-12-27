@@ -3,7 +3,8 @@ import { z } from "zod";
 import { CONTENT } from "./content";
 import { LANGUAGES, type Language } from "./languages";
 import { PLACES, shown } from "./places";
-import { ASKS_IF, family, NO, OTHER, refuses, saysYes, SOUTH_ASKS, wordsIn } from "./stories/choice";
+import { asks, family, NO, OTHER, refuses, saysYes, wordsIn } from "./stories/choice";
+import { moreStarts, moreWords } from "./talk";
 
 export type MapReply = { do: "visit" | "next" | "unclear"; place: string | null };
 const Reply = z.object({ do: z.enum(["visit", "next", "unclear"]), place: z.string().nullish() });
@@ -36,21 +37,27 @@ export function readMap(text: string, language: Language, offered: string | null
   return { do: r.do === "visit" && !place ? "unclear" : r.do, place };
 }
 
-const SEEN = family("already seen been visited done देखा देख देखी गया गई போனேன் போயாச்சு முன்னாடியே ముందే ఆల్రెడీ",
-  "ஏற்கனவே ஏற்கெனவே ஆல்ரெடி பார்த்த பாத்த போயிருக்க போயிட்ட போய்ட்ட முடிஞ்ச முடிச்ச ఇప్పటికే చూశా చూసా చూసేశ చూసేస వెళ్లాను వెళ్ళాను వెళ్లొచ్చా వెళ్ళొచ్చా అయిపోయ ಈಗಾಗಲೇ ಈಗಾಗ್ಲೇ ಆಲ್ರೆಡಿ ನೋಡಿದ್ದ ನೋಡಿದೆ ನೋಡಿಬಿಟ್ಟ ನೋಡಿ ನೋಡಾಯ್ತು ಹೋಗಿದ್ದ ಹೋಗಿಬಂದ ಮುಗಿದ ಮುಗೀತು");
+const SEEN = family("already seen been visited done देखा देख देखी गया गई போனேன் போயாச்சு முன்னாடியே ముందే ఆల్రెడీ" + moreWords("seen"),
+  "ஏற்கனவே ஏற்கெனவே ஆல்ரெடி பார்த்த பாத்த போயிருக்க போயிட்ட போய்ட்ட முடிஞ்ச முடிச்ச ఇప్పటికే చూశా చూసా చూసేశ చూసేస వెళ్లాను వెళ్ళాను వెళ్లొచ్చా వెళ్ళొచ్చా అయిపోయ ಈಗಾಗಲೇ ಈಗಾಗ್ಲೇ ಆಲ್ರೆಡಿ ನೋಡಿದ್ದ ನೋಡಿದೆ ನೋಡಿಬಿಟ್ಟ ನೋಡಿ ನೋಡಾಯ್ತು ಹೋಗಿದ್ದ ಹೋಗಿಬಂದ ಮುಗಿದ ಮುಗೀತು" + moreStarts("seen"));
+/** Most Indian languages outside Hindi join "to" to the name. Malayalam also changes a last ൽ to ല. */
+const CHILLU: Record<string, string> = { "ൽ": "ല", "ൻ": "ന", "ർ": "ര", "ൾ": "ള", "ൺ": "ണ" };
 /** Tamil, Telugu and Kannada join "to" to the name, as in ஹம்பிக்கு, హంపికి and ಹಂಪಿಗೆ, and may change its last letter. So for those only the start must match. */
-function says(said: string, name: string) {
-  const n = wordsIn(name), start = n.replace(/(ம்|்|్|ం|್)$/, "");
-  return /[\u0b80-\u0bff\u0c00-\u0cff]$/.test(n) ? ` ${said}`.includes(` ${start}`) : ` ${said} `.includes(` ${n} `);
+function says(said: string, name: string, language: Language) {
+  const n = wordsIn(name), start = n.replace(/(ம்|்|్|ం|್|്|ം)$/, "").replace(/[ൽൻർൾൺ]$/, (c) => CHILLU[c]);
+  const joins = /[\u0980-\u0dff]$/.test(n) || (language === "mr-IN" && /[\u0900-\u097f]$/.test(n));
+  return joins ? [start, n].some((x) => ` ${said}`.includes(` ${x}`)) : ` ${said} `.includes(` ${n} `);
 }
+/** Gujarat has a sun temple of its own, at Modhera. It is not on our map, so it must not open Konark. */
+const ELSEWHERE = /modhera|મોઢેરા|मोढेरा/i;
 /** A plain yes, no or name needs no model, so it works at once and in practice mode. Null means it is not that plain. */
 export function plainMap(text: string, language: Language, offered: string | null): MapReply | null {
   const said = wordsIn(text), words = said.split(" ").filter(Boolean);
+  if (ELSEWHERE.test(text)) return { do: "unclear", place: null };
   if (!words.length || words.length > 6) return null;
   if (offered && saysYes(said)) return { do: "visit", place: offered };
   const no = words.some(refuses);
-  const named = here(language).filter((p) => (["en-IN", language] as const).some((l) => namesIn(l)[p.id]?.called.some((n) => says(said, n))));
-  if (named.length === 1 && !no && words.length <= 4 && !words.some((w) => SEEN.has(w) || SOUTH_ASKS.has(w) || ASKS_IF.test(w))) return { do: "visit", place: named[0].id };
+  const named = here(language).filter((p) => (["en-IN", language] as const).some((l) => namesIn(l)[p.id]?.called.some((n) => says(said, n, language))));
+  if (named.length === 1 && !no && words.length <= 4 && !words.some((w) => SEEN.has(w) || asks(w))) return { do: "visit", place: named[0].id };
   if (named.length || !offered) return null;
   if (words.every((w) => NO.has(w) || OTHER.has(w))) return { do: "next", place: null };
   return null;
