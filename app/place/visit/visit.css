@@ -64,6 +64,8 @@
   .play .talk { grid-template-columns: minmax(0, 1fr); padding-top: 12px }
   .play[data-asks=true] .reply { grid-column: 1 }
   .play .reply button:disabled:not(.mic) { display: none }
+  /* While they type, the words and the button that sends them share the row. */
+  .play .reply:has(input:not(:placeholder-shown)) .mic:not(.on) { display: none }
   .play .line { min-height: 2.8em } .play .note { font-size: 13px }
   .play[data-asks=true] .acts button { padding: 6px 12px }
   .play .end { grid-template-columns: minmax(0, 1fr) } .play .stamp { width: 104px; height: 104px; font-size: 16px; justify-self: center } .play .end { gap: 10px } .play .end ul { font-size: 15px; line-height: 1.35 }

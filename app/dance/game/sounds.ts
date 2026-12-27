@@ -60,6 +60,10 @@ export class Band {
     const c = this.made?.context; if (!c) return;
     this.playing.forEach(({ source, gain }) => { try { gain.gain.setTargetAtTime(0, c.currentTime, 0.02); source.stop(c.currentTime + 0.12); } catch { /* gone */ } });
   }
+  /** The page is put away: everything is still, the hum too. */
+  sleep() { this.hush(); void this.made?.context.suspend().catch(() => {}); }
+  /** They are back. Some phones wait for the next tap. */
+  back() { if (this.made) this.wake(); }
   close() { this.playing.clear(); void this.made?.context.close().catch(() => {}); this.made = null; }
 
   private buffer(c: AudioContext, s: Float32Array<ArrayBuffer>) { const b = c.createBuffer(1, s.length, RATE); b.copyToChannel(s, 0); return b; }

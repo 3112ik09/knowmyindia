@@ -123,7 +123,7 @@ export default function Game({ dance, Stage, opened }: { dance: Dance; Stage: Co
   const { closeMic } = v; useEffect(() => { if (phase === "finale") closeMic(); }, [phase, closeMic]);
   useEffect(() => { band.setMuted(v.muted); }, [band, v.muted]);
   useEffect(() => {
-    const mine = timers.current, wake = () => band.wake(), hide = () => { if (document.hidden) band.hush(); };
+    const mine = timers.current, wake = () => band.wake(), hide = () => { if (document.hidden) band.sleep(); else band.back(); };
     window.addEventListener("click", wake); document.addEventListener("visibilitychange", hide); // a phone may let sound start only in a tap
     if (navigator.userActivation?.hasBeenActive) band.wake();
     return () => { window.removeEventListener("click", wake); document.removeEventListener("visibilitychange", hide); mine.forEach(clearTimeout); band.close(); };

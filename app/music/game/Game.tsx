@@ -67,6 +67,13 @@ export default function Game({ kit, facts, mapUrl, world, mock, instrument, Pict
     end.current?.();
     end.current = perform(hits, { sound: (p, late) => latest.current.sound(p, late), show: (h, i) => { picture.current?.strike(h.part); show(i); }, through }, { every });
   }
+  /** The guide's pattern, or what the visitor did. It has no buttons, so it must always come to its end. */
+  function itself() {
+    const p = visit.phaseNow.current; if (p !== "show" && p !== "answer") return;
+    const hits = p === "show" ? spoken([], pattern.map((n) => notes[n]), step) : loop(tried.current, step).hits, mine = hits.map((h) => parts[h.part].note);
+    setBeat({ notes: mine, at: -1 });
+    playThrough(hits, (i) => setBeat({ notes: mine, at: i }), () => { if (p === "show") latest.current.act("turn"); else void latest.current.go("spoke"); });
+  }
   /** Ends whatever plays by itself. */
   function stop() { end.current?.(); end.current = undefined; silence(); setPlaying(null); setAt(-1); }
 
@@ -110,7 +117,7 @@ export default function Game({ kit, facts, mapUrl, world, mock, instrument, Pict
     }
     if (p === "yours") {
       const mine = readTry(words, instrument);
-      if (is(ui.end)) finish(); else if (is(ui.startAgain)) startAgain(); else if (is(ui.playIt) && tuneNow.current.length) playIt();
+      if (is(ui.end)) finish(); else if (is(ui.startAgain)) startAgain(); else if (is(ui.playIt) && tuneNow.current.length) playIt(); else if (is(ui.stopIt) && playing) stop();
       else { if (playing) stop(); lastTap.current = undefined; if (!mine) return false; addSpoken(mine); }
       return true;
     }
@@ -140,11 +147,13 @@ export default function Game({ kit, facts, mapUrl, world, mock, instrument, Pict
   function startAgain() { pressed.current = Date.now(); stop(); fresh(); setTune([]); setPast(visit.line); }
   function finish() { stop(); void go("done"); }
 
-  const latest = useRef({ sound, tryOver, go, act, touch, fresh, visit, praise, stop });
-  useEffect(() => { latest.current = { sound, tryOver, go, act, touch, fresh, visit, praise, stop }; });
+  const latest = useRef({ sound, tryOver, go, act, touch, fresh, visit, praise, stop, itself });
+  useEffect(() => { latest.current = { sound, tryOver, go, act, touch, fresh, visit, praise, stop, itself }; });
   useEffect(() => { prepare(instrument); }, [instrument]);
   // The instrument plays by itself: the guide's pattern, or what the visitor did.
   useEffect(() => {
+    // What the drums still answered to earlier words does not run into the next line.
+    if (phase === "origin" || phase === "player" || phase === "speak") end.current?.();
     if (phase === "speak") latest.current.fresh();
     if (phase === "spoke") {
       // Everything at once, twice.
@@ -156,20 +165,18 @@ export default function Game({ kit, facts, mapUrl, world, mock, instrument, Pict
       const t = setTimeout(() => setSlow(true), SLOW_MS); return () => { clearTimeout(t); setSlow(false); };
     }
     if (phase !== "show" && phase !== "answer") return;
-    const hits = phase === "show" ? spoken([], pattern.map((n) => notes[n]), step) : loop(tried.current, step).hits, mine = hits.map((h) => parts[h.part].note);
-    setBeat({ notes: mine, at: -1 });
-    playThrough(hits, (i) => setBeat({ notes: mine, at: i }), () => { if (phase === "show") latest.current.act("turn"); else void latest.current.go("spoke"); });
+    latest.current.itself();
     return () => end.current?.();
-  }, [phase, pattern, notes, parts, step]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [phase, notes]);
   // The drone, under their own tune.
   useEffect(() => { if (playing === "loop" && !muted) return hum(); }, [playing, muted]);
   useEffect(() => { if (muted) silence(); }, [muted]);
   // They have played, and now they rest.
   const resting = phase === "arrive" && touches >= ENOUGH && visit.yourTurn && !visit.text;
   useEffect(() => { if (!resting) return; const t = setTimeout(() => void latest.current.go("origin"), PAUSE_MS); return () => clearTimeout(t); }, [resting, touches]);
-  // Nothing plays on when the page is left or put away.
+  // Nothing plays on when the page is left or put away. What had to come to its end begins again when they are back.
   useEffect(() => {
-    const away = () => { if (document.hidden) latest.current.stop(); };
+    const away = () => { if (document.hidden) latest.current.stop(); else latest.current.itself(); };
     document.addEventListener("visibilitychange", away);
     return () => { document.removeEventListener("visibilitychange", away); [ring, over, rest].forEach((t) => clearTimeout(t.current)); end.current?.(); silence(); };
   }, []);
