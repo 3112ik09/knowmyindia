@@ -1,6 +1,7 @@
 "use client";
 import { asksWay, readTurn, ROUTE, type Way } from "@/lib/stories/daulatabad";
 import Frame from "../visit/Frame";
+import Nudge from "../visit/Nudge";
 import type { Opened } from "../visit/open";
 import { useVisit } from "../visit/useVisit";
 import Scene from "./Scene";
@@ -53,7 +54,7 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
       who={guide.name}
       scene={<Scene who={guide.theme} phase={phase} talking={visit.speaker as "guide" | null} label={`${ui.title}. ${ui.where}`} onWay={choose} />}
       actions={<>
-        {onward && <button className={phase === "arrive" ? "" : "go"} onClick={() => { visit.voice.unlock(); go(onward); }}>{phase === "arrive" ? all.common.skip : phase === "greet" || phase === "job" ? ui.start : ui.back}</button>}
+        {onward && <Nudge on={phase.startsWith("wall") ? !visit.settling : visit.yourTurn && phase !== "arrive"}><button className={phase === "arrive" ? "" : "go"} onClick={() => { visit.voice.unlock(); go(onward); }}>{phase === "arrive" ? all.common.skip : phase === "greet" || phase === "job" ? ui.start : ui.back}</button></Nudge>}
         {turn >= 0 && <>
           <button className="go" onClick={() => choose("left")}><span aria-hidden="true">← </span>{ui.left}</button>
           <button className="go" onClick={() => choose("right")}>{ui.right}<span aria-hidden="true"> →</span></button>
@@ -64,7 +65,7 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
           <button onClick={() => visit.pick("yes")}>{ui.yes}</button>
           <button onClick={() => visit.pick("hint")}>{ui.cool}</button>
         </>}
-        {phase === "why" && visit.solved && <button className="go" onClick={() => go("done")}>{all.common.finish}</button>}
+        {phase === "why" && visit.solved && <Nudge on={visit.yourTurn}><button className="go" onClick={() => go("done")}>{all.common.finish}</button></Nudge>}
       </>} />
   );
 }

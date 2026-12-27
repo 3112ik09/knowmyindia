@@ -80,5 +80,6 @@
 @keyframes nudge-ring { from { box-shadow: 0 0 0 0 var(--go); opacity: .55 } to { box-shadow: 0 0 0 9px var(--go); opacity: 0 } }
 /* Room for the arrow on a phone, kept from the first moment so that nothing moves when it appears. A wide screen has the room already. */
 @media (max-width: 700px) {
-  .play:is(.at-golconda, .at-gol-gumbaz, .at-konark):not([data-asks=true], [data-solved=true]) .talk > .acts:not(.start, :empty) { padding-top: 22px; row-gap: 34px }
+  .play:not([data-asks=true], .at-taj-mahal) .talk > .acts:not(.start, :empty) { padding-top: 22px }
+  .play:is(.at-golconda, .at-gol-gumbaz, .at-konark):not([data-asks=true]) .talk > .acts:not(.start, :empty) { row-gap: 34px }
 }

@@ -6,7 +6,7 @@ import { ORIGIN, shareLink } from "@/lib/links";
 import { placeInLink, PLACES, shown } from "@/lib/places";
 import Home from "@/app/page";
 vi.mock("next/navigation", () => ({ redirect: (to: string) => { throw new Error(`to ${to}`); } }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
 vi.mock("@/app/start/Start", () => ({ default: () => null }));
 type Address = Record<string, string | string[]>;
 const visit = (search: Address) => Home({ searchParams: Promise.resolve(search) });

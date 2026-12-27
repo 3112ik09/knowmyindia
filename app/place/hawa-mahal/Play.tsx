@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { ENOUGH, readShut, readWindow, WINDOWS } from "@/lib/stories/hawa-mahal";
 import Frame from "../visit/Frame";
+import Nudge from "../visit/Nudge";
 import type { Opened } from "../visit/open";
 import { useVisit } from "../visit/useVisit";
 import Scene from "./Scene";
@@ -54,13 +55,14 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
           <button className="go" onClick={big}>{ui.big}</button>
           <button className="go" onClick={() => openMore(PRESS)}>{ui.small}</button>
         </>}
-        {phase === "seen" && <button className="go" onClick={() => { visit.voice.unlock(); go("room"); }}>{ui.shut}</button>}
+        {/* The guide is calling for it, so the button asks while they speak. */}
+        {phase === "seen" && <Nudge on={!visit.settling}><button className="go" onClick={() => { visit.voice.unlock(); go("room"); }}>{ui.shut}</button></Nudge>}
         {visit.asksNow && <>
           <button onClick={() => visit.pick("hint")}>{ui.pretty}</button>
           <button onClick={() => visit.pick("yes")}>{ui.yes}</button>
           <button onClick={() => visit.pick("hint")}>{ui.dust}</button>
         </>}
-        {phase === "why" && visit.solved && <button className="go" onClick={() => go("done")}>{all.common.finish}</button>}
+        {phase === "why" && visit.solved && <Nudge on={visit.yourTurn}><button className="go" onClick={() => go("done")}>{all.common.finish}</button></Nudge>}
       </>} />
   );
 }

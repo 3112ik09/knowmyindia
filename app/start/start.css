@@ -1,8 +1,7 @@
 .st { max-width: none; min-height: 100dvh; margin: 0; padding: calc(var(--edge) + 16px); display: flex; flex-direction: column; justify-content: center; gap: 18px; background: var(--ground); color: var(--salt) }
-.st:not([data-theme]) { background: var(--ink) }
 .st-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px }
-.st-cards button { flex: 0 1 min(250px, calc(50% - 8px)); display: grid; justify-items: center; gap: 4px; padding: 14px 12px 10px; border: 3px solid var(--ink); border-radius: 12px; background: var(--salt); color: var(--ink); font-size: 27px; line-height: 1.3; touch-action: manipulation }
-.st-cards svg { width: 100%; max-height: 40dvh }
+.st-cards button { flex: 0 1 min(204px, calc(33.3% - 11px)); display: grid; justify-items: center; gap: 4px; padding: 14px 12px 10px; border: 3px solid var(--ink); border-radius: 12px; background: var(--salt); color: var(--ink); font-size: 27px; line-height: 1.3; touch-action: manipulation }
+.st-cards svg { width: 100%; max-height: 36dvh; overflow: visible }
 .st-cards button:hover, .st-cards button:focus-visible { background: var(--accent) }
 /* a guide is chosen: they stand in front, and the others wait in a small row */
 .st[data-chosen=true] .st-cards button { flex: 0 1 112px; padding: 6px 8px 4px; font-size: 18px } .st[data-chosen=true] .st-cards svg { height: 74px }
@@ -15,7 +14,7 @@
 .st-note { margin: 0; font-size: 14px; line-height: 1.4 }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
   .st[data-chosen=true] .st-stage { grid-template: "guide title" 1fr "guide say" auto "guide ." 1fr / minmax(0, 1fr) minmax(0, 1.100fr); column-gap: 40px; justify-items: start; text-align: left; width: min(100%, 1120px); margin: 0 auto }
-  .st h1 { grid-area: title; align-self: end; margin-bottom: 20px } .st-guide { grid-area: guide; align-self: end; max-height: 66vh } .st-say { grid-area: say; justify-items: start; padding: 20px 26px }
+  .st-stage h1 { grid-area: title; align-self: end; margin-bottom: 20px } .st-guide { grid-area: guide; align-self: end; max-height: 66vh } .st-say { grid-area: say; justify-items: start; padding: 20px 26px }
 }
 @media (max-height: 700px) { .st[data-chosen=true] .st-cards svg { height: 48px } .st { gap: 10px; padding: calc(var(--edge) + 8px) } .st-say { padding: 8px 12px; gap: 8px } .st .go { min-height: 50px } }
 @media (prefers-reduced-motion: no-preference) {
@@ -32,5 +31,35 @@
 @media (max-width: 600px) and (max-height: 700px) { .st[data-chosen=true] .st-cards svg { height: 36px } }
 /* Tamil words are long, and Telugu letters reach far below the line */
 .st:lang(ta) h1 { font-size: clamp(26px, 7.4vw, 54px) } .st:lang(ta) .go { font-size: 21px; padding-inline: 20px } .st:is(:lang(te), :lang(kn)) .st-line { line-height: 1.6 }
-/* five guides fit on the first screen of a short phone */
-@media (max-width: 600px) and (max-height: 780px) { .st:not([data-chosen=true]) .st-cards { gap: 10px } .st:not([data-chosen=true]) .st-cards button { flex-basis: calc(33.3% - 7px); padding: 10px 6px 6px; font-size: 21px } }
+/* three guides and then two on a phone, so that all five are there at once */
+@media (max-width: 600px) { .st:not([data-chosen=true]) .st-cards { gap: 10px } .st:not([data-chosen=true]) .st-cards button { flex-basis: calc(33.3% - 7px); padding: 10px 6px 6px; font-size: 21px } }
+
+/* before anyone is chosen: the name, one line, the guides, and India along the bottom */
+.st[data-chosen=false] { --sky: 38vw; gap: clamp(12px, 3dvh, 30px); padding-bottom: calc(var(--edge) + var(--sky)); overflow: clip }
+.st-name, .st[data-chosen=false] .st-cards { position: relative; z-index: 1 }
+.st-name { display: grid; justify-items: center; gap: clamp(6px, 1.4dvh, 14px); text-align: center }
+.st[data-chosen=false] h1 { font-size: clamp(38px, min(12vw, 13dvh), 96px); line-height: 1; text-shadow: .045em .05em 0 var(--ink) }
+.st-lines { display: grid; align-items: center; width: min(100%, 860px) }
+.st-lines p { grid-area: 1 / 1; margin: 0; font-size: clamp(17px, 4.9vw, 27px); font-weight: 600; line-height: 1.4; text-wrap: balance; opacity: 0 }
+.st-lines p[data-now=true] { opacity: 1 }
+.st-lines p:is(:lang(te), :lang(kn)) { line-height: 1.55 } .st-lines p:lang(ta) { font-size: clamp(15px, 4.2vw, 25px) }
+/* our own monuments, printed in one dark ink */
+.st-sky { position: absolute; inset: auto var(--edge) var(--edge); height: calc(var(--sky) * 1.15); pointer-events: none; border-bottom: 8px solid var(--wave) }
+.st-sky span { position: absolute; bottom: -3px; width: 36% } .st-sky .mm-art { display: block; width: 100%; height: auto; overflow: visible }
+.st-sky :is(path, circle) { fill: var(--ray); stroke: var(--wave) } .st-sky :is([fill="#34102f"], .mm-flat) { fill: var(--wave) } .st-sky span .mm-line.mm-line { fill: none }
+/* those behind are paler, so that each outline stays clear */
+.st-sky span:nth-child(odd) { bottom: 50% } .st-sky span:nth-child(odd) :is(path, circle) { fill: var(--ground); stroke: var(--ray) } .st-sky span:nth-child(odd) :is([fill="#34102f"], .mm-flat) { fill: var(--ray) } .st-sky span:nth-child(even) { z-index: 1 }
+.st-sky span:nth-child(1) { left: -9% } .st-sky span:nth-child(3) { left: 32% } .st-sky span:nth-child(5) { left: 73% }
+.st-sky span:nth-child(2) { left: -2% } .st-sky span:nth-child(4) { left: 32% } .st-sky span:nth-child(6) { left: 66% }
+@media (max-width: 600px) and (max-height: 780px) { .st[data-chosen=false] { --sky: 28vw } }
+@media (min-width: 601px) and (max-aspect-ratio: 1/1) { .st[data-chosen=false] { --sky: 20vw } .st[data-chosen=false] .st-cards button { flex-basis: 168px } .st[data-chosen=false] .st-cards { max-width: 580px; align-self: center } }
+@media (min-aspect-ratio: 1/1) {
+  .st-sky span:nth-child(odd) :is(path, circle) { fill: var(--ray); stroke: var(--wave) } .st-sky span:nth-child(odd) :is([fill="#34102f"], .mm-flat) { fill: var(--wave) }
+  .st[data-chosen=false] { --sky: min(13vw, 24dvh) } .st-sky span, .st-sky span:nth-child(odd) { bottom: -3px; width: 17.500% }
+  .st-sky span:nth-child(1) { left: 0 } .st-sky span:nth-child(2) { left: 16.500% } .st-sky span:nth-child(3) { left: 33% } .st-sky span:nth-child(4) { left: 49.500% } .st-sky span:nth-child(5) { left: 66% } .st-sky span:nth-child(6) { left: 82.500% }
+  .st[data-chosen=false] .st-cards button { flex-basis: min(204px, calc(20% - 13px)) }
+}
+@media (prefers-reduced-motion: no-preference) { .st-lines p { transition: opacity .45s } .st-lines p[data-now=true] { transition-delay: .4s } }
+/* on a tall screen the guide gives up room first, so that the other guides stay in sight under long words */
+@media (max-width: 600px), (max-aspect-ratio: 1/1) { .st[data-chosen=true] .st-stage { grid-template-rows: auto minmax(150px, 1fr) auto } .st-guide { height: 0; min-height: 100% } }
+@media (max-width: 380px) { .st[data-chosen=true] .st-cards button { font-size: 13.500px } }
