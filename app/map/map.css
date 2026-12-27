@@ -1,7 +1,7 @@
 /* The home page. One map unit is --u. Tall screens put some monuments below the map, wide screens put them in the sea. */
 .mm {
   --rows: 2145; --top: 410; /* --top: room above the map, in map units */
-  position: relative; max-width: none; height: max(100dvh, 844px); margin: 0; padding: 0; overflow: clip;
+  position: relative; max-width: none; height: max(100dvh, 780px); margin: 0; padding: 0; overflow: clip;
   display: flex; flex-direction: column; background: var(--ground); isolation: isolate;
 }
 /* The guide's words are under the map on a phone and beside it on a wide screen. */
@@ -87,6 +87,13 @@ a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm
 @media (max-aspect-ratio: 1/1) { .mm-guide > svg { left: -9px } .mm-place[href*="/gol-gumbaz?"] .mm-stamp { left: -32px; top: 4px } .mm-place[href*="/golconda?"] .mm-stamp { top: -4px } }
 
 @media (min-aspect-ratio: 1/1) and (max-height: 700px) { .mm header { gap: 10px } .mm:lang(en) h1 { font-size: 8.500vh } .mm:lang(ta) h1 { font-size: 6vh } .mm:is(:lang(te), :lang(kn)) h1 { font-size: 8vh } .mm-guide > svg { height: 20vh } }
+
+/* short phones: the page is only as much taller than the screen as the credit line, so the map ends where the guide's box begins */
+@media (max-aspect-ratio: 1/1) and (max-height: 800px) {
+  .mm header { padding-top: calc(var(--edge) + 4px) } .mm-fit { margin-block: 6px 2px }
+  .mm-guide { padding-block: 7px } .mm-words { margin-bottom: 5px; font-size: 18px } .mm-acts { gap: 6px } .mm-acts :is(button, a) { min-height: 44px }
+  .mm:lang(ta) h1 { font-size: 4.900vw }
+}
 
 /* travelling: the whole label comes closer, towards the monument that was tapped */
 .mm-stage { transform-origin: calc(var(--x, .5) * 994 * var(--u)) calc((var(--y, 500) + var(--top) - 90) * var(--u)) }

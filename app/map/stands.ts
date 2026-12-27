@@ -2,13 +2,13 @@ import { SPOTS } from "@/lib/india-outline";
 
 /** Where each drawing's feet stand, in map units. The two layouts are switched in map.css, so nothing jumps on load. */
 export const STAND: Record<string, { tall: [number, number]; wide: [number, number] }> = {
-  "hawa-mahal": { tall: [205, -202], wide: [590, 238] },
-  daulatabad: { tall: [530, 432], wide: [445, 535] },
+  "hawa-mahal": { tall: [192, -190], wide: [590, 238] },
+  daulatabad: { tall: [530, 444], wide: [445, 535] },
   golconda: { tall: [822, 1490], wide: [560, 1000] },
-  "gol-gumbaz": { tall: [198, 1524], wide: [-28, 850] },
-  hampi: { tall: [130, 1110], wide: [215, 1035] },
-  konark: { tall: [690, 900], wide: [762, 742] },
-  "taj-mahal": { tall: [815, 12], wide: [880, 197] },
+  "gol-gumbaz": { tall: [198, 1514], wide: [-28, 850] },
+  hampi: { tall: [95, 1056], wide: [215, 1035] },
+  konark: { tall: [712, 905], wide: [762, 742] },
+  "taj-mahal": { tall: [830, 12], wide: [880, 197] },
 };
 /** The thread from the real spot to the drawing. It leaves the spot and ends under or behind the drawing. */
 export const THREADS: Record<string, { tall: string; wide: string }> = {
