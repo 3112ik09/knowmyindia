@@ -47,6 +47,7 @@ export class Ear {
   private from = 0;                  // how many pieces the current speech has
   private sent: Float32Array[] = [];  // the speech handed over last
   private first: Float32Array[] = []; // the part before a pause, when the visitor went on talking
+  private full = false;               // the speech handed over last was as long as it may be
   private lastGuide = 0;
   private wanted: Want = "nothing";
 
@@ -111,7 +112,7 @@ export class Ear {
       voice = voiced(both, this.rate);
     }
     for (let i = 0; i + this.frame <= sound.length; i += this.frame) {
-      const heard = this.detector.push({ ...measure(sound.subarray(i, i + this.frame), this.rate), voiced: voice }, this.on.busy() && want !== "talk" ? "nothing" : this.on.want(), guide);
+      const heard = this.detector.push({ ...measure(sound.subarray(i, i + this.frame), this.rate), voiced: voice }, this.on.busy() && (want !== "talk" || this.full) ? "nothing" : this.on.want(), guide);
       if (heard === "clap") this.on.onClap();
       if (heard === "whisper") this.on.onWhisper();
       if (heard === "shout") this.on.onShout();
@@ -124,6 +125,7 @@ export class Ear {
   private hand() {
     performance.mark("voice:speech-end");
     this.detector.finish();
+    this.full = this.first.length + this.from >= MAX_MS / 20; // joining more to it would be too long for Sarvam, and would send it again and again
     const speech = this.sent = [...this.first, ...this.kept.slice(-this.from)];
     this.from = 0; this.first = [];
     this.on.onSpeech(toWav(speech, this.rate));

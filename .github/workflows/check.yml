@@ -10,5 +10,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      # A new made-up key each time, to see if the build puts it where a visitor could read it.
+      - run: echo "SARVAM_API_KEY=made-up-key-$RANDOM$RANDOM$RANDOM" >> "$GITHUB_ENV"
       - run: npm run check
         env: { SARVAM_MOCK: "1" }
+      - run: node scripts/check-key.mjs built
