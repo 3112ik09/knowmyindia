@@ -63,8 +63,7 @@ export const Dancer = memo(function Dancer({ look: l }: { look: Look }) {
           <g data-p="face">
             <ellipse cy="-82.600" rx="10" ry="9.800" fill={l.skin} />
             {l.beard && <path d="M-9.600-81Q-8-71 0-71T9.600-81Q5-77 0-77.500T-9.600-81z" fill={l.beard} />}
-            <g data-p="glad"><circle cx="-4" cy="-83.500" r="1.700" fill={INK} /><circle cx="4" cy="-83.500" r="1.700" fill={INK} /><path d="M-4-78.800q4 4.400 8 0" fill={SALT} stroke={INK} strokeWidth="1.500" strokeLinejoin="round" /></g>
-            <g data-p="oops"><circle cx="-4" cy="-84" r="2.500" fill={SALT} stroke={INK} strokeWidth="1.300" /><circle cx="4" cy="-84" r="2.500" fill={SALT} stroke={INK} strokeWidth="1.300" /><path d="M-4-84h.1M4-84h.1" stroke={INK} strokeWidth="2.200" strokeLinecap="round" /><ellipse cy="-77.600" rx="2" ry="2.500" fill={INK} /></g>
+            <g><circle cx="-4" cy="-83.500" r="1.700" fill={INK} /><circle cx="4" cy="-83.500" r="1.700" fill={INK} /><path d="M-4-78.800q4 4.400 8 0" fill={SALT} stroke={INK} strokeWidth="1.500" strokeLinejoin="round" /></g>
           </g>
           {l.turban && <><path d="M-13.500-88Q-15-100 0-100.500T13.500-88Q0-93-13.500-88z" fill={l.turban} {...line} /><path d="M-11-93Q0-99 12-91M-6-98Q3-99 9-96" fill="none" stroke={INK} strokeWidth="1.300" /></>}
         </g>
@@ -77,16 +76,15 @@ export const Dancer = memo(function Dancer({ look: l }: { look: Look }) {
 /** How the dancer stands now. Amounts are from 0 to 1 and can be mixed. */
 export type Stance = {
   yaw: number;
-  clap: number; open: number; up: number; oops: number;
+  clap: number; open: number; up: number;
   /** How far the skirt flies out, and which way it swings. */
   flare: number; swing: number;
   /** Lifted feet: which one is A, how high. */
   foot: 0 | 1; lift: number; hop: number; lean: number;
   /** Which hand is high, and to which side the clap goes. */
   side: 1 | -1;
-  wobble: number;
 };
-export const STILL: Stance = { yaw: 0, clap: 0, open: 0, up: 0, oops: 0, flare: 0, swing: 0, foot: 0, lift: 0, hop: 0, lean: 0, side: 1, wobble: 0 };
+export const STILL: Stance = { yaw: 0, clap: 0, open: 0, up: 0, flare: 0, swing: 0, foot: 0, lift: 0, hop: 0, lean: 0, side: 1 };
 
 type Parts = Record<string, SVGElement[]>;
 export function partsOf(el: SVGGElement): Parts {
@@ -140,19 +138,18 @@ export function pose(p: Parts, l: Look, s: Stance) {
   set("head", "transform", `translate(${r(sin * 1.5)} ${r(s.clap * 1.5)}) rotate(${r(-s.lean * 0.5 + s.side * s.open * 3)} 0 -74)`);
   show("face", !away); show("backBehind", !away); show("backOver", away); show("armsBehind", away); show("armsOver", !away);
   set("face", "transform", `translate(${r(sin * 4.6)} 0) scale(${r((0.55 + 0.45 * Math.max(0, cos)) * 100) / 100} 1)`);
-  show("glad", !away && s.oops < 0.4); show("oops", !away && s.oops >= 0.4);
   if (l.back === "bun") set("bun", "transform", `translate(${r(-sin * 13)} ${away ? -86 : -92 - Math.max(0, cos) * 5})`);
   if (l.back === "braid") {
     const bx = -sin * 11, ex = bx - sin * (5 + fly * 14) - s.swing * 5 + (away ? 0 : cos * 9), ey = -48 - fly * 14;
     set("braid", "d", `M${r(bx)}-82Q${r(bx - sin * 5 + (away ? 0 : cos * 12))}-66 ${r(ex)} ${r(ey)}`); set("braidEnd", "transform", `translate(${r(ex)} ${r(ey)})`);
   }
 
-  // Arms: a mix of where the hands are when still, clapping, swinging open, raised and out of balance.
-  const rest = Math.max(0, 1 - s.clap - s.open - s.up - s.oops), all = rest + s.clap + s.open + s.up + s.oops;
+  // Arms: a mix of where the hands are when still, clapping, swinging open and raised.
+  const rest = Math.max(0, 1 - s.clap - s.open - s.up), all = rest + s.clap + s.open + s.up;
   ([["armA", -1], ["armB", 1]] as const).forEach(([name, side]) => {
-    const high = side === s.side, flap = Math.sin(s.wobble + side) * 9;
-    const mix = (a: number, b: number, c: number, d: number, e: number) => (a * rest + b * s.clap + c * s.open + d * s.up + e * s.oops) / all;
-    const u = mix(43, 66, high ? 80 : 52, high ? 101 : 88, 72 + flap * side), c = mix(side * 13, side * 1.6 + s.side * 5, side * 25, side * (high ? 17 : 24), side * 25), a = mix(3, 18, 7, 6, 3);
+    const high = side === s.side;
+    const mix = (a: number, b: number, c: number, d: number) => (a * rest + b * s.clap + c * s.open + d * s.up) / all;
+    const u = mix(43, 66, high ? 80 : 52, high ? 101 : 88), c = mix(side * 13, side * 1.6 + s.side * 5, side * 25, side * (high ? 17 : 24)), a = mix(3, 18, 7, 6);
     const [sx, sy] = at(side * 9, 65, 0); let [hx, hy] = at(c, u, a);
     // Two parts of 14 each, with the elbow bent down and out.
     let dx = hx - sx, dy = hy - sy; const far = Math.hypot(dx, dy) || 1, reach = 27.5;

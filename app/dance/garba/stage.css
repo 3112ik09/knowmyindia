@@ -3,7 +3,8 @@
 /* The server draws a wide picture. On a phone, wait for the real size instead of showing it cropped. */
 @media (max-width: 700px) { .gb-stage:not([data-ready]) { visibility: hidden } }
 .gb-flame { transform-box: fill-box; transform-origin: 50% 100% }
-.gb-petal { transform: translate(var(--x), var(--y)) }
+/* --shine is the light of the lamp now. Every clap makes it jump. */
+.gb-stage [data-shine] { opacity: calc(var(--shine, 0) * .4) } .gb-stage [data-halo] { opacity: calc(.15 + var(--shine, 0) * .35) }
 @media (prefers-reduced-motion: no-preference) {
   .gb-flame { animation: gb-flame .8s ease-in-out infinite alternate }
   .gb-on { animation: gb-on .22s ease-out }
@@ -12,3 +13,4 @@
 @keyframes gb-flame { from { transform: scale(1, .94) } to { transform: scale(.94, 1.12) } }
 @keyframes gb-on { from { transform: scale(1.45) } }
 @keyframes gb-petal { from { transform: translate(var(--x), -20px) } 60% { opacity: 1 } to { transform: translate(calc(var(--x) + 26px), var(--y)) rotate(500deg); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .gb-petal { display: none } }

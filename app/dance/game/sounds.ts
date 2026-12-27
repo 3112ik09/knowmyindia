@@ -1,96 +1,66 @@
-// The drum, the claps and the hum under them, made here in the browser. No recordings, and no sound is fine: every beat is also light.
+// Plays the music of a dance. The sounds themselves are made in lib/dance/music.ts. No sound is fine: every beat is also light and movement.
+import { HUM, keyOf, RATE, render, renderHum, type Hit, type Mood, type Song } from "@/lib/dance/music";
 
-type Out = { context: AudioContext; out: GainNode; noise: AudioBuffer };
-
-export class Drum {
-  private made: Out | null = null;
+export class Band {
+  private made: { context: AudioContext; out: GainNode; music: GainNode; hum: GainNode } | null = null;
   private muted = false;
-  private hum: { gain: GainNode; stop: () => void } | null = null;
-  private playing = new Set<GainNode>();
+  private kept = new Map<string, AudioBuffer>();
+  private playing = new Set<{ source: AudioBufferSourceNode; gain: GainNode }>();
+  private level = 0;
+  /** Null is silence: the microphone listens for words. */
+  private mood: Mood | null = null;
+
+  constructor(private song: Song) {}
 
   /** Phones only let sound start in a tap. Call this in every tap. */
   wake() {
     try {
       if (!this.made) {
-        const context = new AudioContext(), out = context.createGain(), soft = context.createDynamicsCompressor();
-        const noise = context.createBuffer(1, context.sampleRate, context.sampleRate), d = noise.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-        out.gain.value = this.muted ? 0 : 0.9;
-        out.connect(soft).connect(context.destination);
-        this.made = { context, out, noise };
+        const context = new AudioContext(), out = context.createGain(), music = context.createGain(), hum = context.createGain(), limit = context.createDynamicsCompressor();
+        out.gain.value = this.muted ? 0 : 0.8; music.gain.value = 0; hum.gain.value = 0;
+        limit.threshold.value = -10; limit.ratio.value = 6; limit.attack.value = 0.004;
+        const loop = context.createBufferSource(); loop.buffer = this.buffer(context, renderHum(this.song.base)); loop.loop = true; loop.connect(hum).connect(music); loop.start();
+        music.connect(out); out.connect(limit).connect(context.destination);
+        this.made = { context, out, music, hum }; this.set(this.mood, this.level, true);
       }
       if (this.made.context.state !== "running") void this.made.context.resume().catch(() => {});
     } catch { /* Silence. */ }
   }
-  setMuted(m: boolean) { this.muted = m; if (this.made) this.made.out.gain.setTargetAtTime(m ? 0 : 0.9, this.made.context.currentTime, 0.02); }
+  setMuted(m: boolean) { this.muted = m; if (this.made) this.made.out.gain.setTargetAtTime(m ? 0 : 0.8, this.made.context.currentTime, 0.02); }
   /** How much later than asked a sound is heard, in ms. Bluetooth is slow. */
   get delay() { const c = this.made?.context as (AudioContext & { outputLatency?: number }) | undefined; return Math.min(400, 1000 * (c?.outputLatency || c?.baseLatency || 0)); }
   /** Sound can really come out now. If not, nothing is planned, or all of it would come at once later. */
-  get sounds() { return !this.muted && this.made?.context.state === "running"; }
+  private get sounds() { return !this.muted && !document.hidden && this.made?.context.state === "running"; }
 
-  /** One hit after `after` ms. "dha" is the deep side of the drum, "tin" the high side. */
-  hit(side: "dha" | "tin", after = 0, loud = 1) {
-    if (!this.sounds) return;
-    const { context: c } = this.made!, t = c.currentTime + after / 1000, bus = this.bus(t, loud);
-    if (side === "dha") {
-      this.tone(bus, t, 168, 66, 0.42, 1, 0.09); this.tone(bus, t, 92, 58, 0.5, 0.6, 0.12);
-      this.puff(bus, t, 480, 0.8, 0.05, 0.7); this.puff(bus, t, 2100, 1.2, 0.018, 0.35);
-    } else {
-      this.tone(bus, t, 392, 340, 0.16, 0.5, 0.03); this.tone(bus, t, 621, 560, 0.09, 0.22, 0.03);
-      this.puff(bus, t, 2600, 1.4, 0.03, 0.55);
-    }
-  }
-  /** Claps of a few people, never quite together. */
-  clap(people: number, after = 0, loud = 1) {
-    if (!this.sounds) return;
-    const t = this.made!.context.currentTime + after / 1000, n = Math.min(7, Math.max(1, people)), bus = this.bus(t, loud);
-    for (let i = 0; i < n; i++) this.puff(bus, t + (i ? Math.random() * 0.028 : 0), 1050 + ((i * 397) % 900), 1.3, 0.035 + Math.random() * 0.02, i ? 0.5 : 1);
-  }
-  /** Small bells, when someone joins. */
-  bells(after = 0) {
-    if (!this.sounds) return;
-    const t = this.made!.context.currentTime + after / 1000, bus = this.bus(t, 0.5);
-    [2093, 2637, 3136].forEach((f, i) => this.tone(bus, t + i * 0.05, f, f, 0.32, 0.16, 0));
-  }
-  /** A warm hum of two notes that swells slowly. It has no sharp start, so our own microphone does not take it for a beat. */
-  swell(level: number) {
+  /** Which music, and how loud from 0 to 1. The soft one also comes and goes slowly, so the clap detector never sees a jump. */
+  set(mood: Mood | null, level: number, again = false) {
+    if (!again && mood === this.mood && level === this.level) return;
+    const changed = mood !== this.mood; this.mood = mood; this.level = level;
+    if (changed) this.hush();
     if (!this.made) return;
-    const { context: c, out } = this.made;
-    if (!this.hum) {
-      if (!level) return;
-      const gain = c.createGain(), soft = c.createBiquadFilter();
-      gain.gain.value = 0; soft.type = "lowpass"; soft.frequency.value = 900;
-      const tones = [130.8, 196, 261.6, 262.4, 392.5].map((f, i) => {
-        const o = c.createOscillator(), g = c.createGain();
-        o.type = i < 2 ? "sawtooth" : "triangle"; o.frequency.value = f; g.gain.value = [0.3, 0.2, 0.3, 0.3, 0.16][i];
-        o.connect(g).connect(soft); o.start(); return o;
-      });
-      soft.connect(gain).connect(out);
-      this.hum = { gain, stop: () => tones.forEach((o) => o.stop(c.currentTime + 1.6)) };
+    const { context: c, music, hum } = this.made, t = c.currentTime;
+    music.gain.setTargetAtTime(mood ? level : 0, t, !mood ? 0.03 : mood === "soft" ? 0.5 : 0.18);
+    hum.gain.setTargetAtTime(mood ? HUM[mood] : 0, t, 0.3);
+  }
+  /** `own`: the visitor's clap and other things that must be heard at once, however soft the music is. */
+  play(hits: Hit[], after = 0, own = false) {
+    if (!this.sounds || !this.mood) return;
+    const { context: c, out, music } = this.made!;
+    for (const h of hits) {
+      const key = keyOf(h); let buffer = this.kept.get(key);
+      if (!buffer) this.kept.set(key, (buffer = this.buffer(c, render(h))));
+      const source = c.createBufferSource(), gain = c.createGain(), one = { source, gain };
+      source.buffer = buffer; gain.gain.value = h.loud; source.connect(gain).connect(own && this.mood === "full" ? out : music);
+      source.onended = () => { gain.disconnect(); this.playing.delete(one); };
+      this.playing.add(one); source.start(c.currentTime + Math.max(0, after + h.after) / 1000);
     }
-    this.hum.gain.gain.setTargetAtTime(level * 0.16, c.currentTime, 0.45);
-    if (!level) { this.hum.stop(); this.hum = null; }
   }
-  /** Stops what is still to come. */
-  quiet() { this.playing.forEach((g) => { try { g.disconnect(); } catch { /* gone */ } }); this.playing.clear(); }
-  close() { this.quiet(); void this.made?.context.close().catch(() => {}); this.made = null; this.hum = null; }
+  /** Stops what is playing and what is still to come, without a click. */
+  hush() {
+    const c = this.made?.context; if (!c) return;
+    this.playing.forEach(({ source, gain }) => { try { gain.gain.setTargetAtTime(0, c.currentTime, 0.02); source.stop(c.currentTime + 0.12); } catch { /* gone */ } });
+  }
+  close() { this.playing.clear(); void this.made?.context.close().catch(() => {}); this.made = null; }
 
-  private bus(t: number, loud: number) {
-    const { context: c, out } = this.made!, g = c.createGain();
-    g.gain.value = loud; g.connect(out); this.playing.add(g);
-    setTimeout(() => { this.playing.delete(g); g.disconnect(); }, Math.max(0, t - c.currentTime) * 1000 + 1200);
-    return g;
-  }
-  private tone(to: AudioNode, t: number, from: number, down: number, lasts: number, loud: number, fall: number) {
-    const c = this.made!.context, o = c.createOscillator(), g = c.createGain();
-    o.frequency.setValueAtTime(from, t); if (fall) o.frequency.exponentialRampToValueAtTime(down, t + fall);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(loud, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + lasts);
-    o.connect(g).connect(to); o.start(t); o.stop(t + lasts + 0.02);
-  }
-  private puff(to: AudioNode, t: number, tone: number, sharp: number, fade: number, loud: number) {
-    const { context: c, noise } = this.made!, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-    s.buffer = noise; f.type = "bandpass"; f.frequency.value = tone; f.Q.value = sharp;
-    g.gain.setValueAtTime(loud * 1.6, t); g.gain.exponentialRampToValueAtTime(0.0001, t + fade * 5);
-    s.connect(f).connect(g).connect(to); s.start(t, Math.random() * 0.6, fade * 5 + 0.02);
-  }
+  private buffer(c: AudioContext, s: Float32Array<ArrayBuffer>) { const b = c.createBuffer(1, s.length, RATE); b.copyToChannel(s, 0); return b; }
 }

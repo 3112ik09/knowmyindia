@@ -1,181 +1,167 @@
 "use client";
-// The dance game: watch, follow, faster, you lead. It knows nothing about one dance: that is in lib/dance/dances.ts and in the Stage.
-import { useEffect, useRef, useState, type ComponentType, type KeyboardEvent } from "react";
+// The dance game: come in, join, and clap the circle full. It knows nothing about one dance: that is in lib/dance/dances.ts and in the Stage.
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type KeyboardEvent } from "react";
 import type { Dance } from "@/lib/dance/dances";
-import { Beats, Cues, energy, example, FIRST_LATE, KEEPS_GOING, lateAfter, ledFor, OFFER_SKIP, SHOW_AGAIN } from "@/lib/dance/rhythm";
+import { clapHits, Groove, hitsFor, joinHits, lastHits } from "@/lib/dance/music";
+import { Beats, Circle, Cues, OFFER_SKIP, reply, RESTS } from "@/lib/dance/rhythm";
 import Frame from "../../place/visit/Frame";
 import Nudge from "../../place/visit/Nudge";
 import type { Opened } from "../../place/visit/open";
 import { useVisit } from "../../place/visit/useVisit";
-import { Drum } from "./sounds";
+import { Band } from "./sounds";
 import type { Phase, StageProps } from "./types";
 import "./dance.css";
 
-/** Moments with the big button. The first two also take questions. */
-const PLAYING: Phase[] = ["watch", "turn", "next", "lead", "leading", "finale", "win"];
+/** How lively the dancers are in each moment. While the visitor claps, it grows with the circle. */
+const LIVELY: Record<Exclude<Phase, "dance">, number> = { waiting: 0, arrive: 0.15, invite: 0.2, watching: 0.35, finale: 1, full: 0.8, done: 0.25 };
+/** Beats of the whirl, before the last one. */
+const WHIRL = 8;
 const now = () => performance.now();
 
 export default function Game({ dance, Stage, opened }: { dance: Dance; Stage: ComponentType<StageProps>; opened: Opened }) {
-  const { kit, facts, mapUrl, world, mock } = opened, { guide, words: all } = kit, ui = all[dance.id].ui;
-  const most = dance.start + dance.beats * dance.rounds.length;
-  const [cues] = useState(() => new Cues()), [drum] = useState(() => new Drum()), [beats] = useState(() => new Beats());
-  const [lit, setLit] = useState(0), [joined, setJoined] = useState(dance.start);
-  const [late, setLate] = useState(false), [stuck, setStuck] = useState(false);
-  /** This round's beats, or all of them while leading. `began`: when it became the visitor's turn. */
-  const play = useRef({ round: 0, times: [] as number[], began: 0, shown: false, over: false, joined: dance.start, stumbled: 0 });
-  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  const { kit, facts, mapUrl, world, mock } = opened, { guide, words: all } = kit, ui = all[dance.id].ui, common = all.common, { song } = dance;
+  const [cues] = useState(() => new Cues()), [band] = useState(() => new Band(song)), [groove] = useState(() => new Groove(song)), [beats] = useState(() => new Beats());
+  const circle = useRef<Circle>(null), [seen, setSeen] = useState({ joined: dance.start, step: 0, claps: 0 });
+  const people = () => (circle.current ??= new Circle(dance));
+  const [resting, setResting] = useState(false), [stuck, setStuck] = useState(false);
+  /** `since`: when the visitor joined. `early`: claps before they were asked. `over`: the circle is full. */
+  const game = useRef({ since: 0, early: 0, over: false }), timers = useRef(new Set<ReturnType<typeof setTimeout>>()), hands = useRef<HTMLButtonElement>(null);
+  const later = (ms: number, what: () => void) => { const t = setTimeout(() => { timers.current.delete(t); what(); }, Math.max(0, ms)); timers.current.add(t); };
 
   const visit = useVisit({
     place: dance.id, kit, first: "arrive" as Phase,
-    says: { arrive: "arrive", job: "job", next: "next", lead: "lead", win: "win" },
-    next: { arrive: "job", job: "watch", next: "watch", lead: "leading", win: "done" },
-    // Between the rounds people go on clapping. That must not be taken for speech.
-    want: (p) => (p === "turn" || p === "leading" ? "beat" : p === "arrive" || p === "job" ? "talk" : "nothing"),
-    onBeat: () => beat("mic"),
+    says: { arrive: "welcome", invite: "invite", watching: "watching", dance: "along", full: "full" },
+    next: { arrive: "invite", full: "done" },
+    repeats: (p) => p === "invite",
+    // Before the dance a clap and words both count. In the dance every sharp sound is a clap.
+    want: (p) => (p === "dance" ? "beat" : p === "finale" ? "nothing" : p === "full" ? "talk" : "clap"),
+    onClap: () => clap("mic"), onBeat: () => clap("mic"),
+    onWords: (words) => {
+      const p = visit.phaseNow.current as Phase, said = ["arrive", "invite", "watching"].includes(p) ? reply(words, ui.join, ui.justWatch) : null;
+      if (said === "join") join(); else if (said === "watch" && p !== "watching") watch(); else return false;
+      return true;
+    },
   });
-  const { phase, go, voice: v } = visit;
+  const { phase, go, voice: v } = visit, listening = v.mic === "on" || v.mic === "asking";
 
-  const later = (ms: number, what: () => void) => { const t = setTimeout(() => { timers.current.delete(t); what(); }, ms); timers.current.add(t); };
-  function stopAll() { timers.current.forEach(clearTimeout); timers.current.clear(); drum.quiet(); }
+  function join() { v.unlock(); band.wake(); void go("dance"); }
+  function watch() { v.closeMic(); v.unlock(); void go("watching"); } // without the microphone they can hear the music
 
-  /** One beat of the visitor. Everything that shows or sounds because of it starts here, at once. */
-  function beat(from: "touch" | "mic") {
-    const at = now(), p = visit.phaseNow.current as Phase, g = play.current;
-    if (!beats.take(at, from)) return;
-    if (from === "touch") { drum.wake(); v.unlock(); }
-    if (p === "job") { cues.beat(at, from); void go("watch"); return; } // already clapping, so no more words
-    if (p === "waiting" || p === "arrive" || p === "done") return;
-    cues.beat(at, from);
-    // With the microphone on, our own claps would come back in as beats. Then there is light and movement, and the visitor's own sound.
-    const aloud = v.mic !== "on";
-    if (aloud) drum.clap(1 + Math.floor(g.joined / 3), 0, 0.8);
+  /** One clap of the visitor. Everything that shows or sounds because of it starts here, at once. */
+  function clap(from: "touch" | "mic", where?: { x: number; y: number }) {
+    const at = now(), p = visit.phaseNow.current as Phase, g = game.current, c = people();
+    if (p === "waiting" || p === "done" || !beats.take(at, from)) return;
+    if (from === "touch") { band.wake(); v.unlock(); }
+    cues.send("clap", at, where);
+    band.play(clapHits(song, listening ? "soft" : "full", c.claps), 0, true);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) hands.current?.animate([{ transform: "scale(.94)" }, { transform: "scale(1)" }], { duration: 160 });
+    if (p === "arrive" || p === "invite" || p === "watching") {
+      // Whoever claps has joined. But someone who is typing or asking is not carried away, and one clap during the welcome may be an accident.
+      if (visit.text.trim() || visit.status || (p === "arrive" && ++g.early < 2)) return;
+      void go("dance");
+    } else if (p !== "dance") return;
     if (g.over) return;
-    if (p === "turn") {
-      g.times.push(at); setLate(false); setStuck(false);
-      const n = g.times.length;
-      if (aloud) { drum.hit(n % 2 ? "dha" : "tin", 0, 0.75); drum.bells(90); }
-      setLit(n); g.joined = Math.min(most, g.joined + 1); setJoined(g.joined); cues.send("join", at);
-      if (n < dance.beats) return;
-      g.over = true; g.round++;
-      later(180, () => cues.send("whirl", now()));
-      later(950, () => void go(g.round < dance.rounds.length ? "next" : "lead"));
-    } else if (p === "leading") {
-      g.times.push(at); setLate(false); setStuck(false);
-      if (aloud) {
-        const n = g.times.length, gap = at - (g.times[n - 2] ?? -9999);
-        drum.hit(n % 2 ? "dha" : "tin", 0, 0.95);
-        if (gap > 300 && gap < 1000) drum.hit("tin", gap / 2, 0.3); // a light hit in between, so any beat sounds like a dance
-      }
-    }
+    if (c.clap(at)) { cues.send("join", at); band.play(joinHits(song, listening ? "soft" : "full"), 0, true); }
+    show(); setResting(false); setStuck(false);
+    if (c.full) { g.over = true; later(950, () => void go("finale")); }
   }
+  function show() { const c = people(); setSeen({ joined: c.joined, step: c.step, claps: c.claps }); }
 
-  const latest = useRef({ go, finish }); useEffect(() => { latest.current = { go, finish }; });
-  function finish() {
-    const g = play.current;
-    if (g.over) return;
-    g.over = true; void go("finale");
-  }
-
-  // What each moment does by itself.
-  useEffect(() => {
-    const g = play.current, going: ReturnType<typeof setTimeout>[] = [];
-    const wait = (ms: number, what: () => void) => { going.push(setTimeout(what, Math.max(0, ms))); };
-    if (phase !== "turn") g.over = false;
-    setLate(false); setStuck(false);
-    if (phase === "watch") {
-      const { at, turn } = example(dance.beats, dance.rounds[g.round] ?? dance.rounds[0]), heard = drum.delay;
-      setLit(0); cues.waiting = false;
-      at.forEach((ms, i) => {
-        drum.hit(i % 2 ? "tin" : "dha", ms); drum.clap(3, ms, 0.45);
-        wait(ms + heard, () => { setLit(i + 1); cues.beat(now(), "drum"); });
-      });
-      beats.deafUntil(now() + at.at(-1)! + heard + 230);
-      // Cleared here and not after the change, because the first clap may come at the very same moment.
-      wait(turn + heard, () => { Object.assign(g, { times: [], over: false, began: now() }); setLit(0); void latest.current.go("turn"); });
-      return () => { going.forEach(clearTimeout); drum.quiet(); };
-    }
-    if (phase === "turn" || phase === "leading") {
-      if (phase === "leading") { g.times = []; g.began = now(); }
-      g.stumbled = -1;
-      const look = setInterval(() => {
-        const t = now(), last = g.times.at(-1), since = t - (last ?? g.began), n = g.times.length;
-        if (phase === "leading") {
-          cues.lively = energy(g.times, t);
-          drum.swell(0.25 + cues.lively * 0.75);
-          if (ledFor(g.times, t) >= dance.lead) return latest.current.finish();
-        }
-        if (g.over) return;
-        const allowed = last === undefined ? FIRST_LATE : phase === "turn" ? lateAfter(dance.rounds[g.round] ?? 700) : KEEPS_GOING + 500;
-        if (since > allowed && g.stumbled !== n) { g.stumbled = n; cues.waiting = true; cues.send("stumble", t); setLate(true); }
-        if (since > OFFER_SKIP) setStuck(true);
-        if (phase === "turn" && !n && !g.shown && since > SHOW_AGAIN) { g.shown = true; void latest.current.go("watch"); }
-      }, 100);
-      return () => { clearInterval(look); drum.swell(0); };
-    }
-    if (phase === "next" || phase === "lead") { g.shown = false; cues.waiting = false; }
-    if (phase === "finale") {
-      cues.lively = 1; cues.waiting = false;
-      cues.send("whirl", now());
-      [0, 170, 340, 680].forEach((ms, i) => {
-        drum.hit(i === 1 ? "tin" : "dha", ms, i === 3 ? 1.2 : 0.8); drum.clap(7, ms, i === 3 ? 1.1 : 0.6);
-        wait(ms, () => cues.beat(now(), "party"));
-      });
-      drum.bells(700); drum.bells(850);
-      wait(1500, () => void latest.current.go("win"));
-    }
-    if (phase === "win" || phase === "done") {
-      // They go on by themselves for a while.
-      cues.waiting = false; cues.lively = phase === "win" ? 0.8 : 0.3;
-      const on = setInterval(() => cues.beat(now(), "party"), phase === "win" ? 480 : 900);
-      return () => { clearInterval(on); going.forEach(clearTimeout); };
-    }
-    return () => going.forEach(clearTimeout);
-  }, [phase, dance, drum, cues, beats]);
-
-  useEffect(() => { drum.setMuted(v.muted); }, [drum, v.muted]);
-  useEffect(() => {
-    const mine = timers.current, wake = () => drum.wake();
-    window.addEventListener("click", wake); // a phone may let sound start only here
-    if (navigator.userActivation?.hasBeenActive) drum.wake();
-    return () => { window.removeEventListener("click", wake); mine.forEach(clearTimeout); drum.close(); };
-  }, [drum]);
-
-  function again() {
-    stopAll(); Object.assign(play.current, { round: 0, times: [], shown: false, over: false, joined: dance.start });
-    cues.lively = 0; cues.waiting = false; cues.send("clear", now()); setLit(0); setJoined(dance.start); visit.again();
-  }
-  /** Goes on without the beats. Whoever has not come yet comes now. */
+  /** Goes on without claps. Whoever has not come yet comes now. */
   function skip() {
-    const g = play.current;
-    if (phase === "leading") return finish();
-    while (g.joined < dance.start + dance.beats * (g.round + 1)) { g.joined++; cues.send("join", now()); }
-    setJoined(g.joined); g.round++; g.over = true;
-    void go(g.round < dance.rounds.length ? "next" : "lead");
+    const g = game.current, c = people();
+    if (g.over) return;
+    g.over = true; setStuck(false);
+    let i = 0; for (; !c.full; i++) { c.come(); later(i * 110, () => { cues.send("join", now()); }); }
+    show(); later(i * 110 + 750, () => void go("finale"));
+  }
+  function again() {
+    timers.current.forEach(clearTimeout); timers.current.clear();
+    circle.current = new Circle(dance); cues.send("clear", now()); show(); visit.again();
   }
 
-  // A beat counts when the finger comes down, not when it leaves. A click without a finger or a key comes from a screen reader.
-  const seen = useRef(-9999);
+  // What the clock below needs to know now.
+  const talking = v.state !== "quiet", latest = useRef({ go, people, listening, talking });
+  useEffect(() => { latest.current = { go, people, listening, talking }; });
+
+  // The clock: it plans the music a little ahead, and notices when nobody claps.
+  useEffect(() => {
+    const began = now(), g = game.current; let ends = 0;
+    setResting(false); setStuck(false);
+    if (phase === "arrive") Object.assign(g, { early: 0, over: false });
+    if (phase === "waiting") groove.stop();
+    else if (phase === "finale") { if (!groove.on) groove.start(began + 100); groove.finish(WHIRL); cues.send("whirl", began); }
+    else if (!groove.on) groove.start(began + 120);
+    if (phase === "dance") g.since = began;
+    cues.cheer = phase === "finale" || phase === "full";
+    const tick = () => {
+      const t = now(), { people, listening, talking, go } = latest.current, c = people(), quiet = t - Math.max(g.since, c.last);
+      const idle = phase === "dance" && quiet > RESTS;
+      cues.lively = phase !== "dance" ? LIVELY[phase] : idle ? 0.12 : 0.25 + c.filled * 0.6;
+      if (phase === "dance" && !g.over) { setResting(idle); if (quiet > OFFER_SKIP) setStuck(true); }
+      if (phase !== "finale") groove.change(phase === "dance" ? c.step : phase === "full" ? 1 : 0);
+      // With the microphone on the app hears itself. While it listens for words there is no music at all, and while it listens for claps only the soft one.
+      const mood = phase === "waiting" ? null : !listening || phase === "finale" ? "full" : phase === "dance" ? "soft" : null;
+      const level = phase === "done" ? Math.max(0, 0.4 - (t - began) / 16000) : (phase === "arrive" || phase === "invite" ? 0.7 : 1) * (talking ? 0.35 : 1) * (idle ? 0.45 : 1);
+      band.set(mood, Math.round(level * 50) / 50);
+      if (phase === "done" && level <= 0) band.set(null, 0);
+      const heard = band.delay;
+      for (const b of groove.due(t, t + 170)) {
+        cues.beats.push({ ...b, at: b.at + heard });
+        band.play(b.last ? lastHits(song) : hitsFor(song, b.step, b.n, mood ?? "full", 1 + Math.floor(c.joined / 2.5)), b.at - t);
+        if (b.last) { cues.send("hold", b.at + heard); ends = b.at + heard + 1300; }
+      }
+      // Whoever hardly clapped did not fill the circle, so nobody tells them so.
+      if (ends && t > ends) { ends = 0; void go(c.claps >= 4 ? "full" : "done"); }
+    };
+    tick(); const clock = setInterval(tick, 50);
+    return () => clearInterval(clock);
+  }, [phase, song, groove, band, cues]);
+
+  // The full music dies away before the microphone counts, and it is closed for the big finish, so that can be loud.
+  useEffect(() => { if (listening) beats.deafUntil(now() + 500); }, [listening, beats]);
+  const { closeMic } = v; useEffect(() => { if (phase === "finale") closeMic(); }, [phase, closeMic]);
+  useEffect(() => { band.setMuted(v.muted); }, [band, v.muted]);
+  useEffect(() => {
+    const mine = timers.current, wake = () => band.wake(), hide = () => { if (document.hidden) band.hush(); };
+    window.addEventListener("click", wake); document.addEventListener("visibilitychange", hide); // a phone may let sound start only in a tap
+    if (navigator.userActivation?.hasBeenActive) band.wake();
+    return () => { window.removeEventListener("click", wake); document.removeEventListener("visibilitychange", hide); mine.forEach(clearTimeout); band.close(); };
+  }, [band]);
+
+  // Lines and buttons differ in length. The words keep the most room they have needed since the start, so the picture never jumps while people dance.
+  const page = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const talk = page.current?.querySelector<HTMLElement>(".talk"); if (!talk) return;
+    const fit = () => { if (phase === "waiting" || phase === "done") talk.style.minHeight = ""; else talk.style.minHeight = `${Math.ceil(talk.getBoundingClientRect().height)}px`; };
+    const turned = () => { talk.style.minHeight = ""; fit(); };
+    fit(); window.addEventListener("resize", turned);
+    return () => window.removeEventListener("resize", turned);
+  }, [phase]);
+
+  // A clap counts when the finger comes down, not when it leaves. A click without a finger or a key comes from a screen reader.
+  const pressed = useRef(-9999);
   const press = {
-    onPointerDown: (e: { button: number }) => { if (e.button) return; seen.current = now(); beat("touch"); },
-    onPointerUp: () => { seen.current = now(); },
-    onKeyDown: (e: KeyboardEvent) => { if (e.key !== " " && e.key !== "Enter") return; e.preventDefault(); if (!e.repeat) { seen.current = now(); beat("touch"); } },
-    onClick: () => { if (now() - seen.current > 900) beat("touch"); },
+    onPointerDown: (e: { button: number }) => { if (e.button) return; pressed.current = now(); clap("touch"); },
+    onPointerUp: () => { pressed.current = now(); },
+    onKeyDown: (e: KeyboardEvent) => { if (e.key !== " " && e.key !== "Enter") return; e.preventDefault(); if (!e.repeat) { pressed.current = now(); clap("touch"); } },
+    onClick: () => { if (now() - pressed.current > 900) clap("touch"); },
   };
 
-  const playing = PLAYING.includes(phase), big = playing || phase === "job";
-  const told = phase === "watch" ? ui.watch : phase === "turn" ? (late ? ui.waiting : ui.turn) : phase === "leading" || phase === "finale" ? (late ? ui.waiting : ui.leading) : null;
-  const line = told && visit.line ? { ...visit.line, text: told } : visit.line;
+  const playing = phase === "dance" || phase === "finale", line = playing && visit.line && seen.claps > 0 && v.state !== "speaking" ? { ...visit.line, text: ui.keepOn } : visit.line;
   return (
-    <div className="dance" data-playing={playing}>
+    <div ref={page} className="dance" data-playing={playing}>
       <Frame visit={{ ...visit, line, again }} kit={kit} begin={ui.begin} mapUrl={mapUrl} world={world} mock={mock} facts={facts}
-        words={{ ...ui, mic: big ? ui.micClap : undefined }} who={guide.name}
-        scene={<Stage who={guide.theme} phase={phase} talking={visit.speaker === "guide" && !told} label={`${ui.title}. ${ui.where}`} cues={cues} start={dance.start} beats={dance.beats} lit={lit} joined={joined} all={most}
-          onTap={() => beat("touch")} />}
+        words={{ ...ui, mic: playing || (visit.off && visit.hears) ? ui.micClap : undefined }} who={guide.name}
+        scene={<Stage who={guide.theme} phase={phase} talking={visit.speaker === "guide"} label={`${ui.title}. ${ui.where}`} cues={cues} start={dance.start} joined={seen.joined} all={dance.full} step={phase === "finale" || phase === "full" ? 3 : seen.step}
+          onTap={(at) => clap("touch", at)} />}
         actions={<>
-          {big && <Nudge key="clap" on={phase === "turn" && !lit}><button className="go dance-clap" {...press}>{ui.clap}</button></Nudge>}
-          {phase === "arrive" && <button onClick={() => { v.unlock(); void go("job"); }}>{all.common.skip}</button>}
-          {stuck && (phase === "turn" || phase === "leading") && <button onClick={skip}>{all.common.skip}</button>}
-          {phase === "win" && <button onClick={() => go("done")}>{all.common.finish}</button>}
+          {phase === "arrive" && <button onClick={() => { v.unlock(); void go("invite"); }}>{common.skip}</button>}
+          {(phase === "invite" || phase === "watching") && <Nudge key="join" on={phase === "invite" && visit.yourTurn && !visit.text}><button className="go dance-main" onClick={join}>{ui.join}</button></Nudge>}
+          {phase === "invite" && <button onClick={watch}>{ui.justWatch}</button>}
+          {playing && <Nudge key="clap" on={phase === "dance" && (!seen.claps || resting)}><button ref={hands} className="go dance-main dance-clap" {...press}>{ui.clap}</button></Nudge>}
+          {phase === "dance" && stuck && <button className="dance-skip" onClick={skip}>{common.skip}</button>}
+          {(phase === "watching" || phase === "full") && <button onClick={() => { v.unlock(); void go("done"); }}>{common.finish}</button>}
         </>} />
     </div>
   );

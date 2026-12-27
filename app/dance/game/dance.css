@@ -1,25 +1,28 @@
 /* The dances: deep night blue, and the light of a lamp. The page itself is app/place/visit/visit.css. */
 .dance .play .stage { background: #141b4d }
-.dance .play .acts { touch-action: manipulation }
-/* A beat must never be lost, so this button also works in the short rest after a change. Its place never changes while the visitor claps. */
-.dance .play .dance-clap { pointer-events: auto; font-size: 26px; min-height: 64px; min-width: 190px; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent }
-.dance .play .dance-clap:active { transform: translateY(3px) scale(.98); background: var(--deep) }
-/* While the visitor claps there is nothing to type, and the picture gets the room. The note is on the first and last page. */
+/* The words take the same room in every moment, so the picture never jumps. */
+.dance .play:not(.p-waiting, .p-done) .talk { position: relative; align-content: start }
+.dance .play:not(.p-waiting, .p-done) .talk > .acts { touch-action: manipulation; min-height: 64px; align-items: center }
+.dance .play .dance-main { font-size: 26px; min-height: 64px; min-width: 190px }
+/* A clap must never be lost, so this button also works in the short rest after a change. Its place never changes while the visitor claps. */
+.dance .play .dance-clap { pointer-events: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent }
+.dance .play .dance-clap:active { background: var(--deep) }
+/* While the visitor claps there is nothing to type. The note keeps its room, and a quiet way to go on appears there. */
 .dance[data-playing=true] .reply :is(input, button:not(.mic), .other) { display: none }
-.dance[data-playing=true] .note { display: none }
+.dance .play:not(.p-waiting, .p-done) .reply { min-height: 52px; align-items: center }
+.dance[data-playing=true] .note { visibility: hidden }
+.dance .play .dance-skip { position: absolute; right: max(4vw, 18px); bottom: 14px }
 /* A small microphone, so it is clear which button is for real clapping. */
 .dance[data-playing=true] .mic { display: inline-flex; align-items: center; justify-content: center; gap: 8px }
 .dance[data-playing=true] .mic::before { content: ""; flex: none; width: 17px; height: 24px; background: currentColor; -webkit-mask: var(--mic) center / contain no-repeat; mask: var(--mic) center / contain no-repeat; --mic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 24'%3E%3Crect x='4.500' width='8' height='14' rx='4'/%3E%3Cpath d='M1.500 9.500v1.500a7 7 0 0 0 14 0V9.500M8.500 18v5M4 23h9' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") }
-@media (min-width: 701px) {
-  .dance[data-playing=true] .talk { grid-template-columns: minmax(0, 1fr) auto auto }
-  .dance[data-playing=true] .reply { grid-column: auto; max-width: 300px } .dance[data-playing=true] .reply .mic { min-height: 64px }
-}
 @media (max-width: 700px) {
-  .dance .nudge:has(.dance-clap) { flex: 1 1 auto }
-  .dance .play .dance-clap { width: 100%; min-width: 150px }
-  /* the big button and the microphone side by side */
-  .dance[data-playing=true] .talk { grid-template-columns: minmax(0, 1.25fr) minmax(0, auto); column-gap: 12px; align-items: end }
-  .dance[data-playing=true] .words { grid-column: 1 / -1 }
-  .dance[data-playing=true] .reply { grid-column: auto } .dance[data-playing=true] .reply .mic { min-height: 64px; max-width: 42vw }
-  .dance[data-playing=true] .reply:has(.refused) { grid-column: 1 / -1 }
+  .dance .play:not(.p-waiting, .p-done) .talk > .acts { min-height: 86px }
+  .dance .play:not(.p-waiting, .p-done) .line { min-height: 4.15em } /* the welcome has three lines */
+  .dance .play:is(:lang(te), :lang(kn), :lang(ml), :lang(or), :lang(bn), :lang(pa)):not(.p-waiting, .p-done) .line { min-height: 4.4em }
+  .dance .nudge:has(.dance-main) { flex: 1 1 0; min-width: 0 }
+  .dance .play .dance-main { width: 100%; min-width: 0; padding-inline: 12px; font-size: 24px }
+  .dance[data-playing=true] .reply .mic { flex: 1 1 100%; padding-block: 3px; line-height: 1.15 }
+  /* Right under the microphone, because long words can push the end of the page below the screen. */
+  .dance .play .talk > .acts { position: relative } .dance .play .dance-skip { right: 0; bottom: auto; top: calc(100% + 82px) }
+  .dance .play:has(.mic):has(.refused) .dance-skip { top: calc(100% + 136px) }
 }
