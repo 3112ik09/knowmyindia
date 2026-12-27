@@ -21,7 +21,7 @@ The app opens on a sunrise over all six monuments. Tap one for a small surprise,
 4. **Explain it.** The guide asks why it worked. Speak, type or tap an answer. If you are close, the guide helps you get there.
 5. **Get your stamp**, with three facts, their sources and a link to the real place on Google Maps.
 
-![Five guides to choose from, each with the name of their language](docs/screens/guides-desktop.png)
+![Eleven guides to choose from, each with the name of their language](docs/screens/guides-desktop.png)
 
 | Guide | Language |
 |---|---|
@@ -30,14 +30,14 @@ The app opens on a sunrise over all six monuments. Tap one for a small surprise,
 | Kathir | Tamil |
 | Lakshmi | Telugu |
 | Kiran | Kannada |
-| Mukta | Marathi * |
-| Anik | Bengali * |
-| Hetal | Gujarati * |
-| Anoop | Malayalam * |
-| Jeet | Punjabi * |
-| Lipi | Odia * |
+| Mukta | Marathi |
+| Anik | Bengali |
+| Hetal | Gujarati |
+| Anoop | Malayalam |
+| Jeet | Punjabi |
+| Lipi | Odia |
 
-These are the 11 languages that Sarvam's voices can speak. The six marked * are complete, but they stay closed on the public site until their words are approved. `npm run dev` shows them all.
+These are the 11 languages that Sarvam's voices can speak. No native speaker has checked Marathi, Bengali, Gujarati, Malayalam, Punjabi or Odia yet.
 
 ![The map, where Asha suggests a place](docs/screens/map-desktop.png)
 
@@ -89,11 +89,11 @@ Every word the visitor sees or hears is in `content/`, one file for each languag
 1. Add the guide to `lib/guides.ts`: language, name, two voices and a theme. Draw them in `app/guide/Figure.tsx`, and give the theme its colours and border in `app/guide/themes.css`.
 2. Run `node scripts/words.mjs ta` (with your language's tag). It drafts `content/ta.json`. Add that file to `lib/content.ts`.
 3. Correct the words, then run `node scripts/voices.mjs ta`. It makes the hello and records the lines that never change.
-4. When a speaker has read everything, set `"checked": true` in the language's file.
+4. When the words are approved, best of all by a native speaker, set `"checked": true` in the language's file.
 
 Both scripts need a Sarvam key and Node 22.18 or newer. A language that is not in `lib/languages.ts` needs a line there too, and a new script needs a font in `app/layout.tsx`. The plain words for yes, no, left, right and so on are in `lib/stories/`.
 
-**A new language stays closed on the public site until its words are approved**, with `"checked": true`. Until then it opens only in development and in preview builds. Hindi, English, Tamil, Telugu and Kannada are open now. If a line sounds wrong in yours, please open an issue.
+**A new language stays closed on the public site until its words are approved**, with `"checked": true`. Until then it opens only in development and in preview builds. All 11 languages are open now. If a line sounds wrong in yours, please open an issue.
 
 ## What is real
 The guides are invented characters, and so are the stories in the games. The app says so. The history and science are real, and [SOURCES.md](SOURCES.md) lists where they come from.
