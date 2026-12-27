@@ -26,7 +26,8 @@ export async function POST(req: Request) {
   const names = language ? CONTENT[language]!.places : undefined, worlds = language && CONTENT[language]!.worlds;
   // At the doors and on the map they may also name a world, or a dance or instrument that is still to come.
   const expect = !place ? [...Object.values(names ?? {}).map((p) => p.name), ...(worlds ? [...WORLDS.map((w) => worlds[w]), ...Object.values(worlds.soon)] : [])] : names ? [names[place.id as keyof typeof names].name, GUIDES[language!]!.name] : [place.name];
-  if (place?.sounds) expect.push(...place.sounds);
+  // The drum talk, in the visitor's own letters. It helps most in Tamil, where "na" is otherwise heard as the word for "I".
+  if (place?.id === "tabla" && language) { const { na, ge } = CONTENT[language]!.tabla.ui; expect.push(na, ge, `${na} ${na} ${ge} ${na}`); }
   try {
     return Response.json(await listen(audio, expect, language));
   } catch (e) { return failure(e, "I could not hear that. You can type instead."); }

@@ -576,7 +576,8 @@
       "ektara": "Ektara",
       "bansuri": "Bansuri",
       "sitar": "Sitar"
-    }
+    },
+    "micNo": "No microphone. That's fine: tap a door."
   },
   "garba": {
     "ui": {

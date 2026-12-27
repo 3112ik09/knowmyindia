@@ -63,7 +63,7 @@ export default function Doors({ kit, mock, resting, places }: { kit: Kit; mock: 
         ))}
       </nav>
       {open && <div className="dr-into" data-world={open} />}
-      <GuideBox kit={kit} talk={talk} mock={mock} leaving={!!open} showing micNo={words.map.micNo} />
+      <GuideBox kit={kit} talk={talk} mock={mock} leaving={!!open} showing micNo={words.worlds.micNo} />
       {(talk.off || mock) && <p className="mm-credit"><strong>{talk.off ? words.common.resting : words.common.practice}</strong></p>}
     </main>
   );

@@ -17,8 +17,6 @@ export const Place = z.object({
   /** Where to stand and look in Street View. Open the link and look before changing this. None was found near Daulatabad. */
   street: z.object({ lat: z.number(), lng: z.number(), heading: z.number().min(0).max(360), pitch: z.number().min(-90).max(90) }).optional(),
   ready: z.boolean(),
-  /** Short sounds the visitor may say here, which Saaras should expect. */
-  sounds: z.array(z.string()).optional(),
   /** The pretend story the visitor and the guide are in, so the guide can talk about it. */
   story: z.string().optional(),
   question: z.string(),
@@ -168,7 +166,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "tabla", world: "music", name: "Tabla", city: "Played across India", doThis: "Say the drum sounds", ready: false, sounds: ["na", "ge", "ना", "गे"],
+    id: "tabla", world: "music", name: "Tabla", city: "Played across India", doThis: "Say the drum sounds", ready: false,
     story: "You are a guide of today, sitting with the visitor at a pair of drums. In this game the drums play what the visitor says. The sounds are made for this app and are not recordings.",
     question: "Why do you think drummers say the sounds out loud?",
     answer: "It helps them to learn and remember the beat. Saying that it helps them learn, practise, remember, keep the beat in mind, or teach it to someone, is right. Saying only that it sounds nice or is fun is \"no\". Saying only that it helps them, without saying with what, is \"partly\". Saying it makes the drum louder, or rests the hands, is \"no\".",
