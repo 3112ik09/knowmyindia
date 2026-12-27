@@ -9,6 +9,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "measure": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON measure/run.ts",
     "check-key": "node scripts/check-key.mjs",
     "check": "npm run typecheck && npm test && npm run build"
   },
