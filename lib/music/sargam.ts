@@ -7,7 +7,7 @@ export type Note = "sa" | "ga" | "pa";
 /** Longer spellings first. */
 const LATIN: [Note, string][] = [["sa", "saah?|sah?|shaa?"], ["ga", "gaah?|gah?|reh?|ray|maah?|mah?"], ["pa", "paah?|pah?|dhaa?|nih?|nee"]];
 /** All scripts are read as Devanagari. Tamil has one letter for ka and ga, and one for cha and sa. */
-const INDIC: [Note, string][] = [["sa", "[सशषचछ][ाॅ]?"], ["ga", "[गघक][ाॅ]?|रे|रॆ|र[ीि]|म[ाॅ]?"], ["pa", "[पफब][ाॅ]?|ध[ाॅ]?|न[ीि]"]];
+const INDIC: [Note, string][] = [["sa", "[सशषचछ][ाॅ]?"], ["ga", "[गघक][ाॅ]?|रे|रॆ|र[ीि]|म[ाॅ]?"], ["pa", "[पफब][ाॅे]?|ध[ाॅ]?|न[ीि]"]];
 const reader = (names: [Note, string][]) => ({ all: new RegExp(`^(?:${names.map(([, s]) => s).join("|")})+$`), each: new RegExp(names.map(([, s]) => `(${s})`).join("|"), "g"), names });
 const READ = { latin: reader(LATIN), indic: reader(INDIC) };
 const fillers = new Set(FILLERS.map(plain));
@@ -19,7 +19,8 @@ function readWord(word: string): Note[] | null {
 /** The notes they named, in their order. Null when they are saying something else.
  *  `easy`: they have just been asked for notes, so one is enough. Otherwise it takes three, and two different ones: "papa" is a word too. */
 export function readSargam(words: string, easy = false): Note[] | null {
-  const all = (plain(words).match(/[\p{L}\p{M}]+/gu) ?? []).filter((w) => !fillers.has(w)), read = all.map(readWord);
+  // Speech to text sometimes spells "pa" as "P A".
+  const all = (plain(words).replace(/\b([spg]) a\b/g, "$1a").match(/[\p{L}\p{M}]+/gu) ?? []).filter((w) => !fillers.has(w)), read = all.map(readWord);
   if (!all.length || /[?？]/.test(words) || all.some(asks) || !read.every((r) => r)) return null;
   const said = read.flatMap((r) => r!);
   return easy || (said.length >= 3 && new Set(said).size > 1) ? said.slice(0, LONGEST) : null;
