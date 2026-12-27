@@ -24,7 +24,7 @@ export async function judge({ place, language, stage, text, earlier = [] }: { pl
     const { understood, ready } = place.reason ? settle(reply, text, earlier, heardWords(place.id)) : place.both ? settleTwo(reply) : { understood: reply.understood, ready: null };
     reply = { ...reply, understood };
     // A right answer that still sends them on, in its only sentence, gets the written line.
-    const id = ready ?? (understood === "yes" && place.written ? "yes" : slipped ? (understood === "yes" ? "yes" : "hint") : understood === "yes" && sendsOn(reply.say) ? "yes" : null);
+    const id = ready ?? (understood === "partly" && place.closes ? "close" : understood === "yes" && place.written ? "yes" : slipped ? (understood === "yes" ? "yes" : "hint") : understood === "yes" && sendsOn(reply.say) ? "yes" : null);
     if (id && kit.lines[`${place.id}-${id}`]) line = kit.lines[`${place.id}-${id}`];
   }
   const sources = place.facts.filter((f) => reply.facts.includes(f.id)).map((f) => ({ text: f.text, source: f.source }));

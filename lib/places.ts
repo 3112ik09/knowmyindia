@@ -32,6 +32,8 @@ export const Place = z.object({
   reason: z.string().optional(),
   /** A right answer always gets the written line, because it says something every visitor must hear. */
   written: z.literal(true).optional(),
+  /** Half an answer always gets the written line "close", because a free reply here tends to give the rest away. */
+  closes: z.literal(true).optional(),
   /** What this guide must never get wrong, told to the guide at every stage. */
   careful: z.string().optional(),
   facts: z.array(Fact).min(3),
@@ -157,7 +159,8 @@ export const PLACES: Place[] = z.array(Place).parse([
     story: "You are a guide of today, standing with the visitor beside a garba circle at night. In this game their claps bring in new dancers. The dancers and the clapping are only made up for the game.",
     question: "What happened to the dance as it went on?",
     answer: "It got faster and faster: it starts slowly and speeds up. Saying that the dance, the beat, the clapping or the people got faster or quicker is right. Saying only that more people joined, or that the circle grew, is true in the game but only partly right. Saying it got slower, or that nothing changed, is \"no\".",
-    careful: "Garba is also worship during the festival of Navaratri, so speak of it and of the lamp with respect. Many people dance it, so never say everyone does.",
+    closes: true,
+    careful: "Garba is also worship during the festival of Navaratri, so speak of it and of the lamp with respect. Many people dance it, so never say everyone does. The lamp stands in a clay pot; it is not a goddess. Unless the visitor has already said that it got faster, never say or hint that the dance gets faster, quicker or starts slowly: only ask them how the clapping was at first, and how it was at the end. \"I don't know\" and questions to you are \"not_an_answer\", never \"partly\".",
     facts: [
       { id: "circle", text: "People dance in a counter-clockwise circle, singing and clapping together.", source: garba },
       { id: "faster", text: "It starts slowly and builds up to a fast whirl.", source: garba, spoils: true },
@@ -168,7 +171,9 @@ export const PLACES: Place[] = z.array(Place).parse([
     id: "tabla", world: "music", name: "Tabla", city: "Played across India", doThis: "Say the drum sounds", ready: false, sounds: ["na", "ge", "ना", "गे"],
     story: "You are a guide of today, sitting with the visitor at a pair of drums. In this game the drums play what the visitor says. The sounds are made for this app and are not recordings.",
     question: "Why do you think drummers say the sounds out loud?",
-    answer: "It helps them to learn and remember the beat. Saying that it helps them learn, practise, remember, keep the beat in mind, or teach it to someone, is right. Saying only that it sounds nice or is fun is \"no\". Saying only that it helps them, without saying with what, is \"partly\".",
+    answer: "It helps them to learn and remember the beat. Saying that it helps them learn, practise, remember, keep the beat in mind, or teach it to someone, is right. Saying only that it sounds nice or is fun is \"no\". Saying only that it helps them, without saying with what, is \"partly\". Saying it makes the drum louder, or rests the hands, is \"no\".",
+    closes: true,
+    careful: "Unless the visitor has already said it, never say or hint that the sounds help to learn, remember, memorise or practise: only ask them what they do before they can sing a new song. Do not ask about anything else, such as the black spot. \"I don't know\" and questions to you are \"not_an_answer\", never \"partly\".",
     facts: [
       { id: "two", text: "It is a set of two drums.", source: tablaPair },
       { id: "bols", text: "Players learn with spoken sounds called bols, which sound a bit like the drum.", source: tablaBols, spoils: true },
