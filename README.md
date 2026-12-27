@@ -6,9 +6,16 @@ You never only read. You clap, whisper, dance and play, and India answers.
 
 **Try it: [knowmyindia-eight.vercel.app](https://knowmyindia-eight.vercel.app)**
 
-[![Watch the video, 55 seconds](docs/video/poster.jpg)](docs/video/know-my-india.mp4)
+[![Watch the launch video, 52 seconds](docs/video/poster-launch.jpg)](docs/video/know-my-india-launch.mp4)
 
-**[Watch the video](docs/video/know-my-india.mp4)** (55 seconds, with sound)
+**[Watch the launch video](docs/video/know-my-india-launch.mp4)** (52 seconds, with sound)
+
+| More videos | |
+|---|---|
+| [<img src="docs/video/poster-day2.jpg" width="240" alt="The three painted doors"><br>Day 2 update](docs/video/know-my-india-day2.mp4), 56 seconds | The three doors, the monuments, the languages, Garba and the Tabla |
+| [<img src="docs/video/poster.jpg" width="240" alt="Golconda in Hindi"><br>First video](docs/video/know-my-india.mp4), 55 seconds | The monuments, with the older first screen |
+
+**Not on the live site yet:** Garba, the Tabla and the Taj Mahal. The new videos show parts of them. To try them, [run the app yourself](#run-it).
 
 ![The welcome page: the sun rises behind six monuments, with one button, Pick a guide](docs/screens/welcome-desktop.png)
 
@@ -18,9 +25,9 @@ Made for the Sarvam Year-End Hackathon, track "Open Initiative".
 The app opens on a sunrise over all six monuments. Tap one for a small surprise, or press the button to start.
 
 1. **Pick a guide.** Each guide speaks one language. They bow, say hello, and stay with you for the whole trip. You can change guide at any time and keep your stamps.
-2. **Choose a place.** On the map the guide suggests one. Say yes, no or another name, or just tap.
+2. **Choose a door, then a place.** Three painted doors lead to monuments, dances and music. On the map the guide suggests a place. Say yes, no or another name, or just tap.
 3. **Try it.** Every monument does something. Make it happen.
-4. **Explain it.** The guide asks why it worked. Speak, type or tap an answer. If you are close, the guide helps you get there.
+4. **Explain it.** At a monument, the guide asks why it worked. Speak, type or tap an answer. If you are close, the guide helps you get there.
 5. **Get your stamp**, with three facts, their sources and a link to the real place on Google Maps.
 
 ![Eleven guides to choose from, each with the name of their language](docs/screens/guides-desktop.png)
@@ -43,6 +50,8 @@ These are the 11 languages that Sarvam's voices can speak. No native speaker has
 
 ![The map, where Asha suggests a place](docs/screens/map-desktop.png)
 
+### Monuments
+
 | Place | What you do |
 |---|---|
 | Golconda Fort | Clap at the gate, and the warning climbs the hill |
@@ -51,6 +60,16 @@ These are the 11 languages that Sarvam's voices can speak. No native speaker has
 | Daulatabad Fort | Say left or right, and find the way through a dark passage |
 | Hawa Mahal | Open the windows: cool the room, but stay hidden |
 | Vitthala Temple, Hampi | Copy a tune on the stone columns |
+
+### Dances and music
+There is no question here. You just join in.
+
+| Place | What you do |
+|---|---|
+| Garba, Gujarat | Clap along, and more people join the circle |
+| Tabla, played across India | Tap the drums, say "na na ge na", then make your own tune |
+
+Both work in all 11 languages, and are not open on the live site yet.
 
 Every place works with every guide. Everything also works by tapping, with no microphone and no sound.
 
@@ -62,7 +81,7 @@ Every place works with every guide. Everything also works by tapping, with no mi
 
 Open [localhost:3000](http://localhost:3000). Add a language to the address to skip the welcome and have that guide ready, as in `/?lang=ta`, and a place to open it at once, as in `/?lang=ta&place=konark`. The Share button after a stamp makes a picture with such a link.
 
-It starts in practice mode, with prewritten replies and no Sarvam calls. The guides' saved lines still play. To use the real thing, make a file called `.env.local` with this line, and start it with `npm run dev:live`. Git ignores the file.
+It starts in practice mode, with prewritten replies and no Sarvam calls. The guides' saved lines still play. Places that are not finished, such as Garba and the Tabla, are open here too. To use the real thing, make a file called `.env.local` with this line, and start it with `npm run dev:live`. Git ignores the file.
 
     SARVAM_API_KEY=your key
 
