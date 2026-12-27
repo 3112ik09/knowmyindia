@@ -8,16 +8,20 @@ Clap, whisper and play your way through India's monuments. Pick one on the map, 
 
 **[Watch the video](docs/video/know-my-india.mp4)** (55 seconds, with sound)
 
-![Five guides to choose from, each with the name of their language](docs/screens/guides-desktop.png)
+![The welcome page: the sun rises behind six monuments, with one button, Pick a guide](docs/screens/welcome-desktop.png)
 
 Made for the Sarvam Year-End Hackathon, track "Learn a New Skill".
 
 ## How it works
+The app opens on a sunrise over all six monuments. Tap one for a small surprise, or press the button to start.
+
 1. **Pick a guide.** Each guide speaks one language. They bow, say hello, and stay with you for the whole trip. You can change guide at any time and keep your stamps.
 2. **Choose a place.** On the map the guide suggests one. Say yes, no or another name, or just tap.
 3. **Try it.** Every monument does something. Make it happen.
 4. **Explain it.** The guide asks why it worked. Speak, type or tap an answer. If you are close, the guide helps you get there.
 5. **Get your stamp**, with three facts, their sources and a link to the real place on Google Maps.
+
+![Five guides to choose from, each with the name of their language](docs/screens/guides-desktop.png)
 
 | Guide | Language |
 |---|---|
@@ -46,13 +50,24 @@ Every place is open with every guide. Everything also works by tapping, with no 
     npm install
     npm run dev
 
-Open [localhost:3000](http://localhost:3000). Add a language to the address to have that guide ready, as in `/?lang=ta`, and a place to open it at once, as in `/?lang=ta&place=konark`. The Share button after a stamp makes a picture with such a link.
+Open [localhost:3000](http://localhost:3000). Add a language to the address to skip the welcome and have that guide ready, as in `/?lang=ta`, and a place to open it at once, as in `/?lang=ta&place=konark`. The Share button after a stamp makes a picture with such a link.
 
 It starts in practice mode, with prewritten replies and no Sarvam calls. The guides' saved lines still play. To use the real thing, make a file called `.env.local` with this line, and start it with `npm run dev:live`. Git ignores the file.
 
     SARVAM_API_KEY=your key
 
 `npm run check` runs the type check, the tests, a search for leaked keys and the build.
+
+To stop all live Sarvam calls on a public site, set `SARVAM_OFF=1` and deploy again. The app then says that it can't listen or reply for now, and everything still works by tapping.
+
+## Test the guide
+`measure/explanations.json` has 60 explanations, each labelled as right, half right, wrong or not an answer. Claude Code helped write them and their labels. `measure/run.ts` sends them through the same judging code as the app and compares the results.
+
+    npm run measure -- --dry
+
+This makes no calls. A real run spends Sarvam credit and must be asked for with `--yes-spend-credit`. We have not done the full real run yet, so there is no score here.
+
+Two more scripts in `measure/` use Google's Gemini as a pretend visitor and as a second opinion on the labels. They are only for testing. The app itself uses only Sarvam's models.
 
 ## What Sarvam does
 - **Saaras v4** hears the visitor, in the guide's language
