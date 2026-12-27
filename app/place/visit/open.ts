@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { kitFor, type StoryId } from "@/lib/content";
 import { findPlace, mapsLink, shown as open } from "@/lib/places";
-import { isMock } from "@/lib/sarvam";
+import { isMock, isOff } from "@/lib/sarvam";
 import { chosenLanguage, type Search } from "@/lib/visitor";
 
 export async function titleOf(id: StoryId, search: Search): Promise<Metadata> {
@@ -14,12 +14,12 @@ export async function titleOf(id: StoryId, search: Search): Promise<Metadata> {
   // The preview picture and its question are about Hawa Mahal, so the other places show their own words when a link is posted.
   return id === "hawa-mahal" ? about : { ...about, openGraph: about, twitter: { card: "summary", ...about } };
 }
-/** `shown`: the three facts on the last screen. */
+/** `shown`: the three facts on the last screen. `kit.off`: live calls are switched off, so the page offers only what works without them. */
 export async function openPlace(id: StoryId, shown: string[], search: Search) {
   const language = await chosenLanguage(search);
   if (!language) redirect(`/?place=${id}`);
   if (!open(findPlace(id)!, language)) redirect(`/map?lang=${kitFor(language).guide.tag}`);
   const kit = kitFor(language), place = findPlace(id)!, words = kit.words[id].facts as Record<string, string>;
-  return { kit, facts: place.facts.filter((f) => shown.includes(f.id)).map((f) => ({ ...f, local: words[f.id] })), mapUrl: mapsLink(place), mock: isMock() };
+  return { kit: { ...kit, off: isOff() }, facts: place.facts.filter((f) => shown.includes(f.id)).map((f) => ({ ...f, local: words[f.id] })), mapUrl: mapsLink(place), mock: isMock() };
 }
 export type Opened = Awaited<ReturnType<typeof openPlace>>;

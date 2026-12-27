@@ -6,16 +6,17 @@ import { addStamp } from "@/lib/stamps";
 import type { Content, Kit, StoryId } from "@/lib/content";
 import type { SignedLine } from "@/lib/story";
 import { useVoice, type VoiceOptions } from "@/lib/voice/useVoice";
+import { whyNot, type Why } from "@/lib/voice/why";
 
 type LineId<S extends StoryId> = keyof Content[S]["lines"] & string;
 /** What the guide should know about how far the visitor is. See lib/guide.ts. */
 type Stage = "before" | "read" | "after";
-type Answer = { line: SignedLine; understood: "yes" | "partly" | "no" | "not_an_answer"; speaks?: Language; error?: string };
+type Answer = { line: SignedLine; understood: "yes" | "partly" | "no" | "not_an_answer"; speaks?: Language };
 
 export type VisitOptions<P extends string, S extends StoryId> = {
   place: S;
-  /** The visitor's own guide and their words. */
-  kit: Kit;
+  /** The visitor's own guide and their words. `off`: the page was opened with live calls switched off. */
+  kit: Kit & { off?: boolean };
   /** The first moment of the visit. */
   first: P;
   /** The line said in each moment. */
@@ -49,6 +50,7 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
   const [solved, setSolved] = useState(false);
   const [text, setText] = useState("");
   const [offer, setOffer] = useState<Language | null>(null); // they spoke a language that another guide speaks
+  const [off, setOff] = useState(!!o.kit.off); // no live calls: only taps, claps and whispers
   const phaseNow = useRef<Phase>(phase), spokeIn = useRef<Phase>(phase);
   const earlier = useRef<string[]>([]);
   const asking = useRef<AbortController | null>(null);
@@ -62,9 +64,13 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
   const setDone = (s: boolean) => { setSolved(s); guard(); };
   const hush = (why?: "more") => { asking.current?.abort(why); setThinking(false); };
 
+  const wanted = phase === "waiting" || phase === "done" ? "nothing" : o.want(phase);
+  /** Says kindly why there is no answer. When live calls are off, the page itself says so for the rest of the visit: see Frame. */
+  const sorry = (why: "silent" | Why) => { if (why === "off") setOff(true); else setNote(o.kit.words.common[why === "silent" ? "noHear" : why === "busy" ? "resting" : "broken"]); };
+
   const v = useVoice({
-    place: o.place, language,
-    want: phase === "waiting" || phase === "done" ? "nothing" : o.want(phase),
+    place: o.place, language, off,
+    want: off && wanted === "talk" ? "nothing" : wanted,
     onClap: () => o.onClap?.(),
     onWhisper: () => o.onWhisper?.(),
     onShout: () => o.onShout?.(),
@@ -77,7 +83,7 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
     onSpeechFailed: (why) => {
       if (spokeIn.current !== phaseNow.current) return;
       moveOn();
-      setNote(o.kit.words.common[why === "silent" ? "noHear" : "broken"]);
+      sorry(why);
     },
   });
 
@@ -119,14 +125,15 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
     const mine = (asking.current = new AbortController());
     const slow = setTimeout(() => mine.abort("slow"), 14_000);
     setNote(""); setThinking(true);
+    let why: Why = "failed";
     try {
       const r = await fetch("/api/ask", {
         method: "POST", headers: { "Content-Type": "application/json" }, signal: mine.signal,
         body: JSON.stringify({ place: o.place, text: words, language: language, stage, earlier: earlier.current }),
       });
+      if (!r.ok) { why = await whyNot(r); throw new Error(why); }
       const a: Answer = await r.json();
       if (asking.current !== mine) return;
-      if (!r.ok) throw new Error(a.error);
       earlier.current = [...earlier.current, words].slice(-6);
       setThinking(false); sent(); setOffer(a.speaks && o.kit.offers[a.speaks] ? a.speaks : null);
       if (stage === "after" && a.understood === "yes") {
@@ -140,7 +147,7 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
       if (mine.signal.reason === "more") earlier.current = [...earlier.current, words].slice(-6);
       if (asking.current !== mine || (mine.signal.aborted && mine.signal.reason !== "slow")) return;
       setThinking(false); moveOn();
-      setNote(o.kit.words.common.broken);
+      sorry(why);
     } finally { clearTimeout(slow); }
   }
 
@@ -157,6 +164,8 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
     const start = setTimeout(() => begin(), 50);
     return () => clearTimeout(start);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // With live calls off, the mic is only for claps and whispers. It does not stay open when it hears nothing.
+  useEffect(() => { if (off && wanted === "talk" && v.mic === "on") v.closeMic(); }, [off, wanted, v.mic]); // eslint-disable-line react-hooks/exhaustive-deps
   // A note covers the guide's line, so it goes away again.
   useEffect(() => { if (!note) return; const x = setTimeout(() => setNote(""), 4500); return () => clearTimeout(x); }, [note]);
 
@@ -164,6 +173,9 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
   return {
     place: o.place, phase, phaseNow, line, note, status, solved, settling, offer, text, setText, voice: v,
     speaker: !status && !note && v.state === "speaking" && line ? line.who : null,
+    off,
+    /** A clap or a whisper works now. The browser hears those itself. */
+    hears: wanted === "clap" || wanted === "whisper",
     asksNow: phase === o.asks && !solved,
     /** Nobody is talking and the buttons take a press. */
     yourTurn: v.state === "quiet" && !thinking && !settling,

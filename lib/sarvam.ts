@@ -2,14 +2,18 @@
 import { z } from "zod";
 import type { Language } from "./languages";
 
-export const isMock = () => process.env.SARVAM_MOCK === "1" || !process.env.SARVAM_API_KEY;
+/** The off switch, SARVAM_OFF=1: no live call at all, and nothing made up in its place. Any value but 0 or false counts, so a slip cannot leave it on. */
+export const isOff = () => !["", "0", "false"].includes((process.env.SARVAM_OFF ?? "").trim().toLowerCase());
+/** Practice mode: made-up replies. The off switch wins over it. */
+export const isMock = () => !isOff() && (process.env.SARVAM_MOCK === "1" || !process.env.SARVAM_API_KEY);
 
 export class SarvamError extends Error {
-  path: string; status: number;
-  constructor(path: string, status: number) { super(`Sarvam ${path} failed (${status || "no answer in time"})`); this.path = path; this.status = status; }
+  path: string; status: number | "off"; // 0 means no answer in time
+  constructor(path: string, status: number | "off") { super(`Sarvam ${path} failed (${status || "no answer in time"})`); this.path = path; this.status = status; }
 }
 
 async function call(path: string, body: BodyInit, limit: number, type?: string) {
+  if (isOff()) throw new SarvamError(path, "off");
   let res: Response;
   try {
     res = await fetch(`https://api.sarvam.ai${path}`, {

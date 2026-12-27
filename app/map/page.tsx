@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { kitFor } from "@/lib/content";
 import { PLACES, shown } from "@/lib/places";
-import { isMock } from "@/lib/sarvam";
+import { isMock, isOff } from "@/lib/sarvam";
 import { chosenLanguage, type Search } from "@/lib/visitor";
 import Ground from "./Ground";
 import IndiaMap from "./IndiaMap";
@@ -16,5 +16,5 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
   if (!language) redirect("/");
   const kit = kitFor(language), names = kit.words.places as Record<string, { name: string; do: string }>;
   const places = PLACES.filter((p) => shown(p, language));
-  return <IndiaMap kit={kit} mock={isMock()} places={places.map(({ id }) => ({ id, name: names[id].name, doThis: names[id].do }))}><Ground north={kit.words.map.north} places={places.map((p) => p.id)} /></IndiaMap>;
+  return <IndiaMap kit={kit} mock={isMock()} resting={isOff()} places={places.map(({ id }) => ({ id, name: names[id].name, doThis: names[id].do }))}><Ground north={kit.words.map.north} places={places.map((p) => p.id)} /></IndiaMap>;
 }
