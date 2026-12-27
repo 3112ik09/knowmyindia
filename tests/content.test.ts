@@ -56,3 +56,19 @@ test("on the public site, a language that nobody has read is closed", () => {
   vi.stubEnv("VERCEL_ENV", "preview"); expect(openLanguages()).toEqual(languages);
   expect(languageOfTag("fr")).toBeUndefined();
 });
+test("on the public site, nothing about an unfinished place is in what a page is given", () => {
+  // Everything as text, with the name of the Taj in each script.
+  const all = (l: Language) => JSON.stringify(kitFor(l)), taj = /taj|ताज|தாஜ்|తాజ్|ತಾಜ್/i, withTaj = languages.filter((l) => shown(PLACES.find((p) => p.id === "taj-mahal")!, l));
+  expect(withTaj).toEqual(expect.arrayContaining(["hi-IN", "en-IN"]));
+  const here = () => { for (const l of withTaj) { const k = kitFor(l); expect(k.words).toHaveProperty("taj-mahal"); expect(k.words.places).toHaveProperty("taj-mahal"); expect(k.lines).toHaveProperty("go-taj-mahal"); expect(k.lines).toHaveProperty("taj-mahal-arrive"); } };
+  here();
+  const before = Object.fromEntries(languages.map((l) => [l, kitFor(l)]));
+  vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("VERCEL_ENV", "production");
+  for (const l of languages) {
+    expect(all(l), l).not.toMatch(taj);
+    // and the finished places lose nothing
+    for (const p of PLACES.filter((p) => p.ready)) { expect(kitFor(l).words[p.id as "konark"]).toEqual(before[l].words[p.id as "konark"]); expect(kitFor(l).lines[`go-${p.id}`]).toEqual(before[l].lines[`go-${p.id}`]); }
+    expect(Object.keys(kitFor(l).lines)).toEqual(Object.keys(before[l].lines).filter((id) => !id.includes("taj-mahal")));
+  }
+  vi.stubEnv("VERCEL_ENV", "preview"); here();
+});

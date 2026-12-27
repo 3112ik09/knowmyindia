@@ -8,6 +8,8 @@ import hello from "@/content/hello.json";
 import { fixedLines, type Fixed } from "./fixed";
 import { GUIDES, type Guide } from "./guides";
 import type { Language } from "./languages";
+// lib/places.ts reads this file too. That is safe only while both use each other inside functions, never while loading.
+import { PLACES, shown } from "./places";
 import type { SignedLine } from "./story";
 
 export type Content = typeof en;
@@ -28,9 +30,15 @@ export type LineOf = SignedLine & { file: string };
 export type Kit = { language: Language; guide: Guide; words: Content; lines: Record<string, LineOf>; /** The other open languages: the question to change to them, in that language, and their tag. */ offers: Partial<Record<Language, { ask: string; tag: string }>> };
 const spoken = (l: Language, f: Fixed): LineOf => ({ who: f.who, text: f.text, language: l, speaker: f.speaker, mark: f.file, file: f.file });
 
+/** The words without the places this guide may not show here, so that nobody finds an unfinished place in the page's data. */
+function openWords(language: Language): Content {
+  const words = CONTENT[language]!, shut = PLACES.filter((p) => !shown(p, language)).map((p) => p.id);
+  const without = <T extends object>(from: T, keys: string[]) => Object.fromEntries(Object.entries(from).filter(([k]) => !keys.includes(k))) as T;
+  return { ...without(words, shut), places: without(words.places, shut), lines: without(words.lines, shut.map((id) => `go-${id}`)) };
+}
 /** Everything a page needs for one guide. Call it only for an open language. */
 export function kitFor(language: Language): Kit {
-  const guide = GUIDES[language]!, words = named(CONTENT[language]!, guide.name), others = openLanguages().filter((l) => l !== language);
+  const guide = GUIDES[language]!, words = named(openWords(language), guide.name), others = openLanguages().filter((l) => l !== language);
   return {
     language, guide, words,
     lines: Object.fromEntries(fixedLines(guide, words, HELLO[language]!.text).map((f) => [f.id, spoken(language, f)])),
