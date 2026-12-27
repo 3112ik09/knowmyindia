@@ -5,6 +5,8 @@
 .play:is(:lang(ta), :lang(te), :lang(kn), :lang(or), :lang(od)) h1 { font-weight: 700; line-height: 1.2 }
 .play header p { margin: 6px 0 0; font-weight: 700; font-size: 19px; color: #fff }
 .play .tools { position: absolute; right: max(3vw, 14px); top: 16px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px }
+/* the box is wider than its buttons, and what lies under it, such as the sun at Konark, must stay in reach */
+.play .tools { pointer-events: none } .play .tools > * { pointer-events: auto }
 .play .tools div { display: flex } .play .tools button { padding: 4px 12px; min-height: 44px; font-size: 16px }
 .play .tools div button { border-radius: 0; margin-left: -2.5px }
 .play .tools div button:first-child { border-radius: 8px 0 0 8px; margin-left: 0 } .play .tools div button:last-child { border-radius: 0 8px 8px 0 }
