@@ -25,7 +25,7 @@ const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matche
 /** The finished places, in the order they stand. On a phone the odd ones stand behind. */
 const SKY = <div className="st-sky" aria-hidden="true">{["daulatabad", "hawa-mahal", "gol-gumbaz", "hampi", "golconda", "konark"].map((id) => <span key={id}><Monument id={id} lit={false} /></span>)}</div>;
 
-export default function Start({ cards, ready, first, place, welcome }: { cards: Card[]; ready: Language | null; /** The tag of the browser's language. */ first: string; /** From a shared link: go there, not to the map. */ place?: string; /** The six places in the browser's language, if this address opens with the welcome. */ welcome?: Record<string, string> }) {
+export default function Start({ cards, ready, first, path, welcome }: { cards: Card[]; ready: Language | null; /** The tag of the browser's language. */ first: string; /** From a shared link: go there first. */ path?: string; /** The six places in the browser's language, if this address opens with the welcome. */ welcome?: Record<string, string> }) {
   const asked = useSearchParams().has("guides"), view = welcome && !asked ? "welcome" : "guides";
   const [chosen, setChosen] = useState(cards.find((c) => c.language === ready) ?? null);
   const [beat, setBeat] = useState(-1); // nobody waves until they are all there
@@ -93,7 +93,7 @@ export default function Start({ cards, ready, first, place, welcome }: { cards: 
           </svg>
           <div className="st-say">
             <p className="st-line" aria-live="polite">{chosen.hello.text}</p>
-            <Link className="go" href={`${place ? `/place/${place}` : "/map"}?lang=${chosen.tag}`}>{chosen.start.go}</Link>
+            <Link className="go" href={`${path ?? "/map"}?lang=${chosen.tag}`}>{chosen.start.go}</Link>
             <p className="st-note">{chosen.start.invented}</p>
           </div>
         </section>

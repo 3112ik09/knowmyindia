@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { Kit } from "@/lib/content";
+import { mapPath, type World } from "@/lib/worlds";
 import Share from "./Share";
 import type { Visit } from "./useVisit";
 import "./visit.css";
@@ -21,8 +22,10 @@ type Props = {
   scene: ReactNode;
   actions: ReactNode;    // the buttons for this moment
   facts: (Fact & { local?: string })[];
-  /** The real place on Google Maps. */
-  mapUrl: string;
+  /** The real place on Google Maps, if there is one. */
+  mapUrl?: string;
+  /** The map to go back to. */
+  world?: World;
   mock: boolean;
 };
 
@@ -47,9 +50,9 @@ function Stamp({ text }: { text: string }) {
   return <p className="stamp"><span ref={el}>{text}</span></p>;
 }
 
-export default function Frame({ visit, kit, words, begin, who, doing, hold, scene, actions, facts, mapUrl, mock }: Props) {
+export default function Frame({ visit, kit, words, begin, who, doing, hold, scene, actions, facts, mapUrl, world, mock }: Props) {
   const { phase, voice: v, status } = visit;
-  const { guide, words: { common } } = kit, t = (k: keyof typeof common) => common[k], map = `/map?lang=${guide.tag}`;
+  const { guide, words: { common } } = kit, t = (k: keyof typeof common) => common[k], map = mapPath(guide.tag, world);
   const said = status === "hearing" ? t("hearing") : status === "thinking" ? t("thinking") : visit.note || doing || visit.line?.text || "";
   // The button that was pressed is often gone in the next moment. Keyboard users then carry on from the first new one.
   const page = useRef<HTMLDivElement>(null);
@@ -85,7 +88,7 @@ export default function Frame({ visit, kit, words, begin, who, doing, hold, scen
           <div className="end">
             <Stamp text={words.stamp} />
             <div className="known"><ul>{facts.map((f) => <li key={f.id}>{f.local ?? f.text} <a href={f.source} target="_blank" rel="noreferrer">{t("source")}</a></li>)}</ul>
-              <a className="real" href={mapUrl} target="_blank" rel="noreferrer">{t("real")} <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2H10V8M10 2L2 10" /></svg></a></div>
+              {mapUrl && <a className="real" href={mapUrl} target="_blank" rel="noreferrer">{t("real")} <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2H10V8M10 2L2 10" /></svg></a>}</div>
             <div className="acts"><Link className="go" href={map}>{t("map")}</Link><Share place={visit.place} guide={guide} where={words.where} words={common} /><button onClick={visit.again}>{t("again")}</button></div>
           </div>
         ) : (

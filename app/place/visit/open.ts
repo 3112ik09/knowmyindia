@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { kitFor, type StoryId } from "@/lib/content";
 import { findPlace, mapsLink, shown as open } from "@/lib/places";
 import { isMock, isOff } from "@/lib/sarvam";
+import { mapPath } from "@/lib/worlds";
 import { chosenLanguage, type Search } from "@/lib/visitor";
 
 export async function titleOf(id: StoryId, search: Search): Promise<Metadata> {
@@ -16,10 +17,10 @@ export async function titleOf(id: StoryId, search: Search): Promise<Metadata> {
 }
 /** `shown`: the three facts on the last screen. `kit.off`: live calls are switched off, so the page offers only what works without them. */
 export async function openPlace(id: StoryId, shown: string[], search: Search) {
-  const language = await chosenLanguage(search);
+  const language = await chosenLanguage(search), place = findPlace(id)!;
   if (!language) redirect(`/?place=${id}`);
-  if (!open(findPlace(id)!, language)) redirect(`/map?lang=${kitFor(language).guide.tag}`);
-  const kit = kitFor(language), place = findPlace(id)!, words = kit.words[id].facts as Record<string, string>;
-  return { kit: { ...kit, off: isOff() }, facts: place.facts.filter((f) => shown.includes(f.id)).map((f) => ({ ...f, local: words[f.id] })), mapUrl: mapsLink(place), mock: isMock() };
+  if (!open(place, language)) redirect(mapPath(kitFor(language).guide.tag, place.world));
+  const kit = kitFor(language), words = kit.words[id].facts as Record<string, string>;
+  return { kit: { ...kit, off: isOff() }, facts: place.facts.filter((f) => shown.includes(f.id)).map((f) => ({ ...f, local: words[f.id] })), mapUrl: mapsLink(place), world: place.world, mock: isMock() };
 }
 export type Opened = Awaited<ReturnType<typeof openPlace>>;

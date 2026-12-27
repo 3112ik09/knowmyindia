@@ -22,5 +22,5 @@ export const browserTag = async (cards: Card[]) => firstTag((await headers()).ge
 /** What the welcome calls the places it shows, for a screen reader. */
 export const placeNames = (tag: string) => {
   const places = kitFor(languageOfTag(tag) ?? "en-IN").words.places;
-  return Object.fromEntries(PLACES.filter((p) => p.ready).map((p) => [p.id, places[p.id as StoryId].name]));
+  return Object.fromEntries(PLACES.filter((p) => p.ready && p.world === "monuments").map((p) => [p.id, places[p.id as StoryId].name]));
 };

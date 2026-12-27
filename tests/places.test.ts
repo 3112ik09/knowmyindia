@@ -2,6 +2,7 @@ import en from "@/content/en.json";
 import { existsSync } from "node:fs";
 import { expect, test } from "vitest";
 import { findPlace, mapsLink, PLACES, shown } from "@/lib/places";
+import { pathOf } from "@/lib/worlds";
 import { CONTENT, type StoryId } from "@/lib/content";
 import * as konark from "@/lib/stories/konark";
 import * as daulatabad from "@/lib/stories/daulatabad";
@@ -13,7 +14,7 @@ test("place and fact ids are unique", () => {
   for (const p of PLACES) expect(new Set(p.facts.map((f) => f.id)).size).toBe(p.facts.length);
 });
 test("a place marked ready has a scene to open", () => {
-  for (const p of PLACES.filter((p) => p.ready)) expect(existsSync(`app/place/${p.id}/page.tsx`)).toBe(true);
+  for (const p of PLACES.filter((p) => p.ready)) expect(existsSync(`app${pathOf(p)}/page.tsx`)).toBe(true);
 });
 test("an unknown place is not found", () => expect(findPlace("atlantis")).toBeUndefined());
 test("every place has its facts in every language, and the last words of a right answer", () => {
@@ -44,9 +45,10 @@ test("Konark: a time is understood in the visitor's words", () => {
   for (const [words, hour] of [["6 in the evening", 6], ["6 p.m.", 6], ["शाम छह बजे", 6], ["மாலை ஆறு மணி", 6], ["సాయంత్రం ఆరు గంటలు", 6], ["6 am", 18], ["सुबह 6 बजे", 18], ["காலையில ஆறு மணி", 18], ["ఉదయం ఆరు", 18], ["9 at night", 9], ["रात 12", 12], ["రాత్రి పన్నెండు గంటలు", 12], ["பிற்பகல் ஒன்பது மணி", 9], ["முற்பகல் மூணு மணி", 15]] as const) expect(konark.wrongHalf(words, hour), words).toBe(true);
   for (const [words, hour] of [["6", 6], ["six o'clock", 18], ["6am", 6], ["6 in the evening", 18], ["शाम छह बजे", 18], ["दोपहर के 3 बजे", 15], ["12 noon", 12], ["I am sure it is 6 am", 6]] as const) expect(konark.wrongHalf(words, hour), words).toBe(false);
 });
-test("every place links to Street View, or to Google Maps where there is none", () => {
+test("every monument links to Street View, or to Google Maps where there is none. A dance or an instrument has no single place", () => {
   for (const p of PLACES) {
-    const u = new URL(mapsLink(p));
+    if (p.world !== "monuments") { expect(mapsLink(p)).toBeUndefined(); continue; }
+    const u = new URL(mapsLink(p)!);
     expect(u.origin).toBe("https://www.google.com");
     expect(u.pathname).toBe(p.street ? "/maps/@" : "/maps/search/");
     if (p.street) expect([u.searchParams.get("map_action"), u.searchParams.get("viewpoint")]).toEqual(["pano", `${p.street.lat},${p.street.lng}`]);

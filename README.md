@@ -1,6 +1,8 @@
 # Know My India
 
-Clap, whisper and play your way through India's monuments. Pick one on the map, try it, then explain to the guide why it works, in your own language.
+**A playful gateway to India. Step inside its monuments, dances and music, with a guide who speaks your language.**
+
+You never only read. You clap, whisper, dance and play, and India answers.
 
 **Try it: [knowmyindia-eight.vercel.app](https://knowmyindia-eight.vercel.app)**
 
@@ -10,7 +12,7 @@ Clap, whisper and play your way through India's monuments. Pick one on the map, 
 
 ![The welcome page: the sun rises behind six monuments, with one button, Pick a guide](docs/screens/welcome-desktop.png)
 
-Made for the Sarvam Year-End Hackathon, track "Learn a New Skill".
+Made for the Sarvam Year-End Hackathon, track "Open Initiative".
 
 ## How it works
 The app opens on a sunrise over all six monuments. Tap one for a small surprise, or press the button to start.

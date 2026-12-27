@@ -2,7 +2,7 @@
   "checked": true,
   "app": {
     "title": "Know My India",
-    "description": "Clap, whisper and play your way through India's monuments, with a guide who speaks your language."
+    "description": "Step inside India's monuments, dances and music, with a guide who speaks your language."
   },
   "start": {
     "choose": "Choose your guide",
@@ -58,7 +58,11 @@
     "go-taj-mahal": "Shall we go to the Taj Mahal?",
     "where": "Where to, then? Say a name, or tap a place.",
     "all": "You have seen every place! Tap one to go again.",
-    "unclear": "I did not catch that. Say a name, or tap a place."
+    "unclear": "I did not catch that. Say a name, or tap a place.",
+    "go-garba": "Shall we dance garba in Gujarat?",
+    "go-tabla": "Shall we play the tabla?",
+    "doors": "What would you like to see first? Monuments, dances or music?",
+    "doors-unclear": "I did not catch that. Say monuments, dances or music, or tap a door."
   },
   "places": {
     "golconda": {
@@ -116,6 +120,21 @@
         "taj mahal",
         "taj",
         "agra"
+      ]
+    },
+    "garba": {
+      "name": "Garba",
+      "do": "Clap in the circle",
+      "called": [
+        "garba",
+        "gujarat"
+      ]
+    },
+    "tabla": {
+      "name": "Tabla",
+      "do": "Say the drum sounds",
+      "called": [
+        "tabla"
       ]
     }
   },
@@ -523,6 +542,115 @@
         "touch",
         "building"
       ]
+    }
+  },
+  "worlds": {
+    "title": "Three doors",
+    "monuments": "Monuments",
+    "dances": "Dances",
+    "music": "Music",
+    "coming": "Coming soon",
+    "across": "Played across India",
+    "called": {
+      "monuments": [
+        "monument",
+        "monuments",
+        "building",
+        "buildings"
+      ],
+      "dances": [
+        "dance",
+        "dances",
+        "dancing"
+      ],
+      "music": [
+        "music",
+        "instrument",
+        "instruments"
+      ]
+    },
+    "soon": {
+      "bhangra": "Bhangra",
+      "bihu": "Bihu",
+      "bharatanatyam": "Bharatanatyam",
+      "ektara": "Ektara",
+      "bansuri": "Bansuri",
+      "sitar": "Sitar"
+    }
+  },
+  "garba": {
+    "ui": {
+      "title": "The circle that grows",
+      "where": "Garba, Gujarat",
+      "description": "Clap, and more people join the garba circle.",
+      "begin": "Go to Gujarat",
+      "micClap": "Clap for real",
+      "clap": "Clap!",
+      "watch": "Watch, and listen to the beat...",
+      "turn": "Your turn! Four claps.",
+      "leading": "You lead! Keep clapping.",
+      "waiting": "Oops! They are waiting for you.",
+      "faster": "It got faster and faster",
+      "slower": "It got slower",
+      "same": "Nothing changed",
+      "stamp": "You moved the circle",
+      "invented": "{guide} and these dancers are invented. The drum was made for this game and is not a recording. The voices are AI. What you say is sent to Sarvam."
+    },
+    "lines": {
+      "arrive": "Welcome to Gujarat! People are gathering around a lamp to dance garba.",
+      "job": "Clap with me, and someone new joins the circle.",
+      "lead": "Now you lead! Keep clapping, any way you like.",
+      "win": "Look at that! You moved the whole circle.",
+      "ask": "What happened to the dance as it went on?",
+      "yes": "Yes! It starts slowly and gets faster and faster.",
+      "next": "Lovely! Now a little faster.",
+      "hint": "Think of the clapping. How was it at first, and how was it at the end?",
+      "close": "Yes, more people came! And what happened to the beat?"
+    },
+    "facts": {
+      "circle": "People dance in a counter-clockwise circle, singing and clapping together.",
+      "faster": "It starts slowly and builds up to a fast whirl.",
+      "heritage": "UNESCO added Garba of Gujarat to its heritage list in 2023."
+    }
+  },
+  "tabla": {
+    "ui": {
+      "title": "The drums that talk",
+      "where": "Tabla, played across India",
+      "description": "Speak like a drum, and the tabla answers.",
+      "begin": "Sit down with the tabla",
+      "na": "Na",
+      "ge": "Ge",
+      "small": "The small drum",
+      "big": "The big drum",
+      "carry": "What next?",
+      "watch": "Listen to the drums...",
+      "turn": "Say it, or tap the drums.",
+      "repeat": "Hear it again",
+      "playing": "That was you!",
+      "free": "Play as long as you like.",
+      "enough": "I have played enough",
+      "remember": "It helps them remember the beat",
+      "louder": "It makes the drums louder",
+      "rest": "Their hands need a rest",
+      "stamp": "You spoke drum",
+      "invented": "{guide} is invented. The drum sounds were made for this app and are not recordings. The voices are AI. What you say is sent to Sarvam."
+    },
+    "lines": {
+      "arrive": "Two drums, two hands. This is the tabla. Go on, touch it!",
+      "job": "Tabla players learn to say the beat. Say it with me: na, na, ge, na.",
+      "win": "You just spoke drum!",
+      "ask": "Why do you think drummers say the sounds out loud?",
+      "yes": "Yes! It helps them to learn and remember the beat.",
+      "wrong": "Nice sound! Listen once more, then try again.",
+      "hint": "Think of a new song. What do you do before you can sing it?",
+      "close": "You are close! What does saying it help them to do?",
+      "free": "Now play anything you like!"
+    },
+    "facts": {
+      "two": "It is a set of two drums.",
+      "bols": "Players learn with spoken sounds called bols, which sound a bit like the drum.",
+      "spot": "The black spot on the skin is a dried paste. It helps shape the sound."
     }
   }
 }

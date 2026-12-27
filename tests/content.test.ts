@@ -69,7 +69,7 @@ test("on the public site, nothing about an unfinished place is in what a page is
     expect(all(l), l).not.toMatch(taj);
     // and the finished places lose nothing
     for (const p of PLACES.filter((p) => p.ready)) { expect(kitFor(l).words[p.id as "konark"]).toEqual(before[l].words[p.id as "konark"]); expect(kitFor(l).lines[`go-${p.id}`]).toEqual(before[l].lines[`go-${p.id}`]); }
-    expect(Object.keys(kitFor(l).lines)).toEqual(Object.keys(before[l].lines).filter((id) => !id.includes("taj-mahal")));
+    expect(Object.keys(kitFor(l).lines)).toEqual(Object.keys(before[l].lines).filter((id) => !PLACES.some((p) => !p.ready && id.includes(p.id))));
   }
   vi.stubEnv("VERCEL_ENV", "preview"); here();
 });

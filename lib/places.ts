@@ -2,18 +2,23 @@ import { z } from "zod";
 import { CONTENT, isOpen, working } from "./content";
 import { GUIDES } from "./guides";
 import type { Language } from "./languages";
+import { WORLDS } from "./worlds";
 
 const Fact = z.object({ id: z.string(), text: z.string().min(10), source: z.url(), /** Gives away the answer, so the guide learns it only when the visitor is explaining. */ spoils: z.literal(true).optional() });
 export const Place = z.object({
   id: z.string().regex(/^[a-z-]+$/),
+  /** A dance or an instrument is made of the same parts as a monument, so all three share the visit. */
+  world: z.enum(WORLDS).default("monuments"),
   name: z.string(),
   city: z.string(),
   doThis: z.string(),
   /** What to look for on Google Maps. Open the link and check it before changing this. */
-  mapsQuery: z.string(),
+  mapsQuery: z.string().optional(),
   /** Where to stand and look in Street View. Open the link and look before changing this. None was found near Daulatabad. */
   street: z.object({ lat: z.number(), lng: z.number(), heading: z.number().min(0).max(360), pitch: z.number().min(-90).max(90) }).optional(),
   ready: z.boolean(),
+  /** Short sounds the visitor may say here, which Saaras should expect. */
+  sounds: z.array(z.string()).optional(),
   /** The pretend story the visitor and the guide are in, so the guide can talk about it. */
   story: z.string().optional(),
   question: z.string(),
@@ -44,6 +49,10 @@ const hawa = "https://www.incredibleindia.gov.in/en/rajasthan/jaipur/hawa-mahal"
 const pillars = "https://physicstoday.aip.org/news/musical-pillars-made-of-solid-granite";
 const unesco = "https://whc.unesco.org/en/list/252";
 const arts = "https://artsandculture.google.com/story/QQWBA0GilmjVKA";
+
+const garba = "https://ich.unesco.org/en/RL/garba-of-gujarat-01962";
+const tablaPair = "https://www.encyclopedia.com/humanities/dictionaries-thesauruses-pictures-and-press-releases/tabla";
+const tablaBols = "https://digitabla.com/tabla-tradition/language/";
 
 export const PLACES: Place[] = z.array(Place).parse([
   {
@@ -143,11 +152,34 @@ export const PLACES: Place[] = z.array(Place).parse([
       { id: "lean", text: "In 2012 the Archaeological Survey of India said the four towers were stable, and their tilt had hardly changed.", source: "https://www.indiatvnews.com/news/india/asi-tells-sc-no-significant-tilt-in-taj-mahal-039-s-minar-13900.html" },
     ],
   },
+  {
+    id: "garba", world: "dances", name: "Garba", city: "Gujarat", doThis: "Clap in the circle", ready: false,
+    story: "You are a guide of today, standing with the visitor beside a garba circle at night. In this game their claps bring in new dancers. The dancers and the clapping are only made up for the game.",
+    question: "What happened to the dance as it went on?",
+    answer: "It got faster and faster: it starts slowly and speeds up. Saying that the dance, the beat, the clapping or the people got faster or quicker is right. Saying only that more people joined, or that the circle grew, is true in the game but only partly right. Saying it got slower, or that nothing changed, is \"no\".",
+    careful: "Garba is also worship during the festival of Navaratri, so speak of it and of the lamp with respect. Many people dance it, so never say everyone does.",
+    facts: [
+      { id: "circle", text: "People dance in a counter-clockwise circle, singing and clapping together.", source: garba },
+      { id: "faster", text: "It starts slowly and builds up to a fast whirl.", source: garba, spoils: true },
+      { id: "heritage", text: "UNESCO added Garba of Gujarat to its heritage list in 2023.", source: garba },
+    ],
+  },
+  {
+    id: "tabla", world: "music", name: "Tabla", city: "Played across India", doThis: "Say the drum sounds", ready: false, sounds: ["na", "ge", "ना", "गे"],
+    story: "You are a guide of today, sitting with the visitor at a pair of drums. In this game the drums play what the visitor says. The sounds are made for this app and are not recordings.",
+    question: "Why do you think drummers say the sounds out loud?",
+    answer: "It helps them to learn and remember the beat. Saying that it helps them learn, practise, remember, keep the beat in mind, or teach it to someone, is right. Saying only that it sounds nice or is fun is \"no\". Saying only that it helps them, without saying with what, is \"partly\".",
+    facts: [
+      { id: "two", text: "It is a set of two drums.", source: tablaPair },
+      { id: "bols", text: "Players learn with spoken sounds called bols, which sound a bit like the drum.", source: tablaBols, spoils: true },
+      { id: "spot", text: "The black spot on the skin is a dried paste. It helps shape the sound.", source: "https://ragajunglism.org/ragas/instruments/tabla/" },
+    ],
+  },
 ]);
-/** A plain Google link: Street View where there is one, or else the map. It needs no key. */
+/** A plain Google link: Street View where there is one, or else the map. It needs no key. A dance or an instrument has no single place, so it has none. */
 export const mapsLink = ({ street: s, mapsQuery }: Place) =>
   s ? `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${s.lat}%2C${s.lng}&heading=${s.heading}&pitch=${s.pitch}`
-    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`;
+    : mapsQuery && `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`;
 export const findPlace = (id: string) => PLACES.find((p) => p.id === id);
 /** May this guide take the visitor there? They need the words for it, and a place that is not `ready` is only for us. */
 export const shown = (p: Place, language: Language) => (p.ready || working()) && Object.hasOwn(CONTENT[language]?.places ?? {}, p.id);

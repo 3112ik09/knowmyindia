@@ -185,6 +185,8 @@ type Practice = {
   /** Said while the visitor is in the "read" stage. */ read?: Partial<Record<Language, string>>;
 };
 const PRACTICE: Record<string, Practice> = {
+  garba: { heard: "It got faster and faster", right: /\b(fast|faster|quick|quicker|speed\w*)\b|तेज़|तेज/i, fact: "faster", says: {} },
+  tabla: { heard: "It helps them learn and remember the beat", right: /\b(learn\w*|remember\w*|practi[cs]\w*|memor\w*|teach\w*)\b|सीख|याद/i, fact: "bols", says: {} },
   golconda: {
     heard: "The dome keeps the sound together",
     right: /\b(dom(e|es|ed)|curv\w*|bounc\w*|echo\w*|reflect\w*|arch(es|ed)?|vault\w*|gumba[dz]|gummatam|vampu)\b|गु[ंम]्?ब[दज]|डोम|मेहराब|गोल पत्थर|गोलाई|घुमाव|मुड़ा|గుమ్మట|గోపుర|వంపు|వంగిన|డోమ్|ప్రతిధ్వ|குவிமாட|கும்மட்ட|கோபுர|டோம்|வளைவ|வளைந்|வளைஞ்|எதிரொலி|ಗುಮ್ಮಟ|ಗೋಡೆ|ಡೋಮ್|ಕಮಾನು|ವಾಪಸ್|ಕಲ್ಲಿಗೆ|ತಿರುಗಿ\s?ಬ|ಪ್ರತಿಧ್ವ|ଗମ୍ବୁଜ/i,
@@ -297,10 +299,12 @@ const TRY_FIRST: Record<Language, string> = {
 };
 type Later = ReturnType<typeof each<unknown>>;
 const later = (l: Language, id: string) => each((t) => t.practice[id as keyof typeof t.practice])[l as keyof Later];
+/** The newer places use their own written lines. */
+const written = (l: Language, id: string) => { const { yes, hint } = CONTENT[l]![id as StoryId].lines; return { yes, no: hint }; };
 export const practiceWords = (place: Place) => PRACTICE[place.id].heard;
 export function mockReply(place: Place, language: Language, text: string, stage: Stage): Reply {
   if (stage !== "after") return { say: (stage === "read" && (PRACTICE[place.id].read?.[language] ?? later(language, place.id)?.read)) || TRY_FIRST[language], understood: "not_an_answer", facts: [] };
-  const p = PRACTICE[place.id], says = p.says[language] ?? later(language, place.id)!; // a test checks that every place has every open language
+  const p = PRACTICE[place.id], says = p.says[language] ?? later(language, place.id) ?? written(language, place.id); // a test checks that every place has every open language
   // Some Indian letters can be written in two ways, so both sides use the same one.
   const right = [p.right.source, ...Object.values(each((t) => t.practice[place.id as keyof typeof t.practice]?.right))].filter(Boolean).map((r) => `(?:${r})`).join("|");
   return new RegExp(right.normalize("NFC"), "i").test(text.normalize("NFC")) ? { say: says.yes, understood: "yes", facts: [p.fact] } : { say: says.no, understood: "no", facts: [] };

@@ -24,6 +24,7 @@ export async function POST(req: Request) {
   if (isMock()) return Response.json({ text: place ? practiceWords(place) : "", language: "en-IN", mock: true });
   const names = language ? CONTENT[language]!.places : undefined;
   const expect = !place ? Object.values(names ?? {}).map((p) => p.name) : names ? [names[place.id as keyof typeof names].name, GUIDES[language!]!.name] : [place.name];
+  if (place?.sounds) expect.push(...place.sounds);
   try {
     return Response.json(await listen(audio, expect, language));
   } catch (e) { return failure(e, "I could not hear that. You can type instead."); }

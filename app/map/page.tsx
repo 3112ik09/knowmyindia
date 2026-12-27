@@ -15,6 +15,6 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
   const language = await chosenLanguage(searchParams);
   if (!language) redirect("/");
   const kit = kitFor(language), names = kit.words.places as Record<string, { name: string; do: string }>;
-  const places = PLACES.filter((p) => shown(p, language));
+  const places = PLACES.filter((p) => p.world === "monuments" && shown(p, language));
   return <IndiaMap kit={kit} mock={isMock()} resting={isOff()} places={places.map(({ id }) => ({ id, name: names[id].name, doThis: names[id].do }))}><Ground north={kit.words.map.north} places={places.map((p) => p.id)} /></IndiaMap>;
 }
