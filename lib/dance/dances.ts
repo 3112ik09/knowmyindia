@@ -1,14 +1,35 @@
 // The dances. The game in app/dance/game is the same for all of them: a new dance is an entry here, a stage and its dancers.
+import type { Song } from "./music";
+
 export type Dance = {
   /** Its id in lib/places.ts and in content/. */
   id: "garba";
-  /** Beats the drum plays, and the visitor gives back. */
-  beats: number;
-  /** The time between two beats in each round, in ms. Each round is a little quicker. */
-  rounds: number[];
-  /** Dancers on the stage before the first beat. Then each beat of a round brings one more. */
+  /** Dancers in the circle before the visitor joins, and when it is full. */
   start: number;
-  /** How long the visitor leads, in ms. Only the time in which they keep a beat counts. */
-  lead: number;
+  full: number;
+  /** A clap brings someone in at most this often, in ms. So fast tapping does not end the dance early, and slow clapping still fills the circle. */
+  joinEvery: number;
+  /** The beat changes by itself when so many have come. The first is 0. */
+  changesAt: number[];
+  song: Song;
 };
-export const GARBA: Dance = { id: "garba", beats: 4, rounds: [720, 580, 460], start: 4, lead: 10_000 };
+
+const _ = null;
+export const GARBA: Dance = {
+  id: "garba", start: 4, full: 16, joinEvery: 2500, changesAt: [0, 8, 12],
+  song: {
+    base: 262, pulses: 3,
+    // Our own tune. One entry is a third of a beat: a note in half-steps above the base, or a rest that lets the last note ring on.
+    tune: [
+      7, _, 9, 12, _, 9, 7, _, 4, 7, _, _, /**/ 4, _, 7, 9, _, 7, 4, _, 2, 0, _, _,
+      12, _, 12, 14, _, 12, 9, _, 12, 9, 7, _, /**/ 4, _, 7, 9, 7, 4, 2, _, 4, 0, _, _,
+    ],
+    // Each step is quicker and richer. A pattern is as long as it likes and starts again. x is a hit, o a soft one.
+    steps: [
+      { beat: 640, dha: "x..o..", tin: "..o..x", clap: "x.....", bell: "", loud: 0.72 },
+      { beat: 540, dha: "x.oo..x..o.o", tin: "..xo.x..xoox", clap: "x..x..", bell: "x..o..", loud: 0.86 },
+      { beat: 450, dha: "x.ox..x.oo.o", tin: ".oxoox.oxoxx", clap: "x..x..", bell: "x.ox.o", loud: 1 },
+      { beat: 390, dha: "x.ox.o", tin: ".oxoox", clap: "x..x..", bell: "xoxxox", loud: 1 },
+    ],
+  },
+};

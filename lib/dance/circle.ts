@@ -8,7 +8,7 @@ const PLACE = [0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15];
 /** Nobody stands right in front of the lamp at first. */
 export const START = -Math.PI / 2 + STEP * 1.6;
 export const angleOf = (dancer: number, turned: number) => START + PLACE[dancer % SLOTS] * STEP + turned;
-/** One beat moves the circle on by one place. It only ever grows. */
+/** Moves the circle on by so many places. It only ever grows. */
 export const onward = (turned: number, places = 1) => turned + STEP * Math.abs(places);
 
 /** How much nearer the front is than the back. */
