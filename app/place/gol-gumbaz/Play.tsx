@@ -46,7 +46,7 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
           <button onClick={() => visit.pick("yes")}>{ui.yes}</button>
           <button onClick={() => visit.pick("pipe")}>{ui.pipe}</button>
         </>}
-        {phase === "why" && visit.solved && <button className="go" onClick={() => go("done")}>{words.common.finish}</button>}
+        {phase === "why" && visit.solved && <Nudge on={visit.yourTurn}><button className="go" onClick={() => go("done")}>{words.common.finish}</button></Nudge>}
       </>} />
   );
 }

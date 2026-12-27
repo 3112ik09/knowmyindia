@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { COLUMNS, readNotes, TUNE } from "@/lib/stories/hampi";
 import Frame from "../visit/Frame";
+import Nudge from "../visit/Nudge";
 import type { Opened } from "../visit/open";
 import { noteSound } from "../visit/sounds";
 import { useVisit } from "../visit/useVisit";
@@ -73,7 +74,7 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
       scene={<Scene who={guide.theme} phase={phase} talking={visit.speaker as "guide" | null} label={`${ui.title}. ${ui.where}`} lit={sound.lit} beat={sound.beat} right={right} onColumn={tap} />}
       actions={<>
         {phase === "arrive" && <button onClick={() => { visit.voice.unlock(); go("greet"); }}>{all.common.skip}</button>}
-        {(phase === "greet" || phase === "wrong") && <button className="go" onClick={listenAgain}>{phase === "greet" ? ui.play : ui.repeat}</button>}
+        {(phase === "greet" || phase === "wrong") && <Nudge on={phase === "wrong" ? !visit.settling : visit.yourTurn}><button className="go" onClick={listenAgain}>{phase === "greet" ? ui.play : ui.repeat}</button></Nudge>}
         {phase === "play" && <>
           <span className="hampi-keys">{COLUMNS.map((_, i) => <button key={i} className="go" aria-label={`${ui.column} ${i + 1}`} onClick={() => tap(i)}>{i + 1}</button>)}</span>
           <button onClick={listenAgain}>{ui.repeat}</button>
@@ -83,7 +84,7 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
           <button onClick={() => visit.pick("yes")}>{ui.yes}</button>
           <button onClick={() => visit.pick("hint")}>{ui.bell}</button>
         </>}
-        {phase === "why" && visit.solved && <button className="go" onClick={() => go("done")}>{all.common.finish}</button>}
+        {phase === "why" && visit.solved && <Nudge on={visit.yourTurn}><button className="go" onClick={() => go("done")}>{all.common.finish}</button></Nudge>}
       </>} />
   );
 }
