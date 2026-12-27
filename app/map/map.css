@@ -126,7 +126,7 @@ a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm
 .mm-of-monuments, .mm-of-dances, .mm-of-music { display: none } [data-world=monuments] .mm-of-monuments, [data-world=dances] .mm-of-dances, [data-world=music] .mm-of-music { display: inline }
 [data-world=dances] .mm-day { display: none }
 .mm-hum { opacity: .55 }
-.mm-place:is([href*="/garba?"], [href*="/tabla?"]) { --w: calc(520 * var(--u)) }
+.mm:not([data-world=monuments]) .mm-place { --w: calc(400 * var(--u)) }
 
 .mm header { flex-wrap: wrap } .mm header h1 { flex: 1 1 0 }
 .mm-worlds { flex: 1 0 100%; display: flex; padding: 3px; gap: 3px; background: var(--ink); border-radius: 11px }
@@ -144,7 +144,7 @@ a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm
 @media (max-width: 600px) and (max-aspect-ratio: 1/1) { .mm.mm.mm:is(:lang(ta), :lang(ml)) header h1 { font-size: min(4.700vw, 20px) } .mm-worlds a:is(:lang(ta), :lang(ml)) { font-size: 13.500px; gap: 4px } }
 @media (min-aspect-ratio: 1/1) {
   .mm-worlds { flex: none } .mm-worlds a { padding-inline: 13px; font-size: 18px }
-  .mm-place:is([href*="/garba?"], [href*="/tabla?"]) { --w: calc(370 * var(--u)) }
+  .mm:not([data-world=monuments]) .mm-place { --w: calc(320 * var(--u)) }
 }
 @media (prefers-reduced-motion: no-preference) {
   .mm { transition: --ground .4s, --ray .4s, --wave .4s }
@@ -168,8 +168,15 @@ a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm
   .mm.mm .mm-place[href*="/gol-gumbaz?"] .mm-stamp { top: -12px }
   .mm-place[href*="/konark?"] .mm-name { left: 4px } .mm-place[href*="/hampi?"] .mm-name { left: -5px }
   .mm-place[href*="/hawa-mahal?"] .mm-name { left: -3px } .mm-place[href*="/taj-mahal?"] .mm-name { left: 3px }
-  [data-world=dances] .mm-soon:last-child .mm-name { top: -4px } /* Bharatanatyam, above Garba */ .mm-place[href*="/tabla?"] .mm-name { top: -5px }
+  .mm-place[href*="/bharatanatyam?"] .mm-name { top: -4px } .mm-place[href*="/tabla?"] .mm-name { top: -5px }
 }
 /* without buttons the guide's box is as tall as the guide, so that their head does not cover the lowest label */
 @media (max-aspect-ratio: 1/1) { .mm:not(.dr) .mm-guide { min-height: 155px } }
 @media (max-aspect-ratio: 1/1) and (max-height: 800px) { .mm:not(.dr) .mm-guide { min-height: 118px } }
+/* on a phone the page of the instrument says where it is played, and one long Tamil label goes on two lines */
+@media (max-width: 600px) and (max-aspect-ratio: 1/1) {
+  .mm-name em { display: none } .mm-place:is([href*="/bhangra?"], [href*="/sitar?"]) .mm-name { left: -8px } .mm-place:is([href*="/bihu?"], [href*="/bansuri?"]) .mm-name { left: 4px }
+  .mm:lang(ta) .mm-place:is([href*="/dance/"], [href*="/music/"]) :is(strong, .mm-name > span) { font-size: 11.500px; padding-inline: 5px }
+  .mm:lang(ta) .mm-place[href*="/bharatanatyam?"] .mm-name { top: -14px; left: 10px } .mm:lang(ml) .mm-place[href*="/bhangra?"] .mm-name { top: -8px }
+  .mm:lang(ta) .mm-place[href*="/bharatanatyam?"] .mm-name > span { white-space: normal; max-width: 158px; justify-self: center; text-wrap: balance }
+}

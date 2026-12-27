@@ -24,6 +24,8 @@ export type StageProps = {
   all: number;
   /** The step of the music, from 0. */
   step: number;
+  /** The buttons and labels of this dance (`ui` in content/), for a stage that names what it shows. */
+  names: Record<string, string>;
   /** The stage was tapped, at this point of the picture. */
   onTap: (at: { x: number; y: number }) => void;
 };

@@ -30,9 +30,9 @@ test("a place in another world opens from anywhere", () => {
   }
   expect(hi("तबला बजाना है")).toEqual(visit("tabla")); expect(say("tabla", "garba")).toEqual(visit("tabla"));
 });
-test("what is still to come is named, and never opened", () => {
-  expect(say("Bhangra")).toEqual({ ...to("dances"), soon: "bhangra" }); expect(say("take me to Punjab", "golconda")).toEqual({ ...to("dances"), soon: "bhangra" });
-  expect(hi("सितार")).toEqual({ ...to("music"), soon: "sitar" }); expect(hi("असम चलो")).toEqual({ ...to("dances"), soon: "bihu" });
+test("every dance and instrument opens by its name, or by its state", () => {
+  expect(say("Bhangra")).toEqual(visit("bhangra")); expect(say("take me to Punjab", "golconda")).toEqual(visit("bhangra")); expect(say("Tamil Nadu", "garba")).toEqual(visit("bharatanatyam"));
+  expect(hi("सितार")).toEqual(visit("sitar")); expect(hi("असम चलो")).toEqual(visit("bihu"));
 });
 test("agreeing to a dance opens it, and asking for another does not", () => {
   for (const w of ["yes, let's dance", "I want to dance"]) expect(say(w, "garba"), w).toEqual(visit("garba"));
@@ -52,9 +52,8 @@ test("yes, no and somewhere else are as before", () => {
 test("the model may name a world, and only one of ours", () => {
   const read = (x: object, offered: string | null = null) => readMap(JSON.stringify(x), "en-IN", offered);
   expect(read({ do: "world", place: "", world: "music" })).toEqual(to("music"));
-  expect(read({ do: "world", place: "bihu", world: "music" })).toEqual({ ...to("dances"), soon: "bihu" }); // the name decides
   expect(read({ do: "world", place: "", world: "food" })).toEqual({ do: "unclear", place: null });
-  expect(read({ do: "visit", place: "bhangra", world: "dances" })).toEqual({ do: "unclear", place: null });
+  expect(read({ do: "visit", place: "kathak", world: "dances" })).toEqual({ do: "unclear", place: null });
   expect(read({ do: "visit", place: "" }, "golconda")).toEqual(visit("golconda"));
   expect(mapSchema("en-IN").properties.do.enum).toContain("world");
   for (const id of WORLDS.flatMap((w) => [...SOON[w]])) expect(mapInstructions("en-IN", null)).toContain(`[${id}]`);
@@ -88,15 +87,15 @@ test("\"you have seen every place\" is said only when every place that can be op
     for (const id of ids) expect(suggestion(open, ids.filter((x) => x !== id), w, null), `${w}, without ${id}`).toEqual({ id }); // one missing anywhere is enough
     expect(suggestion(open, [], w, null)).toEqual({ id: of(w)[0] }); // this world first
   }
-  expect(suggestion(open, ["tabla"], "music", null)).toEqual({ id: of("monuments")[0] }); // only the tabla is done
+  expect(suggestion(open, of("music"), "music", null)).toEqual({ id: of("monuments")[0] }); // only the music is done
   expect(suggestion(open, [...of("dances"), ...of("music")], "music", null)).toEqual({ id: of("monuments")[0] });
   // a place the visitor cannot open does not count
   const ready = open.filter((p) => p.world === "monuments" && p.id !== "taj-mahal");
   expect(suggestion(ready, ready.map((p) => p.id), "monuments", null)).toEqual(all);
 });
 test("\"somewhere else\" goes through every world once, and then the visitor chooses", () => {
-  const open = PLACES.map(({ id, world }) => ({ id, world })), walk = (stamps: string[]) => { const seen: string[] = []; for (let at: string | null = null; ;) { const s = suggestion(open, stamps, "music", at); if (!("id" in s)) return [...seen, s.say]; seen.push(at = s.id); if (seen.length > 30) throw new Error("no end"); } };
+  const open = PLACES.map(({ id, world }) => ({ id, world })), of = (w: string) => open.filter((p) => p.world === w).map((p) => p.id), walk = (stamps: string[]) => { const seen: string[] = []; for (let at: string | null = null; ;) { const s = suggestion(open, stamps, "music", at); if (!("id" in s)) return [...seen, s.say]; seen.push(at = s.id); if (seen.length > 30) throw new Error("no end"); } };
   expect(walk([]).sort()).toEqual([...open.map((p) => p.id), "where"].sort()); expect(walk([])[0]).toBe("tabla");
   expect(walk(["tabla"])).not.toContain("tabla");
-  expect(suggestion(open, ["tabla"], "music", "golconda", true)).toEqual({ say: "where" }); // they asked for music, and it is finished
+  expect(suggestion(open, of("music"), "music", "golconda", true)).toEqual({ say: "where" }); // they asked for music, and it is finished
 });

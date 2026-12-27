@@ -9,4 +9,4 @@ export const mapPath = (tag: string, world: World = "monuments") => `/map?lang=$
 export const worldIn = (x: unknown): World => WORLDS.find((w) => w === x) ?? "monuments";
 
 /** Named on the map as "coming soon". They cannot be opened. Their names are in content/, under worlds.soon. */
-export const SOON = { monuments: [], dances: ["bhangra", "bihu", "bharatanatyam"], music: ["ektara", "bansuri", "sitar"] } as const satisfies Record<World, readonly string[]>;
+export const SOON: Record<World, readonly string[]> = { monuments: [], dances: [], music: [] };

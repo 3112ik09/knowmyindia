@@ -62,7 +62,13 @@
     "go-garba": "Shall we dance garba in Gujarat?",
     "go-tabla": "Shall we play the tabla?",
     "doors": "What would you like to see first? Monuments, dances or music?",
-    "doors-unclear": "I did not catch that. Say monuments, dances or music, or tap a door."
+    "doors-unclear": "I did not catch that. Say monuments, dances or music, or tap a door.",
+    "go-bhangra": "Shall we dance bhangra in Punjab?",
+    "go-bihu": "Shall we dance Bihu in Assam?",
+    "go-bharatanatyam": "Shall we see Bharatanatyam in Tamil Nadu?",
+    "go-ektara": "Shall we play the ektara?",
+    "go-bansuri": "Shall we play the bansuri?",
+    "go-sitar": "Shall we play the sitar?"
   },
   "places": {
     "golconda": {
@@ -135,6 +141,53 @@
       "do": "Say the drum sounds",
       "called": [
         "tabla"
+      ]
+    },
+    "bhangra": {
+      "name": "Bhangra",
+      "do": "Dance in the field",
+      "called": [
+        "bhangra",
+        "punjab"
+      ]
+    },
+    "bihu": {
+      "name": "Bihu",
+      "do": "Open the flowers",
+      "called": [
+        "bihu",
+        "assam"
+      ]
+    },
+    "bharatanatyam": {
+      "name": "Bharatanatyam",
+      "do": "Clap for the dancer",
+      "called": [
+        "bharatanatyam",
+        "tamil nadu"
+      ]
+    },
+    "ektara": {
+      "name": "Ektara",
+      "do": "Pluck the one string",
+      "called": [
+        "ektara",
+        "bengal"
+      ]
+    },
+    "bansuri": {
+      "name": "Bansuri",
+      "do": "Cover the holes",
+      "called": [
+        "bansuri",
+        "flute"
+      ]
+    },
+    "sitar": {
+      "name": "Sitar",
+      "do": "Pluck the strings",
+      "called": [
+        "sitar"
       ]
     }
   },
@@ -569,14 +622,7 @@
         "instruments"
       ]
     },
-    "soon": {
-      "bhangra": "Bhangra",
-      "bihu": "Bihu",
-      "bharatanatyam": "Bharatanatyam",
-      "ektara": "Ektara",
-      "bansuri": "Bansuri",
-      "sitar": "Sitar"
-    },
+    "soon": {},
     "micNo": "No microphone. That's fine: tap a door."
   },
   "garba": {
@@ -643,6 +689,204 @@
       "bols": "People learn the tabla with sounds that they speak. These spoken sounds are called bols.",
       "spot": "The black spot on the skin is made of paste. It helps shape the sound.",
       "player": "Zakir Hussain was a famous tabla player. He won three Grammy awards in 2024."
+    }
+  },
+  "bhangra": {
+    "ui": {
+      "title": "Dance in the wheat field",
+      "where": "Bhangra, Punjab",
+      "description": "Clap, and dancers jump in the wheat field.",
+      "begin": "Go to Punjab",
+      "micClap": "Clap for real",
+      "clap": "Clap!",
+      "stamp": "You filled the field",
+      "invented": "{guide} and these dancers are invented. The drum was made for this game and is not a recording. The voices are AI. What you say is sent to Sarvam.",
+      "join": "Join in",
+      "justWatch": "Just watch",
+      "keepOn": "Keep clapping!"
+    },
+    "lines": {
+      "welcome": "Welcome to Punjab! This is bhangra. Farmers danced it to celebrate the harvest.",
+      "invite": "The big dhol is starting. Would you like to join in?",
+      "along": "Clap along! Your claps bring more dancers into the field.",
+      "watching": "No problem! Watch with me, and join in any time.",
+      "full": "What energy! You filled the whole field!"
+    },
+    "facts": {
+      "harvest": "Farmers in Punjab danced it to celebrate the spring harvest.",
+      "dhol": "The dhol has two sides, and the player hits both.",
+      "today": "Today people dance it all year, at weddings and in competitions."
+    }
+  },
+  "bihu": {
+    "ui": {
+      "title": "The dance of spring",
+      "where": "Bihu, Assam",
+      "description": "Clap, and the flowers of spring open.",
+      "begin": "Go to Assam",
+      "micClap": "Clap for real",
+      "clap": "Clap!",
+      "stamp": "You brought the spring",
+      "invented": "{guide} and these dancers are invented. The drum was made for this game and is not a recording. The voices are AI. What you say is sent to Sarvam.",
+      "join": "Join in",
+      "justWatch": "Just watch",
+      "keepOn": "Keep clapping!"
+    },
+    "lines": {
+      "welcome": "Welcome to Assam! It is spring, and this is the Bihu dance.",
+      "invite": "The music is starting. Would you like to join in?",
+      "along": "Clap along! Your claps open the flowers and bring more dancers.",
+      "watching": "No problem! Watch with me, and join in any time.",
+      "full": "Beautiful! The whole field is full of flowers!"
+    },
+    "facts": {
+      "newyear": "Rongali Bihu, in April, begins the Assamese New Year.",
+      "pepa": "The pepa is a horn that people blow. It is made from buffalo horn.",
+      "music": "People dance it to drums, the pepa and other instruments."
+    }
+  },
+  "bharatanatyam": {
+    "ui": {
+      "title": "Talking hands",
+      "where": "Bharatanatyam, Tamil Nadu",
+      "description": "Clap, and the dancer tells a story with her hands.",
+      "begin": "Go to Tamil Nadu",
+      "micClap": "Clap for real",
+      "clap": "Clap!",
+      "stamp": "You lit the lamps",
+      "invented": "{guide} and this dancer are invented. The drum was made for this game and is not a recording. The voices are AI. What you say is sent to Sarvam.",
+      "join": "Join in",
+      "justWatch": "Just watch",
+      "keepOn": "Keep clapping!",
+      "flower": "A flower",
+      "deer": "A deer",
+      "peacock": "A peacock"
+    },
+    "lines": {
+      "welcome": "Welcome to Tamil Nadu! This is Bharatanatyam. Listen to the bells on her feet.",
+      "invite": "She is ready to dance. Would you like to join in?",
+      "along": "Clap along! Your claps light the lamps, and her hands tell a story.",
+      "watching": "No problem! Watch with me, and join in any time.",
+      "full": "Look at that! You lit every lamp!"
+    },
+    "facts": {
+      "hands": "Dancers tell stories with hand signs called mudras.",
+      "bells": "Dancers wear bells on their ankles. You can hear them when the feet move.",
+      "name": "An older name for this dance is Sadir."
+    }
+  },
+  "ektara": {
+    "ui": {
+      "title": "One string, many notes",
+      "where": "Ektara, West Bengal",
+      "description": "Squeeze the bamboo, and one string sings many notes.",
+      "begin": "Sit down with the ektara",
+      "carry": "What next?",
+      "watch": "Listen to the string...",
+      "turn": "Say it, or pluck the string.",
+      "repeat": "Hear it again",
+      "playing": "That was you!",
+      "stamp": "You played the ektara",
+      "invented": "{guide} is invented. The sounds were made for this app and are not recordings. The voices are AI. What you say is sent to Sarvam.",
+      "own": "Make a tune",
+      "playIt": "Play it",
+      "stopIt": "Stop",
+      "startAgain": "Start again",
+      "end": "Finish",
+      "making": "Pluck the string and make a tune.",
+      "sa": "Sa",
+      "ga": "Ga",
+      "pa": "Pa"
+    },
+    "lines": {
+      "touch": "This is the ektara. It has only one string. Give it a pluck!",
+      "origin": "Singers called Bauls play it in Bengal. Some travel from place to place and sing.",
+      "player": "Lalon made Baul songs and sang them, long ago.",
+      "speak": "Notes have names! Say it with me: sa, pa, ga, sa.",
+      "spoke": "You played the ektara! Want to make your own tune?",
+      "yours": "Your turn! Pluck the string, or say sa, ga and pa.",
+      "tune": "What a tune! And you made it."
+    },
+    "facts": {
+      "string": "The ektara has only one string.",
+      "bauls": "Singers called Bauls play it in West Bengal and in Bangladesh.",
+      "squeeze": "Squeeze its bamboo neck, and the note goes lower."
+    }
+  },
+  "bansuri": {
+    "ui": {
+      "title": "Singing bamboo",
+      "where": "Bansuri, played across India",
+      "description": "Cover the holes, and bamboo sings.",
+      "begin": "Pick up the bansuri",
+      "carry": "What next?",
+      "watch": "Listen to the flute...",
+      "turn": "Say it, or tap the holes.",
+      "repeat": "Hear it again",
+      "playing": "That was you!",
+      "stamp": "You played the bansuri",
+      "invented": "{guide} is invented. The sounds were made for this app and are not recordings. The voices are AI. What you say is sent to Sarvam.",
+      "own": "Make a tune",
+      "playIt": "Play it",
+      "stopIt": "Stop",
+      "startAgain": "Start again",
+      "end": "Finish",
+      "making": "Tap the holes and make a tune.",
+      "sa": "Sa",
+      "ga": "Ga",
+      "pa": "Pa"
+    },
+    "lines": {
+      "touch": "This is the bansuri. It is a piece of bamboo with holes. Tap a hole!",
+      "origin": "Cover all the holes, and you get its lowest note. Open them, and it goes higher.",
+      "player": "Hariprasad Chaurasia is a famous bansuri player.",
+      "speak": "Notes have names! Say it with me: sa, ga, pa, pa.",
+      "spoke": "You played the bansuri! Want to make your own tune?",
+      "yours": "Your turn! Tap the holes, or say sa, ga and pa.",
+      "tune": "What a tune! And you made it."
+    },
+    "facts": {
+      "bamboo": "A bansuri is made from one piece of bamboo.",
+      "holes": "Cover all the holes, and you get its lowest note.",
+      "player": "Hariprasad Chaurasia is a famous bansuri player."
+    }
+  },
+  "sitar": {
+    "ui": {
+      "title": "Strings that sing together",
+      "where": "Sitar, played across India",
+      "description": "Pluck one string, and others hum along.",
+      "begin": "Sit down with the sitar",
+      "carry": "What next?",
+      "watch": "Listen to the strings...",
+      "turn": "Say it, or pluck the strings.",
+      "repeat": "Hear it again",
+      "playing": "That was you!",
+      "stamp": "You played the sitar",
+      "invented": "{guide} is invented. The sounds were made for this app and are not recordings. The voices are AI. What you say is sent to Sarvam.",
+      "own": "Make a tune",
+      "playIt": "Play it",
+      "stopIt": "Stop",
+      "startAgain": "Start again",
+      "end": "Finish",
+      "making": "Pluck the strings and make a tune.",
+      "sa": "Sa",
+      "ga": "Ga",
+      "pa": "Pa"
+    },
+    "lines": {
+      "touch": "This is the sitar. Look at all those strings! Give one a pluck!",
+      "origin": "Thin strings lie below. Nobody touches them, but they hum along.",
+      "player": "Ravi Shankar was a famous sitar player. He helped the world get to know the sitar.",
+      "speak": "Notes have names! Say it with me: pa, ga, sa, sa.",
+      "spoke": "You played the sitar! Want to make your own tune?",
+      "yours": "Your turn! Pluck the strings, or say sa, ga and pa.",
+      "tune": "What a tune! And you made it."
+    },
+    "facts": {
+      "hum": "Thin strings lie underneath. They hum along when the top strings are played.",
+      "strings": "Not every sitar has the same number of strings.",
+      "player": "Ravi Shankar helped people around the world get to know the sitar."
     }
   }
 }

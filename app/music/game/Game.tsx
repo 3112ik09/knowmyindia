@@ -212,10 +212,10 @@ export default function Game({ kit, facts, mapUrl, world, mock, instrument, Pict
         {COPYING.includes(phase) && <p className="mg-beat" aria-hidden="true" data-win={phase === "spoke"}>
           {Array.from({ length: slots }, (_, i) => {
             const n = some[i], on = phase === "spoke" || (n !== undefined && (phase === "turn" && beat.at >= 0 ? true : from + i === beat.at));
-            return <span key={`${from + i}${on}`} data-note={n} data-on={on}>{n && names[n]}</span>;
+            return <span key={`${from + i}${on}`} data-note={n} data-kind={n && Object.keys(notes).indexOf(n)} data-on={on}>{n && names[n]}</span>;
           })}
         </p>}
-        {phase === "yours" && <Beads notes={tune.map((h) => parts[h.part].note)} low={Object.keys(notes)[0]} at={at} />}
+        {phase === "yours" && <Beads notes={tune.map((h) => parts[h.part].note)} kinds={Object.keys(notes)} at={at} />}
       </>}
       actions={<>
         {phase === "arrive" && <Nudge on={touches >= FEW && visit.yourTurn}><button className={touches >= FEW ? "go" : undefined} onClick={() => go("origin")}>{ui.carry}</button></Nudge>}

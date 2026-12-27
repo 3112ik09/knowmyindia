@@ -102,7 +102,8 @@ describe("the music", () => {
   });
   test("no sound is broken or too loud", () => {
     const hits = [0, 1, 2, 3].flatMap((step) => Array.from({ length: 16 }, (_, n) => (["full", "soft"] as Mood[]).flatMap((m) => hitsFor(song, step, n, m)))).flat();
-    for (const h of [...hits, ...lastHits(song), ...clapHits(song, "full", 0), ...clapHits(song, "soft", 1), ...joinHits(song, "full"), ...joinHits(song, "soft")]) {
+    const all = [...hits, ...lastHits(song), ...clapHits(song, "full", 0), ...clapHits(song, "soft", 1), ...joinHits(song, "full"), ...joinHits(song, "soft")];
+    for (const h of new Map(all.map((h) => [JSON.stringify({ ...h, after: 0 }), h])).values()) { // each different sound once
       let most = 0; for (const x of render(h)) most = Math.max(most, Math.abs(x)); // NaN would stay 0
       expect(most, h.voice).toBeGreaterThan(0.1); expect(most, h.voice).toBeLessThan(2.5);
     }

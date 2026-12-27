@@ -1,0 +1,23 @@
+.bn-stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #1f1a56; overflow: hidden; user-select: none; -webkit-user-select: none }
+.bn-stage[data-game=true] { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+/* The server draws a wide picture. On a phone, wait for the real size instead of showing it cropped. */
+@media (max-width: 700px) { .bn-stage:not([data-ready]) { visibility: hidden } }
+/* --shine is the light now. Every clap makes it jump. */
+.bn-stage [data-halo] { opacity: calc(.16 + var(--shine, 0) * .4) }
+.bn-thing:not([data-on]), .bn-title:not([data-on]), .bn-title[data-open=false] { visibility: hidden }
+.bn-flame { transform-box: fill-box; transform-origin: 50% 100% }
+.bn-burst { opacity: 0 }
+@media (prefers-reduced-motion: no-preference) {
+  .bn-flame { animation: bn-flame .8s ease-in-out infinite alternate }
+  .bn-lit { transform-box: fill-box; transform-origin: 50% 100%; animation: bn-lit .45s cubic-bezier(.2,1.6,.4,1) }
+  .bn-burst { animation: bn-burst .6s ease-out }
+  .bn-thing[data-on] { animation: bn-thing .26s ease-out } .bn-title[data-on] > * { animation: bn-title .26s ease-out }
+  .bn-petal { animation: bn-petal 2.6s ease-in both }
+}
+@keyframes bn-flame { from { transform: scale(1, .94) } to { transform: scale(.94, 1.12) } }
+@keyframes bn-lit { from { transform: scale(.2) } 50% { transform: scale(1.7) } }
+@keyframes bn-burst { from { opacity: 1; transform: scale(.4) } 60% { opacity: 1 } to { opacity: 0; transform: scale(1.35) } }
+@keyframes bn-thing { from { opacity: 0; transform: scale(.7) } }
+@keyframes bn-title { from { opacity: 0; transform: translateY(8px) } }
+@keyframes bn-petal { from { transform: translate(var(--x), -20px) } 60% { opacity: 1 } to { transform: translate(calc(var(--x) + 26px), var(--y)) rotate(500deg); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .bn-petal { display: none } }

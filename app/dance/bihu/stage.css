@@ -1,0 +1,11 @@
+.bi-stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #c9ecdf; overflow: hidden; user-select: none; -webkit-user-select: none }
+.bi-stage[data-game=true] { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+/* The server draws a wide picture. On a phone, wait for the real size instead of showing it cropped. */
+@media (max-width: 700px) { .bi-stage:not([data-ready]) { visibility: hidden } }
+@media (prefers-reduced-motion: no-preference) {
+  .bi-river { animation: bi-river 5s linear infinite }
+  .bi-fall { animation: bi-fall 3s ease-in both }
+}
+@keyframes bi-river { to { stroke-dashoffset: -88 } }
+@keyframes bi-fall { from { transform: translate(var(--x), -20px) } 60% { opacity: 1 } to { transform: translate(calc(var(--x) + 26px), var(--y)) rotate(500deg); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .bi-fall { display: none } }

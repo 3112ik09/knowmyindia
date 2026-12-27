@@ -1,0 +1,20 @@
+.bs-scene { position: absolute; inset: 0; overflow: hidden; background: #1c7f79; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+.bs-scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+/* A finger on a hole plays. It does not move or enlarge the page. */
+.play .bs-touch { position: absolute; min-height: 0; padding: 0; border: 0; border-radius: 18px; background: none; touch-action: none; -webkit-tap-highlight-color: transparent }
+.play .bs-touch:focus-visible { outline: 4px solid #ffc83d; outline-offset: -4px }
+.bs-finger, .bs-puff { transform-box: fill-box; transform-origin: 50% 100% }
+.bs-leaves { transform-origin: 0 0 }
+@media (max-width: 700px) { .bs-scene:not([data-ready]) { visibility: hidden } } /* the server draws a wide picture */
+@media (prefers-reduced-motion: no-preference) {
+  .bs-turn { animation: bs-turn 60s linear infinite }
+  .bs-joy { animation: bs-joy .42s ease-in-out infinite alternate }
+  .bs-name { animation: bs-name .3s ease-out }
+  /* Nobody has touched it yet: a light runs along the holes. */
+  .mg-touch ~ * .bs-ask { animation: bs-ask 1.8s ease-in-out infinite }
+}
+@media (prefers-reduced-motion: reduce) { .mg-touch ~ * .bs-ask { opacity: 1 } }
+@keyframes bs-turn { to { transform: rotate(1turn) } }
+@keyframes bs-joy { to { transform: translateY(-5px) } }
+@keyframes bs-name { from { opacity: 0 } }
+@keyframes bs-ask { 0%, 45%, 100% { opacity: 0; transform: none } 14%, 24% { opacity: 1; transform: scale(1.2) } }

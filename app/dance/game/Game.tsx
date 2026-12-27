@@ -154,7 +154,7 @@ export default function Game({ dance, Stage, opened }: { dance: Dance; Stage: Co
     <div ref={page} className="dance" data-playing={playing}>
       <Frame visit={{ ...visit, line, again }} kit={kit} begin={ui.begin} mapUrl={mapUrl} world={world} mock={mock} facts={facts}
         words={{ ...ui, mic: playing || (visit.off && visit.hears) ? ui.micClap : undefined }} who={guide.name}
-        scene={<Stage who={guide.theme} phase={phase} talking={visit.speaker === "guide"} label={`${ui.title}. ${ui.where}`} cues={cues} start={dance.start} joined={seen.joined} all={dance.full} step={phase === "finale" || phase === "full" ? 3 : seen.step}
+        scene={<Stage who={guide.theme} phase={phase} talking={visit.speaker === "guide"} label={`${ui.title}. ${ui.where}`} cues={cues} names={ui} start={dance.start} joined={seen.joined} all={dance.full} step={phase === "finale" || phase === "full" ? 3 : seen.step}
           onTap={(at) => clap("touch", at)} />}
         actions={<>
           {phase === "arrive" && <button onClick={() => { v.unlock(); void go("invite"); }}>{common.skip}</button>}

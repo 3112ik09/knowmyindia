@@ -11,7 +11,7 @@ import { mapPath, pathOf, SOON, worldIn, WORLDS, type World } from "@/lib/worlds
 import { through } from "../doors/through";
 import GuideBox, { Tools } from "./GuideBox";
 import Glyph from "./Glyph";
-import { STAND } from "./stands";
+import { DOTS, STAND } from "./stands";
 import { suggestion } from "./suggest";
 import Monument from "./Monuments";
 import { useMapTalk } from "./useMapTalk";
@@ -126,7 +126,7 @@ export default function IndiaMap({ kit, mock, resting, places, children }: { kit
             return (
               <Link key={p.id} href={`${pathOf(p)}?lang=${guide.tag}`} prefetch className="mm-place" data-offered={p.id === offered} style={at(p.id)} onClick={(e) => { if (plainClick(e)) { e.preventDefault(); travel(p.id); } }}>
                 <Monument id={p.id} lit={stamped} />
-                <span className="mm-name"><strong>{p.name}</strong>{" "}<span>{p.doThis}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.500L8.500 6 3 10.500" /></svg></span>{world === "music" && <em>{w.across}</em>}</span>
+                <span className="mm-name"><strong>{p.name}</strong>{" "}<span>{p.doThis}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.500L8.500 6 3 10.500" /></svg></span>{world === "music" && !DOTS[p.id] && <em>{w.across}</em>}</span>
                 {stamped && <span className="mm-stamp"><svg viewBox="0 0 24 14" aria-hidden="true"><path d="M4 7l6 5L20 2" /></svg><span>{words.map.stamped}</span></span>}
               </Link>
             );
@@ -134,7 +134,7 @@ export default function IndiaMap({ kit, mock, resting, places, children }: { kit
           {SOON[world].map((id) => (
             <div key={id} className="mm-place mm-soon" data-asked={id === asked} style={at(id)}>
               <Monument id={id} lit={false} />
-              <span className="mm-name"><strong>{w.soon[id]}</strong>{" "}<span>{w.coming}</span></span>
+              <span className="mm-name"><strong>{(w.soon as Record<string, string>)[id]}</strong>{" "}<span>{w.coming}</span></span>
             </div>
           ))}
         </div>

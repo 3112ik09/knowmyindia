@@ -218,7 +218,7 @@ test("Taj Mahal: a safe tomb is only half the answer, and the guide never states
 
 const chatty = PLACES.filter((p) => p.world !== "monuments"), stages = ["before", "read", "after"] as const;
 test("only monuments ask a question, and each one still does", () => {
-  expect(chatty.map((p) => p.id)).toEqual(["garba", "tabla"]);
+  expect(chatty.map((p) => p.id)).toEqual(["garba", "tabla", "bhangra", "bihu", "bharatanatyam", "ektara", "bansuri", "sitar"]);
   for (const p of PLACES) { expect(!!p.question, p.id).toBe(p.world === "monuments"); expect(!!p.answer, p.id).toBe(p.world === "monuments"); expect(judged(p, "after"), p.id).toBe(p.world === "monuments"); }
 });
 test("where nothing is asked, nothing is judged, whatever the model or the page says", () => {
@@ -229,11 +229,11 @@ test("where nothing is asked, nothing is judged, whatever the model or the page 
     }
   }
 });
-test("at Garba and the Tabla the guide chats from every fact, and never quizzes", () => {
+test("at every dance and instrument the guide chats from every fact, and never quizzes", () => {
   for (const p of chatty) for (const s of stages) {
     const told = instructions(p, "en-IN", s);
     for (const f of p.facts) expect(told).toContain(f.text);
-    expect(told).toContain("Never quiz them"); expect(told).toContain("such as a joke"); expect(told).toContain(p.id === "garba" ? "back to the dance" : "back to the drums");
+    expect(told).toContain("Never quiz them"); expect(told).toContain("such as a joke"); expect(told).toContain(p.world === "dances" ? "back to the dance" : `back to the ${p.id === "tabla" ? "drums" : p.id}`);
     expect(told).not.toMatch(/You asked them|A right answer|undefined|find out by trying|they must find it|small hint|only ask them|never say or hint/i);
   }
   expect(instructions(findPlace("tabla")!, "en-IN", "before")).toContain("The black spot on the skin is made of paste. It helps shape the sound.");

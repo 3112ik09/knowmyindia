@@ -10,13 +10,13 @@ export const STAND: Record<string, { tall: [number, number]; wide: [number, numb
   konark: { tall: [712, 905], wide: [762, 742] },
   "taj-mahal": { tall: [830, 12], wide: [880, 197] },
   garba: { tall: [275, 1480], wide: [40, 800] },
-  bhangra: { tall: [185, -160], wide: [590, 238] },
-  bihu: { tall: [800, 60], wide: [905, 760] },
-  bharatanatyam: { tall: [800, 1260], wide: [610, 1000] },
+  bhangra: { tall: [168, -110], wide: [590, 262] },
+  bihu: { tall: [815, 140], wide: [895, 760] },
+  bharatanatyam: { tall: [790, 1196], wide: [610, 1000] },
   // the ones without a thread are played in many places, so they float in the sea and the sky
   tabla: { tall: [310, 1410], wide: [40, 800] },
-  sitar: { tall: [185, -160], wide: [610, 220] },
-  bansuri: { tall: [800, 60], wide: [575, 1000] },
+  sitar: { tall: [185, -105], wide: [610, 262] },
+  bansuri: { tall: [800, 140], wide: [575, 1000] },
   ektara: { tall: [800, 960], wide: [850, 800] },
 };
 /** Where the sound of the drums starts. */
@@ -40,7 +40,7 @@ export const THREADS: Record<string, { tall: string; wide: string }> = {
   konark: { tall: thread("konark", 660, 760), wide: thread("konark", 720, 700) },
   "taj-mahal": { tall: "M350.4 386.1C360 230 560 260 720 60", wide: "M350.4 386.1C420 290 700 440 850 190" },
   garba: { tall: "M131.7 543.8C20 600 0 900 190 1130", wide: "M131.7 543.8Q60 500 50 590" },
-  bhangra: { tall: "M275.4 248.9Q260 110 200 20", wide: "M275.4 248.9C290 120 400 100 525 170" },
+  bhangra: { tall: "M275.4 248.9Q260 150 200 70", wide: "M275.4 248.9C290 120 400 100 525 170" },
   bihu: { tall: "M834.4 395.4Q860 340 820 250", wide: "M834.4 395.4Q830 500 880 600" },
   bharatanatyam: { tall: "M362.6 975.5C400 1160 540 1100 680 1130", wide: "M362.6 975.5Q430 1010 560 930" },
   ektara: { tall: "M667.7 516.4Q650 620 760 740", wide: "M667.7 516.4Q700 610 810 650" },

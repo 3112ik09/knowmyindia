@@ -3,8 +3,8 @@ import type { Song } from "./music";
 
 export type Dance = {
   /** Its id in lib/places.ts and in content/. */
-  id: "garba";
-  /** Dancers in the circle before the visitor joins, and when it is full. */
+  id: "garba" | "bhangra" | "bihu" | "bharatanatyam";
+  /** How many are there before the visitor joins, and when it is full. Dancers, or lamps: the Stage decides what they are. */
   start: number;
   full: number;
   /** So many come in together. */

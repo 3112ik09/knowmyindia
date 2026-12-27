@@ -7,6 +7,8 @@ export type Step = {
   dha: string; tin: string; clap: string; bell: string;
   loud: number;
 };
+/** A sound that a dance makes itself, in place of the shared one. `name` keeps it apart from the others. Numbers from -1 to 1. */
+export type Own = { name: string; make: (rate: number, hz: number, seconds: number) => Float32Array<ArrayBuffer> };
 export type Song = {
   /** The lowest note of the tune, in Hz. */
   base: number;
@@ -15,17 +17,20 @@ export type Song = {
   tune: (number | null)[];
   /** One for each step of the dance, and one more for the finale. */
   steps: Step[];
+  /** Its own drums, bells or strings. Only the full music has them: the soft music stays the same, because it is tested against the clap detector. */
+  own?: Partial<Record<"dha" | "tin" | "bell" | "string", Own>>;
 };
 /** `full`: drums, claps, bells and a tune. `soft`: for when the microphone listens for claps. Nothing in it starts suddenly, so it cannot be taken for one. */
 export type Mood = "full" | "soft";
 type Full = "dha" | "tin" | "clap" | "bell" | "string"; type Soft = "whoom" | "flute" | "glow";
 /** One sound: `after` ms from the beat, `long` ms, at `hz` if it is a note. */
-export type Hit = { voice: Full | Soft; after: number; loud: number; hz?: number; long?: number; people?: number };
+export type Hit = { voice: Full | Soft; after: number; loud: number; hz?: number; long?: number; people?: number; own?: Own };
 
 const at = (pattern: string, i: number) => (pattern ? ({ x: 1, o: 0.4 } as Record<string, number>)[pattern[i % pattern.length]] ?? 0 : 0);
 export const claps = (s: Song, step: number, n: number) => at(s.steps[step].clap, n * s.pulses) > 0;
 
 /** Everything that sounds from beat number `n` until the next one. `people`: how many clap along. */
+const dressed = (s: Song, hits: Hit[]) => (s.own ? hits.map((h) => { const own = s.own![h.voice as "dha"]; return own ? { ...h, own } : h; }) : hits);
 export function hitsFor(s: Song, step: number, n: number, mood: Mood, people = 4): Hit[] {
   const { beat, loud, ...p } = s.steps[step], part = beat / s.pulses, hits: Hit[] = [];
   for (let i = 0; i < s.pulses; i++) {
@@ -44,13 +49,13 @@ export function hitsFor(s: Song, step: number, n: number, mood: Mood, people = 4
       if (mood === "full" && step >= 2) hits.push({ voice: "string", after, loud: 0.11, hz: hz * 2, long });
     }
   }
-  return hits;
+  return dressed(s, hits);
 }
 /** The last beat of all, together. */
-export const lastHits = (s: Song): Hit[] => [
+export const lastHits = (s: Song): Hit[] => dressed(s, [
   { voice: "dha", after: 0, loud: 1.1 }, { voice: "tin", after: 0, loud: 0.5 }, { voice: "clap", after: 0, loud: 0.9, people: 9 },
   ...[0, 4, 7, 12].map((n, i): Hit => ({ voice: "string", after: i * 18, loud: 0.3, hz: s.base * 2 ** (n / 12), long: 900 })), { voice: "bell", after: 60, loud: 0.3 },
-];
+]);
 /** A clap of the visitor. With the microphone on they hear their own hands, and the music only warms up. */
 export const clapHits = (s: Song, mood: Mood, n: number): Hit[] => {
   const hz = s.base * 2 ** ([12, 16, 19, 24][n % 4] / 12);
@@ -67,10 +72,11 @@ const PI2 = Math.PI * 2;
 /** Always the same noise, so a test hears what a visitor hears. */
 const maker = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed / 2147483647) * 2 - 1; };
 const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : 0.5 - Math.cos(x * Math.PI) / 2);
-export const keyOf = (h: Hit) => [h.voice, h.hz?.toFixed(1), h.long, h.people].join();
+export const keyOf = (h: Hit) => [h.own?.name ?? h.voice, h.hz?.toFixed(1), h.long, h.people].join();
 
 /** The sound of one hit, as numbers from -1 to 1, before its loudness. */
 export function render(h: Hit): Float32Array<ArrayBuffer> {
+  if (h.own) return h.own.make(RATE, h.hz ?? 262, (h.long ?? 300) / 1000);
   const hz = h.hz ?? 262, long = (h.long ?? 300) / 1000, noise = maker(7);
   const secs = { dha: 0.5, tin: 0.2, clap: 0.2, bell: 0.5, string: long + 0.35, whoom: 0.62, flute: long + 0.16, glow: long + 0.2 }[h.voice], out = new Float32Array(Math.ceil(secs * RATE));
   /** Adds a tone whose pitch slides from one note to another in about `slide` seconds. */

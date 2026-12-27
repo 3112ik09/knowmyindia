@@ -170,6 +170,66 @@ export const PLACES: Place[] = z.array(Place).parse([
       { id: "player", text: "Zakir Hussain was a famous tabla player. He won three Grammy awards in 2024.", source: "https://grammy.com/artists/zakir-hussain/3379" },
     ],
   },
+  {
+    id: "bhangra", world: "dances", name: "Bhangra", city: "Punjab", doThis: "Dance in the field", ready: false,
+    story: "You are a guide of today, standing with the visitor beside a wheat field. In this game their claps bring in new dancers. The dancers and the music are only made up for the game.",
+    careful: "Punjab lies in both India and Pakistan, and bhangra belongs to people on both sides. Many people dance it, so never say everyone does.",
+    facts: [
+      { id: "harvest", text: "Farmers in Punjab danced it to celebrate the spring harvest.", source: "https://ebsco.com/research-starters/music/bhangra" },
+      { id: "dhol", text: "The dhol has two sides, and the player hits both.", source: "https://ebsco.com/research-starters/music/bhangra" },
+      { id: "today", text: "Today people dance it all year, at weddings and in competitions.", source: "https://ebsco.com/research-starters/music/bhangra" },
+    ],
+  },
+  {
+    id: "bihu", world: "dances", name: "Bihu", city: "Assam", doThis: "Open the flowers", ready: false,
+    story: "You are a guide of today, standing with the visitor in a green field in spring. In this game their claps open flowers and bring in dancers. The dancers and the music are only made up for the game.",
+    careful: "Bihu is also the name of the festivals. Speak of it with respect: it is loved by many communities in Assam, so never say everyone dances it.",
+    facts: [
+      { id: "newyear", text: "Rongali Bihu, in April, begins the Assamese New Year.", source: "https://www.incredibleindia.gov.in/en/festivals-and-events/assam/bihu" },
+      { id: "pepa", text: "The pepa is a horn that people blow. It is made from buffalo horn.", source: "https://assam.gov.in/node/391" },
+      { id: "music", text: "People dance it to drums, the pepa and other instruments.", source: "https://www.incredibleindia.gov.in/en/festivals-and-events/assam/bihu" },
+    ],
+  },
+  {
+    id: "bharatanatyam", world: "dances", name: "Bharatanatyam", city: "Tamil Nadu", doThis: "Clap for the dancer", ready: false,
+    story: "You are a guide of today, sitting with the visitor in front of a stage. In this game their claps light lamps while a dancer dances. The dancer and the music are only made up for the game.",
+    careful: "Never say how old this dance is, because sources differ. If they ask about its past, say that it has a long and difficult history, and that this game only shows the dance. Say nothing about what the dancer's body looks like.",
+    facts: [
+      { id: "hands", text: "Dancers tell stories with hand signs called mudras.", source: "https://darbar.org/south-indian-classical-dance-styles-bharatanatyam-and-more/" },
+      { id: "bells", text: "Dancers wear bells on their ankles. You can hear them when the feet move.", source: "https://en.wikipedia.org/wiki/Bharatanatyam" },
+      { id: "name", text: "An older name for this dance is Sadir.", source: "https://www.dtnext.in/news/chennai/those-were-the-days-from-sathir-to-bharatanatyam" },
+    ],
+  },
+  {
+    id: "ektara", world: "music", name: "Ektara", city: "West Bengal", doThis: "Pluck the one string", ready: false,
+    story: "You are a guide of today, sitting with the visitor beside an ektara. In this game the string plays what the visitor says or plucks. The sounds are made for this app and are not recordings.",
+    careful: "Bauls are real people with a faith and a way of life of their own, in India and Bangladesh. Speak of them with respect, and never as a costume or a joke.",
+    facts: [
+      { id: "string", text: "The ektara has only one string.", source: "https://artsandculture.google.com/story/ZwUxq8vyFBEtLw" },
+      { id: "bauls", text: "Singers called Bauls play it in West Bengal and in Bangladesh.", source: "https://ich.unesco.org/en/RL/baul-songs-00107" },
+      { id: "squeeze", text: "Squeeze its bamboo neck, and the note goes lower.", source: "https://en.wikipedia.org/wiki/Ektara" },
+    ],
+  },
+  {
+    id: "bansuri", world: "music", name: "Bansuri", city: "Played across India", doThis: "Cover the holes", ready: false,
+    story: "You are a guide of today, sitting with the visitor beside a bansuri. In this game the flute plays what the visitor says or taps. The sounds are made for this app and are not recordings.",
+    careful: "Krishna is often shown with a flute. If they ask, say so with respect. Never say who made the first flute. A bansuri has six or seven holes. Hariprasad Chaurasia is a real person: say only the fact above about him.",
+    facts: [
+      { id: "bamboo", text: "A bansuri is made from one piece of bamboo.", source: "https://darbar.org/the-bansuri-the-humble-bamboo-reed-of-cowherds/" },
+      { id: "holes", text: "Cover all the holes, and you get its lowest note.", source: "https://notesandsargam.com/frequently-asked-questions-on-bansuri/" },
+      { id: "player", text: "Hariprasad Chaurasia is a famous bansuri player.", source: "https://en.wikipedia.org/wiki/Hariprasad_Chaurasia" },
+    ],
+  },
+  {
+    id: "sitar", world: "music", name: "Sitar", city: "Played across India", doThis: "Pluck the strings", ready: false,
+    story: "You are a guide of today, sitting with the visitor beside a sitar. In this game the strings play what the visitor says or plucks. The sounds are made for this app and are not recordings.",
+    careful: "There are different stories about who made the first sitar: never name an inventor or a year. Ravi Shankar died in 2012, so speak of him in the past, with respect.",
+    facts: [
+      { id: "hum", text: "Thin strings lie underneath. They hum along when the top strings are played.", source: "https://en.wikipedia.org/wiki/Sitar" },
+      { id: "strings", text: "Not every sitar has the same number of strings.", source: "https://en.wikipedia.org/wiki/Sitar" },
+      { id: "player", text: "Ravi Shankar helped people around the world get to know the sitar.", source: "https://www.grammy.com/news/sitarist-ravi-shankar-dies/" },
+    ],
+  },
 ]);
 /** A plain Google link: Street View where there is one, or else the map. It needs no key. A dance or an instrument has no single place, so it has none. */
 export const mapsLink = ({ street: s, mapsQuery }: Place) =>

@@ -1,0 +1,11 @@
+.bh-stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #ffd9a0; overflow: hidden; user-select: none; -webkit-user-select: none }
+.bh-stage[data-game=true] { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+/* The server draws a wide picture. On a phone, wait for the real size instead of showing it cropped. */
+@media (max-width: 700px) { .bh-stage:not([data-ready]) { visibility: hidden } }
+@media (prefers-reduced-motion: no-preference) {
+  .bh-bird { animation: bh-bird 26s linear infinite }
+  .bh-fall { animation: bh-fall 2.6s ease-in both }
+}
+@keyframes bh-bird { from { transform: translateX(-60px) } to { transform: translateX(var(--far)) } }
+@keyframes bh-fall { from { transform: translate(var(--x), -20px) } 60% { opacity: 1 } to { transform: translate(calc(var(--x) + 26px), var(--y)) rotate(500deg); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .bh-fall { display: none } }

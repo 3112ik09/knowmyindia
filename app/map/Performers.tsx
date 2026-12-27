@@ -94,79 +94,96 @@ export function Tabla({ lit }: { lit: boolean }) {
   );
 }
 
-/* Still to come. They are drawn, and the colours have not been printed yet. */
-const skin = SALT, W = 3;
-function Bhangra() {
+const W = 3;
+function Bhangra({ lit }: { lit: boolean }) {
   return (
+    <>
+      {lit && <circle cx="120" cy="108" r="96" fill={LAMP} stroke="none" />}
     <g strokeWidth={W}>
-      <Limb d="M82 158L66 186H56" fill={skin} /><Limb d="M158 158L174 186H184" fill={skin} />
-      <path d="M94 112H146Q170 130 176 158Q160 176 138 168L120 146L102 168Q80 176 64 158Q70 130 94 112z" fill={SALT} /><path d="M96 126L80 164M144 126L160 164M108 130L98 160M132 130L142 160" fill="none" strokeWidth="2" />
-      <Limb d="M100 78L68 66L56 26" fill={skin} w={8} /><Limb d="M140 78L172 66L184 26" fill={skin} w={8} />
+      <Limb d="M82 158L66 186H56" fill="#a5643c" /><Limb d="M158 158L174 186H184" fill="#a5643c" />
+      <path d="M94 112H146Q170 130 176 158Q160 176 138 168L120 146L102 168Q80 176 64 158Q70 130 94 112z" fill={LAMP} /><path d="M96 126L80 164M144 126L160 164M108 130L98 160M132 130L142 160" fill="none" strokeWidth="2" />
+      <Limb d="M100 78L68 66L56 26" fill="#a5643c" w={8} /><Limb d="M140 78L172 66L184 26" fill="#a5643c" w={8} />
       {[[55, -1], [185, 1]].map(([x, s]) => <path key={x} d={`M${x - 6} 24L${x + s * 7 - 5} 6M${x} 21L${x + s * 4} 2M${x + 6} 24L${x + s * 7 + 7} 8`} strokeWidth="4" />)}
-      <path d="M100 68H140L148 118Q120 132 92 118z" fill={SALT} /><path d="M104 69L112 118M136 69L128 118M112 84h16M112 98h16" fill="none" strokeWidth="2" />
-      <path d="M120 28L92 8Q120-20 148 8z" fill={SALT} /><path d="M120 26V-5M120 26L106-2M120 26L134-2" strokeWidth="2" />
-      <circle cx="120" cy="48" r="18" fill={skin} /><path d="M105 54Q108 74 120 74T135 54Q120 62 105 54z" fill={INK} strokeWidth="2" /><path d="M100 46Q96 24 120 21Q144 24 140 46Q120 32 100 46z" fill={SALT} /><path d="M104 38Q120 22 136 38" fill="none" strokeWidth="2" />
+      <path d="M100 68H140L148 118Q120 132 92 118z" fill={SEA} /><path d="M104 69L112 118M136 69L128 118M112 84h16M112 98h16" fill="none" strokeWidth="2" />
+      <path d="M120 28L92 8Q120-20 148 8z" fill={RED} /><path d="M120 26V-5M120 26L106-2M120 26L134-2" strokeWidth="2" />
+      <circle cx="120" cy="48" r="18" fill="#a5643c" /><path d="M105 54Q108 74 120 74T135 54Q120 62 105 54z" fill={INK} strokeWidth="2" /><path d="M100 46Q96 24 120 21Q144 24 140 46Q120 32 100 46z" fill={RED} /><path d="M104 38Q120 22 136 38" fill="none" strokeWidth="2" />
       <circle cx="113" cy="48" r="2" fill={INK} stroke="none" /><circle cx="127" cy="48" r="2" fill={INK} stroke="none" />
     </g>
+    </>
   );
 }
-function Bihu() {
+function Bihu({ lit }: { lit: boolean }) {
   return (
+    <>
+      {lit && <circle cx="120" cy="108" r="96" fill={LAMP} stroke="none" />}
     <g strokeWidth={W}>
       {/* the drum beside her */}
-      <path d="M14 146Q44 134 76 146V182Q44 194 14 182z" fill={SALT} /><ellipse cx="14" cy="164" rx="7" ry="18" fill={SALT} /><ellipse cx="76" cy="164" rx="7" ry="18" fill={INK} /><path d="M22 143L34 189L44 139L54 189L66 142" fill="none" strokeWidth="2" />
+      <path d="M14 146Q44 134 76 146V182Q44 194 14 182z" fill={CLAY} /><ellipse cx="14" cy="164" rx="7" ry="18" fill={SALT} /><ellipse cx="76" cy="164" rx="7" ry="18" fill={INK} /><path d="M22 143L34 189L44 139L54 189L66 142" fill="none" strokeWidth="2" />
       <path d="M118 188h12M146 188h12" strokeWidth="7" />
-      <path d="M116 106H156Q170 140 166 184Q136 192 108 184Q108 140 116 106z" fill={SALT} /><path d="M108 172Q136 180 166 172M109 162Q136 170 167 162" fill="none" strokeWidth="2" /><path d="M136 110V164" strokeWidth="2" />
-      <Limb d="M154 74L190 78L218 58" fill={skin} /><path d="M214 62L216 42L224 38M220 62L230 48" fill="none" strokeWidth="4" />
-      <path d="M116 70H156L156 108Q136 114 116 108z" fill={SALT} /><path d="M118 72L156 104M116 84L146 109" fill="none" strokeWidth="2" /><Limb d="M118 76L92 94L114 108" fill={skin} />
-      <circle cx="140" cy="48" r="17" fill={skin} /><path d="M157 44Q152 26 134 29Q118 32 122 56Q130 40 157 44z" fill={INK} /><circle cx="117" cy="46" r="9" fill={INK} />
-      <g fill={SALT} strokeWidth="2">{[[108, 38], [113, 31], [121, 30]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="4.500" />)}</g>
+      <path d="M116 106H156Q170 140 166 184Q136 192 108 184Q108 140 116 106z" fill={PEACH} /><path d="M108 172Q136 180 166 172M109 162Q136 170 167 162" fill="none" stroke={RED} strokeWidth="4" /><path d="M136 110V164" strokeWidth="2" />
+      <Limb d="M154 74L190 78L218 58" fill="#b57548" /><path d="M214 62L216 42L224 38M220 62L230 48" fill="none" strokeWidth="4" />
+      <path d="M116 70H156L156 108Q136 114 116 108z" fill={RED} /><path d="M118 72L156 104M116 84L146 109" fill="none" strokeWidth="2" /><Limb d="M118 76L92 94L114 108" fill="#b57548" />
+      <circle cx="140" cy="48" r="17" fill="#b57548" /><path d="M157 44Q152 26 134 29Q118 32 122 56Q130 40 157 44z" fill={INK} /><circle cx="117" cy="46" r="9" fill={INK} />
+      <g fill="#f08bb0" strokeWidth="2">{[[108, 38], [113, 31], [121, 30]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="4.500" />)}</g>
       <circle cx="146" cy="49" r="2" fill={INK} stroke="none" /><path d="M141 57q5 4 9 0" fill="none" strokeWidth="2" />
     </g>
+    </>
   );
 }
-function Bharatanatyam() {
+function Bharatanatyam({ lit }: { lit: boolean }) {
   return (
+    <>
+      {lit && <circle cx="120" cy="108" r="96" fill={LAMP} stroke="none" />}
     <g strokeWidth={W}>
-      <Limb d="M104 118L64 142L92 180L74 187" fill={skin} w={9} /><Limb d="M136 118L176 142L148 180L166 187" fill={skin} w={9} />
-      {[[88, 173], [152, 173]].map(([x, y]) => <g key={x} fill={SALT} strokeWidth="1.800">{[-8, 0, 8].flatMap((dx) => [0, 6].map((dy) => <circle key={`${dx}${dy}`} cx={x + dx} cy={y + dy} r="3" />))}</g>)}
-      <path d="M100 114H140L160 148Q152 152 146 150L150 168Q120 184 90 168L94 150Q88 152 80 148z" fill={SALT} /><path d="M120 116V176M114 118L104 174M126 118L136 174M108 118L94 166M132 118L146 166" fill="none" strokeWidth="2" />
-      <Limb d="M103 78L66 82L34 74" fill={skin} /><path d="M38 76L30 56M34 74L22 60M34 74L20 70" strokeWidth="4" /><Limb d="M137 78L170 58L146 20" fill={skin} /><path d="M148 22L138 4M146 20L150 2M146 20L132 12" strokeWidth="4" />
-      <path d="M102 70H138L140 114Q120 120 100 114z" fill={SALT} /><path d="M104 72L138 104M108 72Q120 90 132 72" fill="none" strokeWidth="2" /><path d="M100 110Q120 117 140 110" strokeWidth="6" fill="none" />
-      <circle cx="120" cy="46" r="18" fill={skin} /><path d="M102 46Q100 26 120 25T138 46Q134 34 120 34T102 46z" fill={INK} /><path d="M120 28V38" stroke={SALT} strokeWidth="3" />
+      <Limb d="M104 118L64 142L92 180L74 187" fill="#8a5232" w={9} /><Limb d="M136 118L176 142L148 180L166 187" fill="#8a5232" w={9} />
+      {[[88, 173], [152, 173]].map(([x, y]) => <g key={x} fill={GOLD} strokeWidth="1.800">{[-8, 0, 8].flatMap((dx) => [0, 6].map((dy) => <circle key={`${dx}${dy}`} cx={x + dx} cy={y + dy} r="3" />))}</g>)}
+      <path d="M100 114H140L160 148Q152 152 146 150L150 168Q120 184 90 168L94 150Q88 152 80 148z" fill={ROSE} /><path d="M120 116V176M114 118L104 174M126 118L136 174M108 118L94 166M132 118L146 166" fill="none" strokeWidth="2" />
+      <Limb d="M103 78L66 82L34 74" fill="#8a5232" /><path d="M38 76L30 56M34 74L22 60M34 74L20 70" strokeWidth="4" /><Limb d="M137 78L170 58L146 20" fill="#8a5232" /><path d="M148 22L138 4M146 20L150 2M146 20L132 12" strokeWidth="4" />
+      <path d="M102 70H138L140 114Q120 120 100 114z" fill={LEAF} /><path d="M104 72L138 104M108 72Q120 90 132 72" fill="none" strokeWidth="2" /><path d="M100 110Q120 117 140 110" stroke={GOLD} strokeWidth="6" fill="none" />
+      <circle cx="120" cy="46" r="18" fill="#8a5232" /><path d="M102 46Q100 26 120 25T138 46Q134 34 120 34T102 46z" fill={INK} /><path d="M120 28V38" stroke={SALT} strokeWidth="3" />
       <g fill={SALT} strokeWidth="1.800">{[-60, -36, -12, 12, 36, 60].map((a) => <circle key={a} cx={120 + 23 * Math.sin((a * Math.PI) / 180)} cy={45 - 23 * Math.cos((a * Math.PI) / 180)} r="4.500" />)}</g>
       <circle cx="113" cy="47" r="2.200" fill={INK} stroke="none" /><circle cx="127" cy="47" r="2.200" fill={INK} stroke="none" /><path d="M114 55q6 4 12 0" fill="none" strokeWidth="2" />
     </g>
+    </>
   );
 }
-function Ektara() {
+function Ektara({ lit }: { lit: boolean }) {
   return (
+    <>
+      {lit && <circle cx="120" cy="108" r="96" fill={LAMP} stroke="none" />}
     <g strokeWidth={W}>
-      <path d="M78 132L108 24H116L90 134zM162 132L132 24H124L150 134z" fill={SALT} /><path d="M120 20V142" strokeWidth="2" />
-      <path d="M106 4H134V32Q120 40 106 32z" fill={SALT} /><path d="M106 14h28M106 24h28" strokeWidth="2" /><path d="M134 16H158M158 8v16" strokeWidth="6" />
-      <path d="M72 130L80 182Q120 200 160 182L168 130z" fill={SALT} /><ellipse cx="120" cy="131" rx="48" ry="12" fill={SALT} /><ellipse cx="120" cy="131" rx="38" ry="7.500" fill={INK} strokeWidth="2" />
-      <path d="M76 154Q120 170 164 154M79 172Q120 190 161 172" fill="none" strokeWidth="2" /><path d="M88 161l8 14 8-10 8 12 8-11 8 11 8-12 8 10 8-14" fill="none" strokeWidth="2" />
+      <path d="M78 132L108 24H116L90 134zM162 132L132 24H124L150 134z" fill={GOLD} /><path d="M120 20V142" strokeWidth="2" />
+      <path d="M106 4H134V32Q120 40 106 32z" fill={CLAY} /><path d="M106 14h28M106 24h28" strokeWidth="2" /><path d="M134 16H158M158 8v16" strokeWidth="6" />
+      <path d="M72 130L80 182Q120 200 160 182L168 130z" fill={CLAY} /><ellipse cx="120" cy="131" rx="48" ry="12" fill={SALT} /><ellipse cx="120" cy="131" rx="38" ry="7.500" fill={PEACH} strokeWidth="2" />
+      <path d="M76 154Q120 170 164 154M79 172Q120 190 161 172" fill="none" strokeWidth="2" /><path d="M88 161l8 14 8-10 8 12 8-11 8 11 8-12 8 10 8-14" fill="none" stroke={LAMP} strokeWidth="3" />
     </g>
+    </>
   );
 }
-function Bansuri() {
+function Bansuri({ lit }: { lit: boolean }) {
   return (
+    <>
+      {lit && <circle cx="120" cy="108" r="96" fill={LAMP} stroke="none" />}
     <g strokeWidth={W} transform="rotate(-24 120 110)">
-      <path d="M212 118Q226 136 214 160M212 118Q206 140 200 158" fill="none" strokeWidth="2.500" /><path d="M208 158h12l3 18h-18zM194 156h12l3 18h-18z" fill={SALT} strokeWidth="2" />
-      <path d="M8 98H232V122H8z" fill={SALT} /><ellipse cx="8" cy="110" rx="5" ry="12" fill={INK} /><path d="M24 98v24M32 98v24M74 98v24M82 98v24M204 98v24M212 98v24M222 98v24" strokeWidth="4" />
+      <path d="M212 118Q226 136 214 160M212 118Q206 140 200 158" fill="none" strokeWidth="2.500" /><path d="M208 158h12l3 18h-18zM194 156h12l3 18h-18z" fill={ROSE} strokeWidth="2" />
+      <path d="M8 98H232V122H8z" fill={GOLD} /><ellipse cx="8" cy="110" rx="5" ry="12" fill={INK} /><path d="M24 98v24M32 98v24M74 98v24M82 98v24M204 98v24M212 98v24M222 98v24" stroke={RED} strokeWidth="5" />
       <ellipse cx="54" cy="109" rx="7" ry="5" fill={INK} strokeWidth="1" />{[100, 117, 134, 154, 171, 188].map((x) => <circle key={x} cx={x} cy="109" r="4.500" fill={INK} strokeWidth="1" />)}
     </g>
+    </>
   );
 }
-function Sitar() {
+function Sitar({ lit }: { lit: boolean }) {
   return (
+    <>
+      {lit && <circle cx="120" cy="108" r="96" fill={LAMP} stroke="none" />}
     <g strokeWidth={W} transform="translate(56 142) rotate(-36)">
-      <circle cx="158" cy="28" r="17" fill={SALT} />
-      <path d="M22-12H198Q208-12 208 0T198 12H22z" fill={SALT} />{[44, 58, 72, 86, 100, 114, 128, 142, 156].map((x) => <path key={x} d={`M${x}-12Q${x + 5} 0 ${x} 12`} fill="none" strokeWidth="2.500" />)}
+      <circle cx="158" cy="28" r="17" fill={GOLD} />
+      <path d="M22-12H198Q208-12 208 0T198 12H22z" fill={WOOD} />{[44, 58, 72, 86, 100, 114, 128, 142, 156].map((x) => <path key={x} d={`M${x}-12Q${x + 5} 0 ${x} 12`} fill="none" stroke={LAMP} strokeWidth="3" />)}
       {[70, 94, 118].map((x) => <path key={x} d={`M${x}-14v-11M${x - 4}-26h8`} strokeWidth="4" />)}{[176, 190].map((x) => <path key={x} d={`M${x}-14v-14M${x - 5}-29h10M${x} 14v12M${x - 5} 27h10`} strokeWidth="4" />)}
-      <path d="M36-13Q18-44-14-42Q-46-36-46 0T-14 42Q18 44 36 13z" fill={SALT} /><path d="M24-14Q8-30-13-29Q-32-25-32 0T-13 29Q8 30 24 14" fill="none" strokeWidth="2" />
-      <path d="M-18-12V12" strokeWidth="7" /><path d="M-30-4H200M-30 4H200" strokeWidth="1.800" />
+      <path d="M36-13Q18-44-14-42Q-46-36-46 0T-14 42Q18 44 36 13z" fill={CLAY} /><path d="M24-14Q8-30-13-29Q-32-25-32 0T-13 29Q8 30 24 14" fill="none" stroke={PEACH} strokeWidth="3" />
+      <path d="M-18-12V12" strokeWidth="7" /><path d="M-30-4H200M-30 4H200" stroke={SALT} strokeWidth="1.800" />
     </g>
+    </>
   );
 }
 export const PERFORMERS: Record<string, (p: { lit: boolean }) => ReactNode> = { garba: Garba, tabla: Tabla, bhangra: Bhangra, bihu: Bihu, bharatanatyam: Bharatanatyam, ektara: Ektara, bansuri: Bansuri, sitar: Sitar };

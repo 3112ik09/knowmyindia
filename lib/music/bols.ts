@@ -29,7 +29,7 @@ export const LONGEST = 16;
 const TAMIL = 0x0b80;
 const block = (c: number) => (c >= 0x0900 && c < 0x0d80 ? c & ~0x7f : 0);
 /** Any Indian script, letter by letter, as Devanagari. */
-const nagari = (w: string) => [...w].map((ch) => { const c = ch.codePointAt(0)!; return block(c) ? String.fromCodePoint(0x0900 | (c & 0x7f)) : ch; }).join("");
+export const nagari = (w: string) => [...w].map((ch) => { const c = ch.codePointAt(0)!; return block(c) ? String.fromCodePoint(0x0900 | (c & 0x7f)) : ch; }).join("");
 /** The second Tamil n becomes the first. Dots over a letter, a breath at its end, the Punjabi doubling mark, and a vowel that is only held longer (नाआ) are dropped. */
 const bare = (w: string) => w.replace(/[\u0900-\u0903\u093c\u0970\u0971]/g, "").replace(/ऩ/g, "न").replace(/([ाेै])[आएअ]+/g, "$1");
 

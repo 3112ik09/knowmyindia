@@ -1,0 +1,24 @@
+/* the ektara */
+.ek-scene { position: absolute; inset: 0; overflow: hidden; background: #1c7f79; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+.ek-scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+/* A finger on the string plays. It does not move or enlarge the page. */
+.play .ek-touch { position: absolute; min-height: 0; padding: 0; border: 0; border-radius: 18px; background: none; touch-action: none; -webkit-tap-highlight-color: transparent }
+.play .ek-touch:focus-visible { outline: 4px solid #ffc83d; outline-offset: -3px }
+.ek-wire { stroke: #fff3dc; transition: stroke .2s }
+.ek-scene[data-note] .ek-wire { stroke: #7fe8d6; transition: none } .ek-scene[data-note=pa] .ek-wire { stroke: #ffc83d }
+.ek-plate, .ek-string { transform-box: fill-box; transform-origin: center }
+@media (max-width: 700px) {
+  .ek-scene:not([data-ready]) { visibility: hidden } /* the server draws a wide picture */
+  .play:is(:lang(or), :lang(pa)) .ek-scene[data-strip=true] .ek-guide { transform: translateY(12px) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ek-turn { animation: ek-turn 40s linear infinite }
+  .ek-joy { animation: ek-joy .42s ease-in-out infinite alternate }
+  /* Nobody has touched it yet: the string trembles, and the places ask one after the other. */
+  .mg-touch ~ * .ek-string { animation: ek-ask 1.8s ease-in-out infinite }
+  .mg-touch ~ * .ek-plate { animation: ek-place 1.8s ease-in-out infinite } .mg-touch ~ * [data-plate=ga] { animation-delay: .25s } .mg-touch ~ * [data-plate=sa] { animation-delay: .5s }
+}
+@keyframes ek-turn { to { transform: rotate(1turn) } }
+@keyframes ek-joy { to { transform: translateY(-5px) } }
+@keyframes ek-ask { 0%, 40%, 100% { transform: none } 5%, 17%, 29% { transform: translateX(5px) } 11%, 23%, 35% { transform: translateX(-5px) } }
+@keyframes ek-place { 0%, 36%, 100% { transform: none } 14% { transform: scale(1.2) } }

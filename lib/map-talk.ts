@@ -17,10 +17,7 @@ type WorldWords = { called: Record<World, string[]>; soon: Record<string, string
 const worldsIn = (l: Language) => (CONTENT[l] as { worlds?: WorldWords } | undefined)?.worlds;
 const soonIds = WORLDS.flatMap((w) => [...SOON[w]] as string[]);
 /** Where the ones that cannot be opened yet belong. The others are played in many places. */
-const SOON_AT: Record<string, { from: string; called: string[] }> = {
-  bhangra: { from: "Punjab", called: ["punjab", "पंजाब"] }, bihu: { from: "Assam", called: ["assam", "असम"] },
-  bharatanatyam: { from: "Tamil Nadu", called: ["tamil nadu", "tamilnadu", "तमिलनाडु", "तमिल नाडु"] }, ektara: { from: "West Bengal", called: ["bengal", "बंगाल"] },
-};
+const SOON_AT: Record<string, { from: string; called: string[] }> = {};
 /** The English words, as speech recognition writes them in the letters of each language. The languages' own words are in content/. */
 const ENGLISH_WORDS: Record<World, string[]> = {
   monuments: ["मॉन्यूमेंट", "मोन्यूमेंट"],
