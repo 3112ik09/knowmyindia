@@ -93,7 +93,7 @@ export default function Start({ cards, ready, first, path, welcome }: { cards: C
           </svg>
           <div className="st-say">
             <p className="st-line" aria-live="polite">{chosen.hello.text}</p>
-            <Link className="go" href={`${path ?? "/map"}?lang=${chosen.tag}`}>{chosen.start.go}</Link>
+            <Link className="go" href={`${path ?? "/doors"}?lang=${chosen.tag}`}>{chosen.start.go}</Link>
             <p className="st-note">{chosen.start.invented}</p>
           </div>
         </section>

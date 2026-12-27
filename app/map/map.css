@@ -38,11 +38,10 @@ a.mm-place .mm-name { transition: background .12s }
 a.mm-place:hover .mm-name, a.mm-place:focus-visible .mm-name, a.mm-place:active .mm-name { background: var(--accent) }
 a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm-place:active .mm-name > span { color: var(--ink) }
 
-/* not ready: the plate with the colours has not been printed yet */
-.mm-soon .mm-art :is(path, circle) { fill: var(--salt); stroke: var(--ink); stroke-width: 3 }
-.mm-soon .mm-art .mm-flat { display: none } .mm-soon .mm-art .mm-line { stroke-width: 2 }
+/* still to come: the plate with the colours has not been printed yet */
 .mm-soon .mm-name { border-style: dashed } .mm-soon .mm-name strong { background: none; color: var(--ink); padding-bottom: 0 } .mm-soon .mm-name > span { color: var(--ink); font-weight: 500; padding-top: 0 }
-.mm-soon em { font-style: normal; font-weight: 700 }
+.mm-soon[data-asked=true] .mm-name { background: var(--accent) }
+.mm-name em { padding: 0 7px 4px; font-style: normal; font-size: 13px; font-weight: 600 }
 
 .mm-stamp {
   position: absolute; left: -14px; top: -14px; width: 58px; height: 58px; display: grid; place-content: center; justify-items: center; border-radius: 50%; transform: rotate(-12deg);
@@ -118,3 +117,47 @@ a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm
 .mm-acts[data-settling=true] button { pointer-events: none }
 .mm-refused { margin: 0 0 8px; font-size: 15px; line-height: 1.35 }
 .mm-guide :focus-visible { outline-color: #0a7d8c }
+
+/* Three worlds on one map. The dances are at night by lamplight, and the music is warm teal. The border, the buttons and the outlines stay the guide's own. */
+@property --ground { syntax: "<color>"; inherits: true; initial-value: #cc3823 }
+@property --ray { syntax: "<color>"; inherits: true; initial-value: #b92f1d }
+@property --wave { syntax: "<color>"; inherits: true; initial-value: #96241a }
+[data-world=dances] { --ground: #262c6b; --ray: #20255c; --wave: #4a4f9c } [data-world=music] { --ground: #12707a; --ray: #0f646d; --wave: #0a4d55 }
+.mm-of-monuments, .mm-of-dances, .mm-of-music { display: none } [data-world=monuments] .mm-of-monuments, [data-world=dances] .mm-of-dances, [data-world=music] .mm-of-music { display: inline }
+[data-world=dances] .mm-day { display: none }
+.mm-hum { opacity: .55 }
+.mm-place:is([href*="/garba?"], [href*="/tabla?"]) { --w: calc(520 * var(--u)) }
+
+.mm header { flex-wrap: wrap } .mm header h1 { flex: 1 1 0 }
+.mm-worlds { flex: 1 0 100%; display: flex; padding: 3px; gap: 3px; background: var(--ink); border-radius: 11px }
+.mm-worlds a, .mm-worlds span { min-width: min-content }
+.mm-worlds a { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 3px 7px; border-radius: 8px; color: var(--salt); font-size: 16px; font-weight: 700; line-height: 1.15; text-align: center; text-decoration: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+.mm-worlds svg { flex: none; width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+.mm-worlds a[aria-current] { background: var(--salt); color: var(--ink) } .mm-worlds a:not([aria-current]):is(:hover, :active) { background: #57305a }
+.mm-worlds a:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px }
+/* on a phone the title takes one line, so that the map keeps its size under the switch */
+@media (max-width: 600px) and (max-aspect-ratio: 1/1) { .mm { height: max(100dvh, 860px) } .mm header { row-gap: 7px } .mm.mm.mm header h1 { font-size: min(5.700vw, 24px); line-height: 1.15 } .mm-fit { margin-top: 5px } }
+@media (max-width: 600px) and (max-height: 800px) { .mm { height: max(100dvh, 790px) } .mm-tools :is(a, button) { min-height: 40px } }
+@media (max-width: 380px) { .mm-worlds a { padding-inline: 4px; font-size: 15px; gap: 4px } }
+/* Tamil and Malayalam words are long */
+@media (max-width: 600px) and (max-aspect-ratio: 1/1) { .mm.mm.mm:is(:lang(ta), :lang(ml)) header h1 { font-size: min(4.700vw, 20px) } .mm-worlds a:is(:lang(ta), :lang(ml)) { font-size: 13.500px; gap: 4px } }
+@media (min-aspect-ratio: 1/1) {
+  .mm-worlds { flex: none } .mm-worlds a { padding-inline: 13px; font-size: 18px }
+  .mm-place:is([href*="/garba?"], [href*="/tabla?"]) { --w: calc(370 * var(--u)) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mm { transition: --ground .4s, --ray .4s, --wave .4s }
+  .mm[data-turned] .mm-place { animation: mm-land .35s ease-out backwards }
+  .mm[data-came] .mm-stage { animation: mm-came .35s ease-out } .mm[data-came][data-going] .mm-stage { animation: mm-travel .7s cubic-bezier(.5, 0, .8, .5) forwards }
+  .mm-hum circle { animation: mm-hum 3.6s calc(var(--n) * .3s) ease-out infinite both }
+  .mm-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: mm-flame .8s ease-in-out infinite alternate }
+}
+@keyframes mm-land { from { opacity: 0; translate: 0 14px } }
+@keyframes mm-came { from { transform: scale(.8); opacity: 0 } }
+@keyframes mm-hum { 0%, 100% { opacity: .35 } 18% { opacity: 1 } 55% { opacity: .35 } }
+@keyframes mm-flame { from { transform: scale(.9, 1) rotate(-4deg) } to { transform: scale(1.05, 1.14) rotate(4deg) } }
+@media (max-aspect-ratio: 1/1) { .mm:lang(te) .mm-guide > svg { height: 124px } }
+/* short laptop windows and phones held sideways: the switch stays above the guide's head */
+@media (min-aspect-ratio: 1/1) { .mm-tools { max-width: none; flex-wrap: nowrap } }
+@media (min-aspect-ratio: 1/1) and (max-height: 800px) { .mm header { gap: 11px } .mm:not(.dr) .mm-guide > svg { height: min(17vh, 124px) } }
+@media (min-aspect-ratio: 1/1) and (max-height: 700px) { .mm header { top: calc(var(--edge) + 14px); gap: 8px } .mm-worlds a { padding-inline: 8px; font-size: 16px } }
