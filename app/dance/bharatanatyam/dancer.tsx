@@ -1,5 +1,5 @@
 // The dancer: drawn once, then moved like a puppet, many times a second, without React.
-// Between her feet is 0 0. She is about 195 tall with bent knees, and her hands are drawn larger than life, because they tell the story.
+// Between her feet is 0 0. She is about 195 tall with bent knees, and her open hand is a little shorter than her face, as in life.
 import { memo, type ReactNode } from "react";
 
 const INK = "#34102f", SALT = "#fff3dc", RED = "#e5432d", LAMP = "#ffc83d", GOLD = "#f0b03f", GREEN = "#1f8a7a", SILK = "#d63a5e", SILK_DARK = "#a3264d", HAIR = "#2a0d27", SKIN = "#a5643c", HENNA = "#c22a2a";
@@ -7,6 +7,9 @@ export const SIGNS = ["flower", "deer", "peacock"] as const;
 const SIDES = [-1, 1] as const, KEY = { [-1]: "L", 1: "R" } as const;
 const line = { stroke: INK, strokeWidth: 3, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
 const r = (n: number) => Math.round(n * 10) / 10;
+
+/** The hands are drawn big and then made life size. */
+const HAND = 0.72;
 
 /** A finger is one line: ink, skin, and a tip dyed red. */
 function Finger({ d, tip, wide = 5.6 }: { d: string; tip: string; wide?: number }) {
@@ -17,22 +20,22 @@ const Palm = ({ d, dot }: { d: string; dot?: [number, number] }) => <><path d={d
 const HANDS: Record<(typeof SIGNS)[number], ReactNode> = {
   // Alapadma: every finger apart and bent back, like the petals of an open lotus. The little finger leads, and is bent the most.
   flower: <>
-    <Finger d="M1-18Q0-35 8-46" tip="M5.400-42L8-46" /><Finger d="M-4-17Q-8-32-18-40" tip="M-14.300-36.800L-18-40" /><Finger d="M7-15Q13-28 27-32" tip="M22.500-30.400L27-32" />
-    <Finger d="M-8-12Q-16-24-30-22" tip="M-25.500-22.800L-30-22" wide={5.2} /><Finger d="M8-6Q19-3 31-12" tip="M27.500-9L31-12" wide={6} />
-    <Palm d="M-5 1Q-13-8-9-17Q0-23 9-17Q13-8 5 1Z" dot={[0, -11]} />
+    <Finger d="M2-18Q3-32 7-41" tip="M5.800-38L7-41" /><Finger d="M-4-18Q-7-30-13-37" tip="M-11-34.600L-13-37" /><Finger d="M8-17Q12-27 20-33" tip="M17.500-31L20-33" />
+    <Finger d="M-9-14Q-14-23-23-25" tip="M-20-24.300L-23-25" wide={5} /><Finger d="M8-6Q17-6 24-14" tip="M22-11.700L24-14" wide={6} />
+    <Palm d="M-6 2Q-12-8-11-18Q0-25 11-18Q12-8 6 2Z" dot={[0, -10]} />
   </>,
   // Mrigashirsha: thumb and little finger up, three fingers bent forward. It looks like a deer's head.
   deer: <>
-    <Finger d="M-6-16Q-10-28-15-41" tip="M-13-36.500L-15-41" wide={5} />
-    <Palm d="M-6 1Q-13-10-10-20Q-2-26 7-23Q12-14 5 1Z" />
-    <Finger d="M4-9L22-3" tip="M18-4.300L22-3" /><Finger d="M4-14L26-9" tip="M22-10L26-9" /><Finger d="M3-19.500L25-16" tip="M21-16.600L25-16" />
-    <Finger d="M0-19Q5-29 7-40" tip="M6.200-35.500L7-40" wide={6} />
+    <Finger d="M-7-16Q-10-26-13-36" tip="M-12-32.800L-13-36" wide={5} />
+    <Palm d="M-6 2Q-13-9-11-19Q-2-25 9-20Q13-10 6 2Z" />
+    <Finger d="M5-7L18-3" tip="M15-4L18-3" /><Finger d="M5-12.500L21-8.500" tip="M18-9.200L21-8.500" /><Finger d="M4-18L20-15" tip="M17-15.600L20-15" />
+    <Finger d="M1-18Q5-26 6-35" tip="M5.700-31.800L6-35" wide={6} />
   </>,
   // Mayura: the tips of the ring finger and the thumb touch. The other fingers stand straight and close together, like a crest.
   peacock: <>
-    <Finger d="M-7-15L-9-37" tip="M-8.500-32.500L-9-37" wide={5} /><Finger d="M-1-19L-1.500-48" tip="M-1.500-43L-1.500-48" /><Finger d="M6-18L6.500-44" tip="M6.400-39.500L6.500-44" />
-    <Palm d="M-5 1Q-13-8-10-18Q0-24 9-18Q13-8 5 1Z" />
-    <Finger d="M8-5Q19-4 25-15" tip="M22.500-11L25-15" wide={6} /><Finger d="M-3-15Q6-31 16-27Q22-24 25-17" tip="M22.500-22.500L25-17" />
+    <Finger d="M-8-15L-10-33" tip="M-9.700-30L-10-33" wide={5} /><Finger d="M-1.500-18L-2-41" tip="M-1.900-37.800L-2-41" /><Finger d="M5.500-18L6-38" tip="M5.900-34.800L6-38" />
+    <Palm d="M-6 2Q-12-8-11-18Q0-24 10-18Q12-8 6 2Z" />
+    <Finger d="M8-5Q17-4 21-13" tip="M19.700-10.300L21-13" wide={6} /><Finger d="M-3-15Q5-28 14-25Q19-22 21-15" tip="M19.900-18.600L21-15" />
   </>,
 };
 
@@ -87,7 +90,7 @@ export const Dancer = memo(function Dancer() {
         {SIDES.map((s) => { const k = KEY[s]; return <g key={s}>
           <Limb p={`arm${k}`} colour={SKIN} wide={8.4} /><Limb p={`sleeve${k}`} colour={GREEN} wide={10.5} /><path data-p={`trim${k}`} fill="none" stroke={LAMP} strokeWidth="10.500" />
           <g data-p={`hand${k}`}><g transform={`scale(${s} 1)`}>
-            {SIGNS.map((name) => <g key={name} data-p={`${name}${k}`}>{HANDS[name]}</g>)}
+            <g transform={`scale(${HAND})`}>{SIGNS.map((name) => <g key={name} data-p={`${name}${k}`}>{HANDS[name]}</g>)}</g>
             <path d="M-6.500 1H6.500M-6 5.500H6" stroke={INK} strokeWidth="6.600" strokeLinecap="round" /><path d="M-6.500 1H6.500" stroke={GOLD} strokeWidth="3.400" strokeLinecap="round" /><path d="M-6 5.500H6" stroke={RED} strokeWidth="3" strokeLinecap="round" />
           </g></g>
         </g>; })}

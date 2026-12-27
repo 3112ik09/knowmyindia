@@ -180,3 +180,7 @@ a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm
   .mm:lang(ta) .mm-place[href*="/bharatanatyam?"] .mm-name { top: -14px; left: 10px } .mm:lang(ml) .mm-place[href*="/bhangra?"] .mm-name { top: -8px }
   .mm:lang(ta) .mm-place[href*="/bharatanatyam?"] .mm-name > span { white-space: normal; max-width: 158px; justify-self: center; text-wrap: balance }
 }
+/* on the map the switch of the worlds stands above the guide: they stay below it at every height, and never take its clicks */
+.mm-guide > svg { pointer-events: none }
+@media (min-aspect-ratio: 1/1) { .mm:not(.dr) .mm-guide > svg { height: min(17vh, 190px) } }
+@media (min-aspect-ratio: 1/1) and (max-height: 700px) { .mm:lang(ml):not(.dr) .mm-guide > svg { height: 13vh } }
