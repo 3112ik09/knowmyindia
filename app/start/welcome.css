@@ -24,6 +24,8 @@
 .wl-m { position: absolute; left: var(--x); bottom: calc(var(--shore) + var(--y) * var(--m)); width: calc(var(--s) * var(--m)); translate: -50% 0; min-height: 0; padding: 0; border: 0; border-radius: 10px; background: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
 .wl-m .mm-art { display: block; width: 100%; height: auto; overflow: visible } .wl-over { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
 .wl-front { position: absolute; z-index: 6; left: var(--x); bottom: calc(var(--shore) + var(--y) * var(--m)); width: calc(var(--s) * var(--m)); aspect-ratio: 248 / 202; translate: -50% 0; pointer-events: none }
+/* the name of the one that was tapped, under it, as on the map */
+.wl-name { position: absolute; z-index: 8; left: var(--x); top: calc(100% - var(--shore) - var(--y) * var(--m) - 1px); translate: -50% 0; width: max-content; max-width: calc(2 * min(var(--x), 100% - var(--x)) - 2 * var(--edge) - 4px); padding: 2px 9px 3px; border-radius: 7px; background: var(--ink); color: var(--salt); font-size: clamp(14px, 1.8cqh, 19px); line-height: 1.3; text-align: center; text-wrap: balance; pointer-events: none }
 .wl-m:focus-visible { outline: 4px solid var(--salt); outline-offset: 2px; z-index: 8 }
 .wl-daulatabad { --x: 23%; --y: 27; --s: 40 } .wl-gol-gumbaz { --x: 50%; --y: 29; --s: 47 } .wl-golconda { --x: 77%; --y: 27; --s: 40 }
 .wl-hawa-mahal { --x: 23%; --y: -1; --s: 38 } .wl-hampi { --x: 50.5%; --y: -1; --s: 30 } .wl-konark { --x: 77%; --y: -1; --s: 38 }
@@ -40,7 +42,7 @@
   .wl-boat { width: calc(14 * var(--m)); bottom: calc(var(--shore) - 12.5 * var(--m)) } .wl-shine { height: 42% }
 }
 /* a phone held sideways */
-@media (min-aspect-ratio: 1/1) and (max-height: 520px) { .wl-picture { --shore: 28cqh } .wl-sky { --wide: 38; --high: 8 } .wl-gol-gumbaz { --s: 31 } .wl-shine { display: none } .wl-pick { width: min(60cqw, 300px); bottom: calc(var(--edge) + 10px) } .wl-face { min-height: 48px; padding-block: 0; border-width: 3px; box-shadow: 0 4px 0 var(--ink); font-size: 21px } }
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) { .wl-picture { --shore: 28cqh } .wl-sky { --wide: 38; --high: 8 } .wl-gol-gumbaz { --s: 31 } .wl-shine { display: none } .wl-name.wl-hampi { translate: -50% calc(8px - 100%) } .wl-pick { width: min(60cqw, 300px); bottom: calc(var(--edge) + 10px) } .wl-face { min-height: 48px; padding-block: 0; border-width: 3px; box-shadow: 0 4px 0 var(--ink); font-size: 21px } }
 
 /* A surprise ends as it began, so taking it away shows nothing. With reduced motion it only appears. */
 @media (prefers-reduced-motion: no-preference) {
@@ -58,8 +60,8 @@
   .wl-surprise * { transform-box: view-box }
   .wl-open { transform-box: fill-box !important; transform-origin: center; animation: wl-open 2.6s ease-in-out both } .wl-gust { animation: wl-gust 1.3s .5s ease-out 2 both } .wl-late { animation-delay: .8s }
   .wl-clap { animation: wl-pop 1s ease-out both } .wl-flare { transform-origin: 0 0; animation: wl-flare 2.1s .6s ease-out both }
-  .wl-round { transform-origin: 0 0; animation: wl-round 2.6s ease-in-out both } .wl-hour { transform-origin: 0 0; animation: wl-hour 2.7s ease-in-out both }
-  .wl-bat { animation: wl-bat 2.3s ease-in both } .wl-bat-1 { --to: -110px, -150px } .wl-bat-2 { --to: 30px, -190px; animation-delay: .2s } .wl-bat-3 { --to: 130px, -130px; animation-delay: .4s } .wl-flap { animation: wl-flap .16s ease-in-out infinite alternate }
+  .wl-round { transform-origin: 0 0; animation: wl-round 2.6s cubic-bezier(.3, .3, .5, 1) both } .wl-hour { transform-origin: 0 0; animation: wl-hour 2.7s ease-in-out both }
+  .wl-bat { animation: wl-bat 2.5s cubic-bezier(.1, .6, .5, 1) both } .wl-bat-1 { --to: -150px, -130px } .wl-bat-2 { --to: 10px, -210px; animation-delay: .08s } .wl-bat-3 { --to: 160px, -110px; animation-delay: .16s } .wl-flap { animation: wl-flap .16s ease-in-out infinite alternate }
   .wl-ring { animation: wl-pop 1.3s ease-out both }
   /* nothing moves where nobody looks */
   .wl[data-on=false] * { animation-play-state: paused !important }
@@ -81,7 +83,7 @@
 @keyframes wl-gust { from { transform: translateX(-40px); opacity: 0 } 40% { opacity: 1 } to { transform: translateX(50px); opacity: 0 } }
 @keyframes wl-pop { 0%, 100% { opacity: 0 } 15% { opacity: 1; transform: translateY(-5px) } 60% { opacity: 1; transform: none } }
 @keyframes wl-flare { 0%, 100% { transform: scale(0) } 20% { transform: scale(1.3) } 35%, 80% { transform: scale(1) } }
-@keyframes wl-round { from { transform: rotate(-80deg); opacity: 0 } 8%, 92% { opacity: 1 } to { transform: rotate(440deg); opacity: 0 } }
+@keyframes wl-round { from { transform: rotate(-80deg); opacity: 0 } 4%, 92% { opacity: 1 } to { transform: rotate(440deg); opacity: 0 } }
 @keyframes wl-hour { from { transform: rotate(78deg); opacity: 0 } 12%, 88% { opacity: 1 } to { transform: rotate(-78deg); opacity: 0 } }
-@keyframes wl-bat { 0% { transform: scale(.4); opacity: 0 } 15% { opacity: 1 } 90% { opacity: 1 } 100% { transform: translate(var(--to)) scale(1.15); opacity: 0 } }
+@keyframes wl-bat { 0% { transform: scale(.5); opacity: 0 } 6% { opacity: 1 } 88% { opacity: 1 } 100% { transform: translate(var(--to)) scale(1); opacity: 0 } }
 @keyframes wl-flap { from { transform: scaleY(1.1) } to { transform: scaleY(.65) } }

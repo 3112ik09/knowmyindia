@@ -8,6 +8,7 @@ import type { Language } from "@/lib/languages";
 import { useVoice } from "@/lib/voice/useVoice";
 import Monument from "../map/Monuments";
 import Figure, { type Pose } from "../guide/Figure";
+import { Stack, useTurns } from "./Turns";
 import Welcome from "./Welcome";
 import "./start.css";
 
@@ -33,6 +34,7 @@ export default function Start({ cards, ready, first, place, welcome }: { cards: 
   const [made, setMade] = useState({ welcome: view === "welcome", guides: view === "guides", from: view, moved: false });
   if (made.from !== view) setMade({ welcome: true, guides: true, from: view, moved: true });
   const home = useRef<HTMLElement>(null), landed = useRef(0);
+  const { turns, now: speaks } = useTurns(cards, first, view === "guides" && !chosen);
   const [turn, setTurn] = useState(0);
   const [pose, setPose] = useState<Pose>("rest");
   const [settling, setSettling] = useState(false); // the start button appears under the finger, so a double tap must not press it
@@ -100,13 +102,14 @@ export default function Start({ cards, ready, first, place, welcome }: { cards: 
         {SKY}
         {/* The name stays in English until a language is chosen. */}
         <h1 lang="en">{cards.find((c) => c.tag === "en")!.title}</h1>
+        <p className="st-pick wl-words"><Stack words={turns.map((c) => ({ tag: c.tag, text: c.start.pick }))} now={speaks} first={first} /></p>
       </>}
       {/* Nobody has chosen a language yet, so the name of this group is said in all of them. */}
       <div ref={row} className="st-cards" role="group" tabIndex={-1} aria-label={chosen ? chosen.start.choose : cards.map((c) => c.start.choose).join(". ")}>
         {cards.map((c, i) => (
           <button key={c.tag} lang={c.tag} data-theme={c.theme} aria-pressed={c === chosen} aria-label={`${c.own}, ${c.name}`} onClick={() => choose(c)}>
             <svg viewBox="-46 -128 92 134" aria-hidden="true"><path d="M-40 6V-78Q-40-124 0-124Q40-124 40-78V6z" fill="var(--ground)" stroke="#34102f" strokeWidth="3" /><g className="st-walk" style={{ "--n": i } as CSSProperties}><Figure who={c.theme} pose={!chosen && c === now ? "wave" : "rest"} /></g></svg>
-            <span>{c.own}</span>
+            <span>{c.own}</span>{!chosen && <small>{c.name}</small>}
           </button>
         ))}
       </div>

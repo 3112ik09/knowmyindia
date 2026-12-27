@@ -1,13 +1,12 @@
 // The welcome: India at sunrise, the name, one line and one button. The monuments can be tapped for a small surprise.
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { Stack, useTurns } from "./Turns";
 import Monument from "../map/Monuments";
 import { noteSound, whisperSound } from "../place/visit/sounds";
 import "./welcome.css";
 
 export type Words = { tag: string; line: string; pick: string };
 const INK = "#34102f", SALT = "#fff3dc", SEA = "#7fe8d6", RED = "#e5432d", PEACH = "#ffd9a0", LAMP = "#ffc83d", PLUM = "#8f2a48";
-/** The words stay this long in each language. The browser's own language has two turns, so that there is time to read. */
-const EACH = 4000;
 /** How long a surprise lasts. */
 const PLAY = 2800;
 
@@ -32,12 +31,12 @@ const SURPRISE: Record<string, ReactNode> = {
     </g>))}</g><g className="wl-gust"><Curl x={150} y={62} k={0.9} /></g><g className="wl-gust wl-late"><Curl x={196} y={122} k={0.8} /></g></>,
   // a clap at the gate travels up, and the lamp on the hill answers
   golconda: <><g fill="none" stroke={SEA} strokeWidth="6" strokeLinecap="round">{[0, 1, 2].map((i) => <path key={i} className="wl-clap" style={{ animationDelay: `${i * 0.18}s` }} d={`M${96 + i * 22} ${150 - i * 28}q22-2 26-26`} />)}</g><g transform="translate(187 6) scale(1.250)"><g className="wl-flare"><Flame /></g></g></>,
-  // a whisper runs round the wall under the dome
-  "gol-gumbaz": <g transform="translate(120 74)"><g className="wl-round">{[0, 14, 28].map((r, i) => <circle key={r} transform={`rotate(${-r})`} cy="-80" r={9 - i * 2} fill={SEA} stroke={INK} strokeWidth="3.500" />)}</g></g>,
+  // a whisper runs round the wall under the dome: a strong voice, and the waves behind it
+  "gol-gumbaz": <g transform="translate(120 74)"><g className="wl-round"><g fill="none" strokeLinecap="round">{([[INK, 19], [SEA, 11]] as const).map(([c, w]) => <path key={c} d="M0-84A84 84 0 0 0-54-64M-66-52A84 84 0 0 0-80-26M-84-10A84 84 0 0 0-84 4" stroke={c} strokeWidth={w} />)}</g><circle cy="-84" r="16" fill={SEA} stroke={INK} strokeWidth="4.500" /></g></g>,
   // the sun crosses the sky, and the shadow on the wheel goes the other way. The wheel itself does not turn
   konark: <g transform="translate(84 130)"><g className="wl-hour"><path d="M-9 8L0 60 9 8z" fill={INK} stroke={SALT} strokeWidth="2.500" strokeLinejoin="round" /><circle cy="-88" r="15" fill={LAMP} stroke={INK} strokeWidth="4.500" /></g></g>,
   // bats fly out of the dark passage
-  daulatabad: <g transform="translate(122 150)">{[1, 2, 3].map((n) => <g key={n} className={`wl-bat wl-bat-${n}`}><g className="wl-flap"><g transform="scale(1.35)"><Bat /></g></g></g>)}</g>,
+  daulatabad: <g transform="translate(122 150)">{[1, 2, 3].map((n) => <g key={n} className={`wl-bat wl-bat-${n}`}><g className="wl-flap"><g transform="scale(1.7)"><Bat /></g></g></g>)}</g>,
   // the pillars ring, one after the other
   hampi: <>{[190, 97, 143].map((x, i) => <g key={x} className="wl-ring" style={{ animationDelay: `${i * 0.38}s` }}><path d={`M${x - 14} 98h28v46h-28z`} fill={SEA} fillOpacity=".9" stroke={INK} strokeWidth="3" /><path d={`M${x - 5} 146V98M${x + 5} 146V98`} stroke={INK} strokeWidth="3" /><g transform={`translate(${x} 34)`} fill={SALT} stroke={INK} strokeWidth="3.500" strokeLinejoin="round"><path d="M4 0V-28L20-23V-15L9-18V2" /><ellipse cx="1" cy="2" rx="9" ry="7" /></g></g>)}</>,
 };
@@ -61,33 +60,23 @@ function Boat() {
   );
 }
 
-/** So many languages take turns, the browser's own among them. More would take too long to come round. */
-const TURNS = 5;
-
 export default function Welcome({ words: open, names, first, title, on, muted, href, onPick }: {
   words: Words[]; /** The six places, in the browser's language. */ names: Record<string, string>; first: string; title: string;
   /** This is what the visitor sees now. */ on: boolean; muted: boolean; href: string; onPick: (e: MouseEvent<HTMLAnchorElement>) => void;
 }) {
-  const [beat, setBeat] = useState(0);
-  const at = Math.max(0, open.findIndex((w) => w.tag === first)), words = Array.from({ length: Math.min(TURNS, open.length) }, (_, i) => open[(at + i) % open.length]);
-  const now = words[Math.max(0, beat - 1) % words.length].tag;
+  const { turns, now } = useTurns(open, first, on);
   const [playing, setPlaying] = useState<Record<string, number>>({});
+  const [last, setLast] = useState(""); // only the last one tapped shows its name, so that names never cover each other
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   useEffect(() => { const all = timers.current; return () => Object.values(all).forEach(clearTimeout); }, []);
-  useEffect(() => {
-    if (!on || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const next = setInterval(() => { if (!document.hidden) setBeat((b) => b + 1); }, EACH);
-    return () => clearInterval(next);
-  }, [on]);
 
   function surprise(id: string) {
     if (playing[id]) return;
-    SOUND[id]?.(muted);
+    SOUND[id]?.(muted); setLast(id);
     setPlaying((p) => ({ ...p, [id]: 1 }));
     timers.current[id] = setTimeout(() => setPlaying((p) => ({ ...p, [id]: 0 })), PLAY);
   }
-  /** They all lie on top of each other, so the longest always has room. Only the browser's own language is read out, and only once. */
-  const all = (k: "line" | "pick") => words.map((w) => <span key={w.tag} lang={w.tag} data-now={w.tag === now} aria-hidden={w.tag !== first}>{w[k]}</span>);
+  const all = (k: "line" | "pick") => <Stack words={turns.map((w) => ({ tag: w.tag, text: w[k] }))} now={now} first={first} />;
 
   return (
     <section className="wl" data-on={on} inert={!on}>
@@ -113,6 +102,8 @@ export default function Welcome({ words: open, names, first, title, on, muted, h
         ))}
         {/* a surprise is in front of every monument, or the front row would hide those behind */}
         {PLACES.map((id) => !!playing[id] && <div key={id} className={`wl-front wl-${id}`}><Over className="wl-surprise">{SURPRISE[id]}</Over></div>)}
+        {/* its name, for the eye only: the button has already said it */}
+        {!!playing[last] && <strong className={`wl-name wl-${last}`} lang={first} aria-hidden="true">{names[last]}</strong>}
         <div className="wl-water" aria-hidden="true">
           <svg className="wl-waves"><defs><pattern id="wl-waves" width="72" height="48" patternUnits="userSpaceOnUse"><path d="M4 16q16-15 32 0t32 0M-32 40q16-15 32 0t32 0M40 40q16-15 32 0t32 0" fill="none" stroke="#0b474f" strokeWidth="4.500" strokeLinecap="round" /></pattern></defs><rect width="100%" height="100%" fill="url(#wl-waves)" /></svg>
           {/* the sun on the water */}
