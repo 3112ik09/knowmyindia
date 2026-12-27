@@ -1,0 +1,12 @@
+.sound { display: contents }
+.sound input { display: none }
+@media (min-aspect-ratio: 1/1) and (hover: hover) and (pointer: fine) {
+  :has(> .sound) { align-items: flex-start } /* the buttons beside it keep their height */
+  .sound { position: relative; display: grid; gap: 5px; align-self: start }
+  .sound input { display: block; appearance: none; width: 0; min-width: 100%; height: 24px; margin: 0; padding: 3px 5px; box-sizing: border-box; background: var(--salt); border: 2.500px solid var(--ink); border-radius: 12px; cursor: pointer }
+  .sound input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, #b52a18 var(--at), #d9c3a6 var(--at)) }
+  .sound input::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; background: var(--ink) }
+  .sound input::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, #b52a18 var(--at), #d9c3a6 var(--at)) }
+  .sound input::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--ink) }
+  .sound input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+}

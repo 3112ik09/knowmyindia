@@ -1,5 +1,6 @@
 // Plays the guide's lines, one at a time. It never hangs: with no sound, a line lasts as long as it takes to read.
 import type { SignedLine } from "../story";
+import { follows } from "./volume";
 import { toWav } from "./wav";
 
 const FETCH_MS = 6000;
@@ -24,7 +25,7 @@ export class Player {
   /** Phones unlock one element. Pages share it through `out`, so sound also works on a page that opens after the tap. */
   constructor(private onChange: (speaking: boolean) => void = () => {}, private out: { el: HTMLAudioElement | null; unlocked: boolean } = { el: null, unlocked: false }) {}
 
-  private audio() { return (this.out.el ??= new Audio()); }
+  private audio() { return (this.out.el ??= follows(new Audio())); }
 
   /** Phones only allow sound that starts in a tap. After one play in a tap, the same element may play later. */
   unlock() {

@@ -1,5 +1,6 @@
 // Plays the music of a dance. The sounds themselves are made in lib/dance/music.ts. No sound is fine: every beat is also light and movement.
 import { HUM, keyOf, RATE, render, renderHum, type Hit, type Mood, type Song } from "@/lib/dance/music";
+import { speakers } from "@/lib/voice/volume";
 
 export class Band {
   private made: { context: AudioContext; out: GainNode; music: GainNode; hum: GainNode } | null = null;
@@ -20,7 +21,7 @@ export class Band {
         out.gain.value = this.muted ? 0 : 0.8; music.gain.value = 0; hum.gain.value = 0;
         limit.threshold.value = -10; limit.ratio.value = 6; limit.attack.value = 0.004;
         const loop = context.createBufferSource(); loop.buffer = this.buffer(context, renderHum(this.song.base)); loop.loop = true; loop.connect(hum).connect(music); loop.start();
-        music.connect(out); out.connect(limit).connect(context.destination);
+        music.connect(out); out.connect(limit).connect(speakers(context));
         this.made = { context, out, music, hum }; this.set(this.mood, this.level, true);
       }
       if (this.made.context.state !== "running") void this.made.context.resume().catch(() => {});

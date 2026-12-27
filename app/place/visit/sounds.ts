@@ -1,4 +1,6 @@
 // Small sounds made in the browser. No files, and no sound is fine: the picture shows everything.
+import { speakers } from "@/lib/voice/volume";
+
 let context: AudioContext | undefined;
 type Hit = { at: number; volume: number; length?: number; tone?: number; fade?: number };
 function noise(muted: boolean, hits: Hit[]) {
@@ -11,7 +13,7 @@ function noise(muted: boolean, hits: Hit[]) {
       for (let i = 0; i < size; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (size * fade)) * Math.min(1, i / (size * 0.02 + 1));
       const source = c.createBufferSource(), filter = c.createBiquadFilter(), gain = c.createGain();
       filter.type = "bandpass"; filter.frequency.value = tone; gain.gain.value = volume; source.buffer = buffer;
-      source.connect(filter).connect(gain).connect(c.destination);
+      source.connect(filter).connect(gain).connect(speakers(c));
       source.start(c.currentTime + at);
     }
   } catch { /* Silence. */ }
@@ -41,7 +43,7 @@ export function noteSound(muted: boolean, notes: { pitch: number; at: number }[]
       const tone = c.createOscillator(), gain = c.createGain(), from = c.currentTime + at;
       tone.frequency.value = pitch * times;
       gain.gain.setValueAtTime(0.0001, from); gain.gain.exponentialRampToValueAtTime(volume, from + 0.008); gain.gain.exponentialRampToValueAtTime(0.0001, from + length);
-      tone.connect(gain).connect(c.destination);
+      tone.connect(gain).connect(speakers(c));
       tone.start(from); tone.stop(from + length);
     }
   } catch { /* Silence. */ }

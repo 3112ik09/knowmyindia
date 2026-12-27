@@ -4,13 +4,14 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Kit } from "@/lib/content";
 import Figure from "../guide/Figure";
+import Sound from "../sound/Sound";
 import type { MapTalk } from "./useMapTalk";
 
 export function Tools({ kit, talk: { v } }: { kit: Kit; talk: MapTalk }) {
   const t = kit.words.common;
   return (
     <div className="mm-tools">
-      <button aria-pressed={v.muted} onClick={() => v.setMuted(!v.muted)}>{v.muted ? t.soundOff : t.soundOn}</button>
+      <Sound muted={v.muted} setMuted={v.setMuted} on={t.soundOn} off={t.soundOff} />
       <Link href={`/?lang=${kit.guide.tag}`} aria-label={`${kit.guide.own}. ${t.change}`}>{kit.guide.own}</Link>
     </div>
   );

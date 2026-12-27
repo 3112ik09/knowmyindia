@@ -184,3 +184,17 @@ a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm
 .mm-guide > svg { pointer-events: none }
 @media (min-aspect-ratio: 1/1) { .mm:not(.dr) .mm-guide > svg { height: min(17vh, 190px) } }
 @media (min-aspect-ratio: 1/1) and (max-height: 700px) { .mm:lang(ml):not(.dr) .mm-guide > svg { height: 13vh } }
+/* On the map of a wide screen the guide is big and the box is small. Where the sea has room they stand beside the box, or else on it, below the switch. */
+@media (min-aspect-ratio: 1/1) {
+  .mm:not(.dr) .mm-guide { width: min(27vw, 400px); padding: 11px 14px 13px } .mm:not(.dr) .mm-words { min-height: 1.350em; margin-bottom: 9px }
+  .mm.mm:not(.dr) .mm-guide > svg { width: auto; height: min(23vh, 210px); aspect-ratio: 82 / 124 }
+  .mm.mm:lang(ta):not(.dr) .mm-guide > svg { height: min(18vh, 170px) } /* long words make the title and the switch taller */
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 800px) {
+  .mm-tools .sound { grid-auto-flow: column; align-items: center } .mm-tools .sound input { width: 92px; min-width: 0 } /* the slider beside its button saves a row */
+  .mm.mm:not(.dr) .mm-guide > svg { left: 10px; right: auto; height: 21vh } .mm.mm:lang(ta):not(.dr) .mm-guide > svg { height: 15vh }
+}
+@media (min-aspect-ratio: 2/1) {
+  .mm.mm:not(.dr) .mm-guide > svg { left: calc(100% + 6px); right: auto; bottom: -3px; width: auto; height: min(42vh, 16vw) }
+  .mm.mm:lang(ta):not(.dr) .mm-guide > svg { height: min(27vh, 16vw) }
+}

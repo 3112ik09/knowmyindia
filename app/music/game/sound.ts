@@ -2,6 +2,7 @@
 // Plays an instrument's sounds with as little delay as the browser allows: they are worked out beforehand, and one touch starts one sound.
 import type { Instrument } from "@/lib/music/instruments";
 import { drone } from "@/lib/music/synth";
+import { speakers } from "@/lib/voice/volume";
 
 /** A sound that could only start this late would feel like a mistake, so it is left out. */
 const TOO_LATE_MS = 250;
@@ -41,7 +42,7 @@ export function play(i: Instrument, id: string, { loud = 1, late = 0 } = {}) {
       source.buffer = made.get(`${i.id}-${id}`)!;
       // No two taps of a real hand are quite the same.
       source.playbackRate.value = 1 + (Math.random() - 0.5) * 0.008; gain.gain.value = part.volume * loud * (0.9 + Math.random() * 0.1);
-      source.connect(gain).connect(c.destination); source.start(at);
+      source.connect(gain).connect(speakers(c)); source.start(at);
       last.set(body, gain); live.add(one); source.onended = () => { gain.disconnect(); live.delete(one); if (last.get(body) === gain) last.delete(body); };
     };
     if (c.state === "running") return start();
@@ -62,7 +63,7 @@ export function hum(): () => void {
     const source = c.createBufferSource(), gain = c.createGain();
     source.buffer = humming; source.loop = true;
     gain.gain.setValueAtTime(0, c.currentTime); gain.gain.linearRampToValueAtTime(DRONE_LOUD, c.currentTime + 1.5);
-    source.connect(gain).connect(c.destination); source.start();
+    source.connect(gain).connect(speakers(c)); source.start();
     return () => { gain.gain.cancelScheduledValues(c.currentTime); gain.gain.setTargetAtTime(0, c.currentTime, 0.12); source.stop(c.currentTime + 0.8); source.onended = () => gain.disconnect(); };
   } catch { return () => {}; }
 }

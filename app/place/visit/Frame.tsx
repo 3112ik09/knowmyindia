@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { Kit } from "@/lib/content";
 import { mapPath, type World } from "@/lib/worlds";
+import Sound from "../../sound/Sound";
 import Share from "./Share";
 import type { Visit } from "./useVisit";
 import "./visit.css";
@@ -71,7 +72,7 @@ export default function Frame({ visit, kit, words, begin, who, doing, hold, scen
         <header><h1>{words.title}</h1><p>{words.where}</p></header>
         <div className="tools">
           <Link href={map}>{t("map")}</Link>
-          {phase !== "waiting" && <button aria-pressed={v.muted} onClick={() => v.setMuted(!v.muted)}>{v.muted ? t("soundOff") : t("soundOn")}</button>}
+          {phase !== "waiting" && <Sound muted={v.muted} setMuted={v.setMuted} on={t("soundOn")} off={t("soundOff")} />}
           {/* No language in this address, so the guide cards show. The new guide then comes to this place. */}
           <Link href={`/?place=${visit.place}`} aria-label={`${guide.own}. ${t("change")}`}>{guide.own}</Link>
         </div>
