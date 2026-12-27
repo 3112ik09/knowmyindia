@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { kitFor, languageOfTag } from "@/lib/content";
 import { placeInLink } from "@/lib/places";
 import { chosenLanguage, type Search } from "@/lib/visitor";
-import { browserTag, guideCards } from "./start/cards";
+import { browserTag, guideCards, placeNames } from "./start/cards";
 import Start from "./start/Start";
 
 export async function generateMetadata({ searchParams }: { searchParams: Search }): Promise<Metadata> {
@@ -15,6 +15,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Search 
 export default async function Home({ searchParams }: { searchParams: Search }) {
   const { lang, place } = await searchParams, to = placeInLink(place);
   if (to && languageOfTag(lang)) redirect(`/place/${to}?lang=${lang}`);
-  const cards = guideCards();
-  return <Start cards={cards} first={await browserTag(cards)} ready={(await chosenLanguage(searchParams)) ?? null} place={to} />;
+  const cards = guideCards(), first = await browserTag(cards);
+  // Only the plain address opens with the welcome. A link that names a language or a place is already on its way.
+  return <Start cards={cards} first={first} welcome={to || languageOfTag(lang) ? undefined : placeNames(first)} ready={(await chosenLanguage(searchParams)) ?? null} place={to} />;
 }

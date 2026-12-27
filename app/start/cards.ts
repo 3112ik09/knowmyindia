@@ -1,5 +1,6 @@
 // What the first screen needs for each guide. The page for a wrong address shows the same cards.
-import { kitFor, openLanguages } from "@/lib/content";
+import { kitFor, languageOfTag, openLanguages, type StoryId } from "@/lib/content";
+import { PLACES } from "@/lib/places";
 import { headers } from "next/headers";
 import type { Card } from "./Start";
 
@@ -18,3 +19,8 @@ export function firstTag(accept: string | null, tags: string[]) {
 }
 /** Read on the server, so the right line is in the first picture and nothing changes when the page wakes up. */
 export const browserTag = async (cards: Card[]) => firstTag((await headers()).get("accept-language"), cards.map((c) => c.tag));
+/** What the welcome calls the places it shows, for a screen reader. */
+export const placeNames = (tag: string) => {
+  const places = kitFor(languageOfTag(tag) ?? "en-IN").words.places;
+  return Object.fromEntries(PLACES.filter((p) => p.ready).map((p) => [p.id, places[p.id as StoryId].name]));
+};
