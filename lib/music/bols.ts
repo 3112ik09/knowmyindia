@@ -24,7 +24,7 @@ export const DOUBTFUL = ["nah", "nay", "ne", "data", "dada", "dana", "tana", "ga
 /** Said around the beat, and dropped. */
 export const FILLERS = ["um", "uh", "hmm", "ok", "okay", "oh", "ah", "and", "so", "like", "this", "yes", "haan", "aur", "हाँ", "और", "अच्छा", "ओके"];
 /** No longer than this is played back. */
-export const LONGEST = 12;
+export const LONGEST = 16;
 
 const TAMIL = 0x0b80;
 const block = (c: number) => (c >= 0x0900 && c < 0x0d80 ? c & ~0x7f : 0);
@@ -64,13 +64,14 @@ const SPELLED = /^(?:[ng][aeh]*)+$/;
 /** Enough to be a beat, and not a word that happens to sound like one. */
 const beat = (b: Bol[]) => b.length >= 3 && b.includes("na") && b.includes("ge");
 
-/** The drums they named, in their order. Null when they are saying something else, such as a question or a plain "no". */
-export function readBols(words: string): Bol[] | null {
+/** The drums they named, in their order. Null when they are saying something else, such as a question or a plain "no".
+ *  `easy`: they have just been asked for drum talk, so two sounds are enough, even when they were written down as real words: "gay na", "no no". */
+export function readBols(words: string, easy = false): Bol[] | null {
   const all = (plain(words).match(/[\p{L}\p{M}]+/gu) ?? []).filter((w) => !fillers.has(w));
   if (!all.length) return null;
   if (all.length >= 3 && all.every((w) => /^[a-z]$/.test(w)) && SPELLED.test(all.join(""))) return all.filter((w) => w === "n" || w === "g").map((w): Bol => (w === "n" ? "na" : "ge")).slice(0, LONGEST);
   const read = all.map(readWord), said = read.flatMap((r) => r?.bols ?? []);
-  if (read.every((r) => r)) return read.every((r) => r!.sure) || beat(said) ? said.slice(0, LONGEST) : null;
+  if (read.every((r) => r)) return read.every((r) => r!.sure) || beat(said) || (easy && said.length > 1) ? said.slice(0, LONGEST) : null;
   // "Teacher, na na ge na": one or two other words around a clear beat. A question about the beat is still a question.
   const other = read.filter((r) => !r).length, first = read.findIndex((r) => r), last = read.findLastIndex((r) => r);
   const clear = read.slice(first, last + 1).every((r) => r) && read.every((r) => !r || r.sure);

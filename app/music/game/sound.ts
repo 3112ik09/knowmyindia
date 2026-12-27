@@ -26,28 +26,35 @@ export function prepare(i: Instrument) {
   } catch { /* Silence. */ }
 }
 
-export function play(i: Instrument, id: string, muted: boolean) {
-  if (muted) return;
+/** What sounds now or is about to. */
+const live = new Set<{ source: AudioBufferSourceNode; gain: GainNode }>();
+
+/** `loud`: 1, or less while the guide talks. `late`: starts in this many milliseconds, for a tune that plays by itself and must keep its beat. */
+export function play(i: Instrument, id: string, { loud = 1, late = 0 } = {}) {
   try {
     const c = open(), part = i.parts[id];
     prepare(i);
     const start = () => {
-      const source = c.createBufferSource(), gain = c.createGain(), body = `${i.id}-${part.body}`, now = c.currentTime;
+      const source = c.createBufferSource(), gain = c.createGain(), body = `${i.id}-${part.body}`, at = c.currentTime + Math.max(0, late) / 1000, one = { source, gain };
       // The same skin again: the old ring stops, so quick taps stay clear.
-      last.get(body)?.gain.setTargetAtTime(0, now, 0.012);
+      last.get(body)?.gain.setTargetAtTime(0, at, 0.012);
       source.buffer = made.get(`${i.id}-${id}`)!;
       // No two taps of a real hand are quite the same.
-      source.playbackRate.value = 1 + (Math.random() - 0.5) * 0.008; gain.gain.value = part.volume * (0.9 + Math.random() * 0.1);
-      source.connect(gain).connect(c.destination); source.start();
-      last.set(body, gain); source.onended = () => { gain.disconnect(); if (last.get(body) === gain) last.delete(body); };
+      source.playbackRate.value = 1 + (Math.random() - 0.5) * 0.008; gain.gain.value = part.volume * loud * (0.9 + Math.random() * 0.1);
+      source.connect(gain).connect(c.destination); source.start(at);
+      last.set(body, gain); live.add(one); source.onended = () => { gain.disconnect(); live.delete(one); if (last.get(body) === gain) last.delete(body); };
     };
     if (c.state === "running") return start();
     const asked = performance.now();
     void c.resume().then(() => { if (performance.now() - asked < TOO_LATE_MS) start(); }).catch(() => {});
   } catch { /* Silence. */ }
 }
+/** Ends every sound at once. */
+export function silence() {
+  for (const { source, gain } of live) try { const now = context!.currentTime; gain.gain.cancelScheduledValues(now); gain.gain.setTargetAtTime(0, now, 0.015); source.stop(now + 0.08); } catch { /* It has ended by itself. */ }
+}
 
-/** The soft drone under free play. Returns how to end it. */
+/** The soft drone under the visitor's own tune. Returns how to end it. */
 export function hum(): () => void {
   try {
     const c = open(); wake();

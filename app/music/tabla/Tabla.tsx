@@ -23,17 +23,17 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 type Place = { x: number; y: number; k: number; shape: Shape };
 type Layout = ReturnType<typeof layoutFor>;
 function layoutFor(w: number, h: number, phase: Phase) {
-  const phone = w <= 700, wide = w > 1000, copying = ["job", "show", "turn", "answer", "win"].includes(phase);
-  // The title and the buttons are above, and the discs with the drum sounds are under them.
-  const top = phone ? (phase === "waiting" ? 196 : copying ? 150 : 132) : wide ? (copying ? 146 : 134) : copying ? 206 : 150;
-  const foot = phone ? 8 : 26, k = Math.min((w * (phone ? 0.99 : wide ? 0.66 : 0.94)) / 424, (h - top - foot) / 254, 2.3);
+  const phone = w <= 700, wide = w > 1000, copying = ["speak", "show", "turn", "answer", "spoke", "yours"].includes(phase);
+  // The title and the buttons are above. The discs, and then the visitor's own beads, lie on the mat in front of the drums.
+  const top = phone ? (phase === "waiting" ? 196 : 132) : wide ? 134 : 150;
+  const foot = (phone ? 8 : 26) + (copying ? (phone ? 56 : wide ? 84 : 78) : 0), k = Math.min((w * (phone ? 0.99 : wide ? 0.66 : 0.94)) / 424, (h - top - foot) / 254, 2.3);
   const middle = wide ? w * 0.56 : w * 0.5, spare = h - top - foot - 254 * k, y = top + spare * (phone ? 0.62 : 0.7) + 67 * k;
   const big: Place = { x: middle - 94 * k, y, k, shape: BIG }, small: Place = { x: middle + 119 * k, y: y + 4 * k, k, shape: SMALL };
   const mat = y + 118 * k;
   // Where there is no room beside the drums, the guide sits behind the small one, which stands lower. Its foot is hidden by the drum.
-  const under = phone ? (phase === "waiting" ? 146 : 110) : 74, back = small.y - 44 * k, gk = wide ? Math.min(2.6, (h * 0.5) / 120) : Math.min(phone ? 1.3 : 2, (back - under) / 72);
-  const guide = wide ? { x: Math.max(130, big.x - 118 * k - 62 * gk), y: h - 34, k: gk } : { x: small.x + 8 * k, y: back + 42 * gk, k: gk };
-  return { w, h, phone, wide, line: phone ? 2.4 : 3.6, middle, y, k, big, small, mat, guide };
+  const under = phone ? (phase === "waiting" ? 146 : copying ? 80 : 110) : 74, back = small.y - 44 * k, gk = wide ? Math.min(2.6, (h * 0.5) / 120) : Math.min(phone ? 1.3 : 2, (back - under) / 72);
+  const guide = wide ? { x: Math.max(130, big.x - 118 * k - 62 * gk), y: h - 34, k: gk } : { x: small.x + (phone && copying ? -28 : 8) * k, y: back + 42 * gk, k: gk };
+  return { w, h, phone, wide, copying, line: phone ? 2.4 : 3.6, middle, y, k, big, small, mat, guide };
 }
 
 /** The leather straps that pull the skin tight, front side only. */
@@ -122,8 +122,8 @@ const Back = memo(function Back({ l, lit }: { l: Layout; lit: boolean }) {
   );
 });
 
-const LIT: Phase[] = ["win", "done"], POSE: Partial<Record<Phase, Pose>> = { show: "show", win: "clap", free: "clap", done: "wave" };
-export default function Tabla({ ref, who, phase, talking, label, names, named, onTouch }: PictureProps) {
+const POSE: Partial<Record<Phase, Pose>> = { origin: "lamp", player: "show", show: "show", spoke: "clap", done: "wave" };
+export default function Tabla({ ref, who, phase, lit, talking, label, names, named, onTouch }: PictureProps) {
   const root = useRef<HTMLDivElement>(null), next = useRef<Record<string, number>>({}), dark = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const [size, setSize] = useState(FIRST), l = useMemo(() => layoutFor(size.w, size.h, phase), [size, phase]);
   useLayoutEffect(() => {
@@ -167,22 +167,22 @@ export default function Tabla({ ref, who, phase, talking, label, names, named, o
     const box = root.current!.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top, s = l[id].shape, [u, v] = inside(l[id], x, y);
     onTouch(Math.hypot(u / s.rx, v / s.ry) < MIDDLE ? id : `${id}Edge`, { x, y });
   }
-  const lit = LIT.includes(phase), { guide } = l;
+  const { guide } = l, note = { big: names.ge, small: names.na };
   const drum = (id: "big" | "small") => {
     const d = l[id], s = d.shape, half = Math.max(s.hx, s.bx + 12) + 3;
-    return <button key={id} type="button" className="tb-touch" data-part={id} aria-label={names[id]} style={{ left: r1(d.x - half * d.k), top: r1(d.y - (s.hy + 5) * d.k), width: r1(half * 2 * d.k), height: r1((s.hy + 5 + s.base + 24) * d.k) }}
+    return <button key={id} type="button" className="tb-touch" data-part={id} aria-label={named ? `${names[id]}: ${note[id]}` : names[id]} style={{ left: r1(d.x - half * d.k), top: r1(d.y - (s.hy + 5) * d.k), width: r1(half * 2 * d.k), height: r1((s.hy + 5 + s.base + 24) * d.k) }}
       onPointerDown={(e) => press(id, e)} onClick={(e) => { if (e.detail === 0) onTouch(id); }} onContextMenu={(e) => e.preventDefault()} />;
   };
   return (
-    <div ref={root} className="tb-scene" data-phase={phase}>
+    <div ref={root} className="tb-scene" data-strip={l.copying}>
       <svg viewBox={`0 0 ${l.w} ${l.h}`} preserveAspectRatio="xMidYMax slice" role="img" aria-label={label}>
         <defs>{(["big", "small"] as const).map((id) => <clipPath key={id} id={`tb-${id}`}><ellipse rx={l[id].shape.rx - 1.5} ry={l[id].shape.ry - 1.5} /></clipPath>)}</defs>
         <Back l={l} lit={lit} />
         <g fill="none" strokeWidth={l.phone ? 5 : 8}>{(["big", "small"] as const).map((id) => <g key={id} transform={`translate(${r1(l[id].x)} ${r1(l[id].y)}) scale(${r1(l.k * 100) / 100})`}>{range(POOL).map((i) => <circle key={i} data-ring={id} r={id === "big" ? 100 : 66} stroke={lit ? RED : id === "big" ? SEA : SALT} vectorEffect="non-scaling-stroke" opacity="0" />)}</g>)}</g>
-        <g transform={`translate(${r1(guide.x)} ${r1(guide.y)}) scale(${r1(guide.k * 100) / 100})`}>{l.wide && <ellipse rx="27" ry="4" fill={INK} />}<Figure who={who} pose={POSE[phase]} talking={talking} /></g>
-        <g className={phase === "win" ? "tb-joy" : undefined}>
-          <Drum id="big" at={l.big} name={named ? names.ge : undefined} body={<BigBody />} />
-          <Drum id="small" at={l.small} name={named ? names.na : undefined} body={<SmallBody />} />
+        <g transform={`translate(${r1(guide.x)} ${r1(guide.y)}) scale(${r1(guide.k * 100) / 100})`}>{l.wide && <ellipse rx="27" ry="4" fill={INK} />}<g className="tb-guide"><Figure who={who} pose={lit && phase === "yours" ? "clap" : POSE[phase]} talking={talking} /></g></g>
+        <g className={phase === "spoke" ? "tb-joy" : undefined}>
+          <Drum id="big" at={l.big} name={named ? note.big : undefined} body={<BigBody />} />
+          <Drum id="small" at={l.small} name={named ? note.small : undefined} body={<SmallBody />} />
         </g>
       </svg>
       {drum("big")}{drum("small")}
