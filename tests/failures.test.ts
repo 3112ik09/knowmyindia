@@ -106,3 +106,32 @@ test("someone who never stops talking is sent in parts under 30 seconds, and not
   hearFor(1.5, false); hearFor(30, true);
   expect(Math.max(...sent)).toBeLessThan(28); expect(sent.length).toBe(2);
 });
+
+// Words that are not a plain yes, no or name, so the map has to ask Sarvam too.
+const asked = { place: question, map: { map: true, text: "उस जादुई जगह पर ले चलो भाई", language: "hi-IN", offered: "golconda" } };
+for (const [where, body] of Object.entries(asked)) {
+  test(`${where}: each Sarvam error gets its reason, and never shows or logs the key`, async () => {
+    for (const [status, reason] of [[429, "busy"], [402, "off"], [500, "failed"], [503, "failed"], [403, "failed"]] as const) {
+      const f = sarvam(() => new Response(`no ${KEY}`, { status })), r = await ask(post(body)), text = await r.text();
+      expect(f).toHaveBeenCalled(); expect(r.ok).toBe(false);
+      expect(JSON.parse(text).reason, String(status)).toBe(reason); expect(text).not.toContain(KEY);
+    }
+    sarvam(() => { throw new DOMException("slow", "TimeoutError"); });
+    expect(await (await ask(post(body))).json()).toMatchObject({ reason: "failed" });
+    sarvam(() => Response.json({ choices: [{ message: { content: "not JSON" } }] }));
+    expect(await (await ask(post(body))).json()).toMatchObject({ reason: "failed" });
+    expect(logged).toContain("(429)"); expect(logged).not.toContain(KEY);
+  });
+  test(`${where}: the off switch says off, without a call or a line in the log`, async () => {
+    const f = sarvam(() => Response.json({}));
+    vi.stubEnv("SARVAM_OFF", "1");
+    const r = await ask(post(body));
+    expect(r.status).toBe(503); expect(await whyNot(r)).toBe("off"); expect(f).not.toHaveBeenCalled(); expect(logged).toBe("");
+  });
+  test(`${where}: our own limit says busy`, async () => {
+    vi.stubEnv("SARVAM_MOCK", "1");
+    for (let i = 0; i < LIMITS.ask; i++) expect((await ask(post(body))).status).toBe(200);
+    const r = await ask(post(body));
+    expect(r.status).toBe(429); expect(await r.json()).toMatchObject({ reason: "busy" });
+  });
+}
