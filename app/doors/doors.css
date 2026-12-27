@@ -14,6 +14,8 @@
 .dr-hum { opacity: .5 }
 .dr-into { position: absolute; inset: 0; z-index: 2; background: var(--ground); pointer-events: none }
 .mm.dr .mm-credit { margin-top: 4px }
+/* Only practice mode has a note under the guide's box. Without it the box is the last thing on the page, and must end above the frame. */
+@media (max-aspect-ratio: 1/1) { .mm.dr .mm-guide:last-child { margin-bottom: var(--edge) } }
 
 @media (max-width: 600px) and (max-aspect-ratio: 1/1) {
   .mm.dr { height: max(100dvh, 600px) }
@@ -22,7 +24,7 @@
   .dr-door + .dr-door { border-left: 0; border-top: 4px solid var(--ink) }
   .dr-name { bottom: 4px; padding: 1px 16px 2px; box-shadow: none; display: flex; align-items: baseline; gap: 8px } .dr-name strong { font-size: 20px }
 }
-@media (min-width: 601px) and (max-aspect-ratio: 1/1) { .mm.mm.dr .mm-guide > svg { height: 106px } }
+@media (min-width: 601px) and (max-aspect-ratio: 1/1) { .mm.mm.dr .mm-guide > svg { height: 106px } .mm.dr .mm-guide { min-height: 118px } }
 @media (min-aspect-ratio: 1/1) {
   .dr-house { position: absolute; margin: 0; left: 37vw; right: var(--edge); top: var(--edge); bottom: var(--edge); border: 0; border-left: 4px solid var(--ink) }
 }
