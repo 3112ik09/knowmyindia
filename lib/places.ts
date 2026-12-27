@@ -50,7 +50,6 @@ const unesco = "https://whc.unesco.org/en/list/252";
 const arts = "https://artsandculture.google.com/story/QQWBA0GilmjVKA";
 
 const garba = "https://ich.unesco.org/en/RL/garba-of-gujarat-01962";
-const tablaPair = "https://www.encyclopedia.com/humanities/dictionaries-thesauruses-pictures-and-press-releases/tabla";
 const tablaBols = "https://digitabla.com/tabla-tradition/language/";
 
 export const PLACES: Place[] = z.array(Place).parse([
@@ -164,10 +163,11 @@ export const PLACES: Place[] = z.array(Place).parse([
   {
     id: "tabla", world: "music", name: "Tabla", city: "Played across India", doThis: "Say the drum sounds", ready: false,
     story: "You are a guide of today, sitting with the visitor at a pair of drums. In this game the drums play what the visitor says. The sounds are made for this app and are not recordings.",
+    careful: "The tabla is a set of two drums. There are many stories about who made the first one, and nobody knows for sure: never name an inventor, a year or a city. Zakir Hussain died in 2024, so speak of him in the past, with respect. He won his awards together with other musicians.",
     facts: [
-      { id: "two", text: "It is a set of two drums.", source: tablaPair },
       { id: "bols", text: "Players learn with spoken sounds called bols, which sound a bit like the drum.", source: tablaBols },
-      { id: "spot", text: "The black spot on the skin is a dried paste. It helps shape the sound.", source: "https://ragajunglism.org/ragas/instruments/tabla/" },
+      { id: "spot", text: "The black spot on the skin is made of paste. It helps shape the sound.", source: "https://ragajunglism.org/ragas/instruments/tabla/" },
+      { id: "player", text: "Zakir Hussain was a famous tabla player. He won three Grammy awards in 2024.", source: "https://grammy.com/artists/zakir-hussain/3379" },
     ],
   },
 ]);

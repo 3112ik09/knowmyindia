@@ -595,7 +595,10 @@
       "slower": "It got slower",
       "same": "Nothing changed",
       "stamp": "You moved the circle",
-      "invented": "{guide} and these dancers are invented. The drum was made for this game and is not a recording. The voices are AI. What you say is sent to Sarvam."
+      "invented": "{guide} and these dancers are invented. The drum was made for this game and is not a recording. The voices are AI. What you say is sent to Sarvam.",
+      "join": "Join in",
+      "justWatch": "Just watch",
+      "keepOn": "Keep clapping!"
     },
     "lines": {
       "arrive": "Welcome to Gujarat! People are gathering around a lamp to dance garba.",
@@ -606,7 +609,12 @@
       "yes": "Yes! It starts slowly and gets faster and faster.",
       "next": "Lovely! Now a little faster.",
       "hint": "Think of the clapping. How was it at first, and how was it at the end?",
-      "close": "Yes, more people came! And what happened to the beat?"
+      "close": "Yes, more people came! And what happened to the beat?",
+      "welcome": "Welcome to Gujarat! This is garba. Many people dance it at night during the festival of Navaratri.",
+      "invite": "The circle is starting. Would you like to join in?",
+      "along": "Clap along! Your claps bring more people in.",
+      "watching": "No problem! Watch with me, and join in any time.",
+      "full": "Look at that! You filled the whole circle!"
     },
     "facts": {
       "circle": "People dance in a counter-clockwise circle, singing and clapping together.",
@@ -635,7 +643,13 @@
       "louder": "It makes the drums louder",
       "rest": "Their hands need a rest",
       "stamp": "You spoke drum",
-      "invented": "{guide} is invented. The drum sounds were made for this app and are not recordings. The voices are AI. What you say is sent to Sarvam."
+      "invented": "{guide} is invented. The drum sounds were made for this app and are not recordings. The voices are AI. What you say is sent to Sarvam.",
+      "own": "Make my own tune",
+      "playIt": "Play it",
+      "stopIt": "Stop",
+      "startAgain": "Start again",
+      "end": "Finish",
+      "making": "Tap the drums and make a tune."
     },
     "lines": {
       "arrive": "Two drums, two hands. This is the tabla. Go on, touch it!",
@@ -646,12 +660,19 @@
       "wrong": "Nice sound! Listen once more, then try again.",
       "hint": "Think of a new song. What do you do before you can sing it?",
       "close": "You are close! What does saying it help them to do?",
-      "free": "Now play anything you like!"
+      "free": "Now play anything you like!",
+      "touch": "This is the tabla. Two drums, two hands. Go on, touch it!",
+      "origin": "There are many stories about who made the first tabla. Nobody knows for sure.",
+      "player": "Zakir Hussain was a famous tabla player. He won three Grammy awards in 2024.",
+      "speak": "Drums can talk! Say it with me: na, na, ge, na.",
+      "spoke": "You just spoke drum! Want to make your own tune?",
+      "yours": "Your turn! Tap the drums, or say na and ge.",
+      "tune": "What a tune! And you made it."
     },
     "facts": {
-      "two": "It is a set of two drums.",
       "bols": "Players learn with spoken sounds called bols, which sound a bit like the drum.",
-      "spot": "The black spot on the skin is a dried paste. It helps shape the sound."
+      "spot": "The black spot on the skin is made of paste. It helps shape the sound.",
+      "player": "Zakir Hussain was a famous tabla player. He won three Grammy awards in 2024."
     }
   }
 }

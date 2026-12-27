@@ -236,7 +236,7 @@ test("at Garba and the Tabla the guide chats from every fact, and never quizzes"
     expect(told).toContain("Never quiz them"); expect(told).toContain("such as a joke"); expect(told).toContain(p.id === "garba" ? "back to the dance" : "back to the drums");
     expect(told).not.toMatch(/You asked them|A right answer|undefined|find out by trying|they must find it|small hint|only ask them|never say or hint/i);
   }
-  expect(instructions(findPlace("tabla")!, "en-IN", "before")).toContain("The black spot on the skin is a dried paste. It helps shape the sound.");
-  expect(mockReply(findPlace("tabla")!, "en-IN", "Why is there a black spot on the drum?", "before").say).toContain("dried paste");
+  expect(instructions(findPlace("tabla")!, "en-IN", "before")).toContain("The black spot on the skin is made of paste. It helps shape the sound.");
+  expect(mockReply(findPlace("tabla")!, "en-IN", "Why is there a black spot on the drum?", "before").say).toContain("made of paste");
   for (const kept of ["worship", "clay pot; it is not a goddess", "never say everyone does"]) expect(instructions(findPlace("garba")!, "en-IN", "before")).toContain(kept);
 });
