@@ -9,17 +9,27 @@ beforeEach(() => { vi.stubEnv("SARVAM_MOCK", "0"); vi.stubEnv("SARVAM_API_KEY", 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 type Said = { say: string; understood: string; reason?: boolean; ideas?: boolean[]; asks?: boolean; facts?: string[] };
-/** A pretend Sarvam: `replies` are the guide's, in order, and `languages` what each language check finds. A number is an error. */
-function sarvam(replies: (Said | number)[], languages: string[] = []) {
+type Odds = Record<string, number>;
+/** A pretend Sarvam: `replies` are the guide's, in order, and `languages` what each language check finds. A number is an error.
+ *  `prism` is what Prism answers. Without it Prism fails, so every test that gives none also shows the way back. */
+function sarvam(replies: (Said | number)[], languages: string[] = [], prism?: Odds) {
+  const ruled: { state: { said: string; said_earlier: string[] } }[] = [];
   const asked: string[] = [], checked: string[] = [], turn = <T,>(all: T[], n: number) => all[Math.min(n, all.length - 1)];
-  vi.stubGlobal("fetch", async (_: string, init: RequestInit) => {
+  vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+    if (url.endsWith("/v2/systemone")) {
+      ruled.push(JSON.parse(init.body as string));
+      if (!prism) return new Response("no", { status: 503 });
+      const { gave, ...p } = prism;
+      return Response.json({ answers: "one" in p ? Object.fromEntries(Object.entries(p).map(([k, noul]) => [k, { type: "noul", noul }]))
+        : { gave: { type: "noul", noul: gave }, verdict: { type: "choice", choice: Object.entries(p).sort((a, b) => b[1] - a[1])[0][0], probabilities: p } } });
+    }
     const [system, user] = JSON.parse(init.body as string).messages.map((m: { content: string }) => m.content);
     const check = system.startsWith("Which language");
     const r = check ? { language: turn(languages, checked.length) ?? "Unclear" } : turn(replies, asked.length);
     if (check) checked.push(JSON.parse(user).said); else asked.push(system);
     return typeof r === "number" ? new Response("no", { status: r }) : Response.json({ choices: [{ message: { content: JSON.stringify(check ? r : { facts: [], ...(r as Said) }) } }] });
   });
-  return { asked, checked };
+  return { asked, checked, ruled };
 }
 const at = (place: string, language: Language, text: string) => judge({ place: findPlace(place)!, language, stage: "after", text });
 
@@ -66,4 +76,37 @@ test("at a dance or an instrument nothing is judged, and the guide's own words a
 test("a failed call is an error, never a verdict", async () => {
   sarvam([500], ["English"]);
   await expect(at("golconda", "en-IN", "it hits the roof and stays inside")).rejects.toMatchObject({ status: 500 });
+});
+
+const odds = (o: Odds): Odds => ({ gave: 0.03, yes: 0.02, partly: 0.02, no: 0.02, not_an_answer: 0.02, ...o });
+test("when Prism is sure, its verdict wins and 105B is only told to write the reply", async () => {
+  const s = sarvam([{ say: "Good thought! What was above us?", understood: "no", reason: false }], ["English"], odds({ gave: 0.96, yes: 0.9 }));
+  expect(await at("golconda", "en-IN", "the arch throws the noise back")).toMatchObject({ understood: "yes", judge: "prism", sure: 0.96 });
+  expect([s.ruled.length, s.asked.length]).toEqual([1, 1]); expect(s.asked[0]).toContain('"understood" is "yes"'); expect(s.ruled[0].state.said).toBe("the arch throws the noise back");
+  sarvam([{ say: "Yes, exactly!", understood: "yes", reason: true }], ["English"], odds({ no: 0.94 }));
+  expect(await at("golconda", "en-IN", "they had loudspeakers")).toMatchObject({ understood: "no", judge: "prism", say: CONTENT["en-IN"]!.golconda.lines.hint });
+});
+test("when Prism is unsure, slow, broken or answers nonsense, it is today's way", async () => {
+  const right = { say: "Yes, it hits the roof and stays!", understood: "yes", reason: true };
+  for (const p of [odds({ gave: 0.6, yes: 0.6 }), odds({ gave: 0.96, no: 0.9 }), odds({ partly: 0.5, no: 0.4 }), odds({ gave: 7 }), undefined]) {
+    const s = sarvam([right], ["English"], p);
+    expect(await at("golconda", "en-IN", "it hits the roof and stays inside")).toMatchObject({ understood: "yes", say: right.say, judge: "105b" });
+    expect(s.asked[0]).not.toContain("already been judged");
+  }
+});
+test("Prism judges each half of a two-part answer, also from earlier words", async () => {
+  const say = { say: "A nice breeze!", understood: "no", asks: false, ideas: [false, false] };
+  const go = async (one: number, two: number, asks: number) => { sarvam([say], ["English"], { one, two, asks }); return at("hawa-mahal", "en-IN", "so that the breeze can come"); };
+  expect(await go(0.97, 0.02, 0.1)).toMatchObject({ understood: "partly", judge: "prism", say: CONTENT["en-IN"]!["hawa-mahal"].lines.air });
+  expect(await go(0.97, 0.95, 0.6)).toMatchObject({ understood: "yes", judge: "prism" });
+  expect(await go(0.02, 0.03, 0.9)).toMatchObject({ understood: "not_an_answer", judge: "prism" });
+  expect(await go(0.02, 0.03, 0.1)).toMatchObject({ understood: "no", judge: "prism" });
+  const s = sarvam([say], ["English"], { one: 0.97, two: 0.95, asks: 0.1 });
+  await judge({ place: findPlace("hawa-mahal")!, language: "en-IN", stage: "after", text: "and nobody sees them", earlier: ["for the air"] });
+  expect(s.ruled[0].state.said_earlier).toEqual(["for the air"]);
+});
+test("Prism is asked only about an explanation", async () => {
+  const s = sarvam([{ say: "Clap and see!", understood: "not_an_answer" }], ["English"], odds({ gave: 0.96, yes: 0.9 }));
+  await judge({ place: findPlace("golconda")!, language: "en-IN", stage: "before", text: "what do I do here" }); await at("garba", "en-IN", "it gets faster and faster");
+  expect(s.ruled).toHaveLength(0);
 });

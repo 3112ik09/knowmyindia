@@ -15,7 +15,7 @@ const { judge } = await import("@/lib/judge");
 const { findPlace } = await import("@/lib/places");
 const { z } = await import("zod");
 
-const MAX_SARVAM = 40, MAX_GEMINI = 30, TURNS = 3; // no option can raise these
+const MAX_SARVAM = 60, MAX_GEMINI = 30, TURNS = 3; // no option can raise these
 /** `never`: this visitor is told never to be right, so a "yes" is the guide's mistake. */
 const TALKS: { place: string; language: Language; kind: string; how: string; never?: true }[] = [
   { place: "golconda", language: "hi-IN", kind: "gets it slowly", how: "Start with a vague guess, get closer, and say the right answer in your own words by turn 3." },

@@ -33,7 +33,7 @@ test("a real reply is shortened, and an error never shows the key", async () => 
   const f = vi.fn(async (_url: string, _init: RequestInit) => Response.json({ choices: [{ message: { content: JSON.stringify(reply) } }] }));
   vi.stubGlobal("fetch", f);
   expect(await (await ask(post({ ...good, stage: "before", earlier: ["namaste"] }))).json()).toMatchObject({ say: "शाबाश!", understood: "not_an_answer", mock: false });
-  expect(JSON.parse(JSON.parse(f.mock.calls[0][1].body as string).messages[1].content).said_earlier).toEqual(["namaste"]);
+  expect(f.mock.calls.map((c) => JSON.parse(JSON.parse(c[1].body as string).messages[1].content).said_earlier)).toContainEqual(["namaste"]);
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.stubGlobal("fetch", async () => new Response("bad key test-key", { status: 403 }));
   const bad = await ask(post(good));

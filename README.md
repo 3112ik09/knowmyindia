@@ -115,7 +115,8 @@ Two more scripts in `measure/` use Google's Gemini as a pretend visitor and as a
 
 ## What Sarvam does
 - **Saaras v4** hears the visitor, in the guide's language
-- **Sarvam 105B** replies as the guide, checks the visitor's explanation, and understands what they say on the map. It also notices when they speak another guide's language, so the app can offer that guide. It wrote each guide's hello
+- **Sarvam Prism** judges the visitor's explanation at a monument: right, half right, wrong, or not an answer. It gives a probability, and it counts only from 80% up
+- **Sarvam 105B** replies as the guide, judges the explanation itself when Prism is unsure or fails, and understands what they say on the map. It also notices when they speak another guide's language, so the app can offer that guide. It wrote each guide's hello
 - **Bulbul v4 Flash** is every voice. Lines that never change were recorded once and are in `public/audio`. Only new replies are spoken live
 - **Mayura v1** makes the first draft when the words are translated. The live app does not use it
 

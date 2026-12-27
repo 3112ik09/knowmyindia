@@ -13,12 +13,12 @@ export type Item = { id: string; place: string; language: Language; kind: (typeo
 
 /** The most real calls for one command, with every retry. No option can raise it. */
 export const MAX_CALLS = 400;
-/** The most calls one explanation can make: two asks, each repeated once when slow, and two language checks. We stop before an explanation that might not fit. */
-export const WORST = 6;
+/** The most calls one explanation can make: Prism, two asks, each repeated once when slow, and two language checks. We stop before an explanation that might not fit. */
+export const WORST = 7;
 /** The page stops waiting after this long, so a visitor would never see a later reply. See app/place/visit/useVisit.ts. */
 export const PAGE_WAITS_MS = 14_000;
 
-type Call = { what: "guide" | "language check"; /** Since the start of this explanation. */ at: number; took: number | null; status: number | null; /** Sarvam's own name for an error. */ code?: string; retryAfter?: number; /** The model's words, before our checks. */ reply?: string; asksAgain?: "slow" | "wrong language" };
+type Call = { what: "prism" | "guide" | "language check"; /** Since the start of this explanation. */ at: number; took: number | null; status: number | null; /** Sarvam's own name for an error. */ code?: string; retryAfter?: number; /** The model's words, before our checks. */ reply?: string; asksAgain?: "slow" | "wrong language" };
 type Attempt = { began: number; calls: Call[]; waiting: Promise<unknown>[]; blocked?: true };
 type Send = (url: string, init: RequestInit) => Promise<Response>;
 const ms = (n: number) => Math.round(n);
@@ -32,7 +32,7 @@ export function meter(max: number, send: Send) {
     if (new URL(url).origin !== "https://api.sarvam.ai") throw new Error(`The measuring script does not call ${new URL(url).origin}`);
     if (used >= max) { mine.blocked = true; throw new Error("The call limit is reached"); }
     used++;
-    const what = JSON.parse(String(init.body)).messages[0].content.startsWith("Which language") ? "language check" as const : "guide" as const, before = mine.calls.filter((c) => c.what === "guide"), from = performance.now();
+    const what = new URL(url).pathname === "/v2/systemone" ? "prism" as const : JSON.parse(String(init.body)).messages[0].content.startsWith("Which language") ? "language check" as const : "guide" as const, before = mine.calls.filter((c) => c.what === "guide"), from = performance.now();
     const call: Call = { what, at: ms(from - mine.began), took: null, status: null, ...(what === "guide" && before.length > 0 && { asksAgain: before.some((c) => c.took === null) ? "slow" : "wrong language" }) };
     mine.calls.push(call);
     const answer = (async () => {
@@ -40,7 +40,7 @@ export function meter(max: number, send: Send) {
         const res = await send(url, init), text = await res.text();
         call.status = res.status;
         let json; try { json = JSON.parse(text); } catch { /* an error page */ }
-        if (res.ok) call.reply = String(json?.choices?.[0]?.message?.content ?? ""); else if (json?.error?.code) call.code = String(json.error.code);
+        if (res.ok) call.reply = what === "prism" ? JSON.stringify(json?.answers) : String(json?.choices?.[0]?.message?.content ?? ""); else if (json?.error?.code) call.code = String(json.error.code);
         const later = Number(res.headers.get("retry-after")); if (later > 0) call.retryAfter = later;
         return new Response(text, { status: res.status, headers: { "Content-Type": "application/json" } });
       } finally { call.took = ms(performance.now() - from); }
@@ -78,8 +78,8 @@ export type Options = {
 };
 const sleep = (n: number) => new Promise((r) => setTimeout(r, n));
 
-/** How many calls we expect when nothing is slow or wrong: one reply, and one language check for three words or more. */
-export const expected = (items: Item[], runs = 2) => runs * items.reduce((n, i) => n + (i.text.trim().split(/\s+/).length < 3 ? 1 : 2), 0);
+/** How many calls we expect when nothing is slow or wrong: Prism, one reply, and one language check for three words or more. */
+export const expected = (items: Item[], runs = 2) => runs * items.reduce((n, i) => n + (i.text.trim().split(/\s+/).length < 3 ? 2 : 3), 0);
 
 export async function measure({ items, runs = 2, max = MAX_CALLS, send, fake, out, code, log = () => {}, perMinute = 40, waitMs = 15_000, tries = 6 }: Options): Promise<File> {
   if (isMock()) throw new Error("Practice mode is on, so there is nothing to measure.");
@@ -157,6 +157,8 @@ export function summary(file: File, items: Item[]) {
       const times = good.map((r) => r.took), late = times.filter((t) => t > PAGE_WAITS_MS).length;
       say(); say(`  Time for a reply: middle ${middle(times)} ms, slowest ${Math.max(...times)} ms (${times.length} replies)${late ? `. ${late} came after the page stops waiting` : ""}`);
     }
+    const by = good.filter((r) => r.reply!.judge === "prism");
+    if (good.length) say(`  Judged by Prism: ${by.length}, ${by.filter((r) => r.correct).length} right. By Sarvam 105B, because Prism was unsure or failed: ${good.length - by.length}, ${good.filter((r) => r.correct).length - by.filter((r) => r.correct).length} right`);
     const add = (k: keyof Result["retries"]) => all.reduce((n, r) => n + r.retries[k], 0);
     say(`  Asked again: ${add("slow")} because slow, ${add("wrongLanguage")} because of the language, ${add("slowDown")} because Sarvam said slow down`);
     const misses = good.filter((r) => !r.correct).sort((a, b) => worst(a) - worst(b));

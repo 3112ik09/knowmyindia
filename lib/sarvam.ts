@@ -70,6 +70,16 @@ export const think = (system: string, user: string, schema: object, twice = true
   return said;
 }, twice);
 
+export type Question = { type: "noul"; instructions: string; criteria: { true: string; false: string } } | { type: "choice"; instructions: string; criteria: Record<string, string> };
+const Chance = z.number().min(0).max(1);
+const Decided = z.object({ answers: z.record(z.string(), z.discriminatedUnion("type", [z.object({ type: z.literal("noul"), noul: Chance }), z.object({ type: z.literal("choice"), choice: z.string(), probabilities: z.record(z.string(), Chance) })])) });
+/** The guide judges alone after this long, so a slow Prism never costs the visitor their reply. */
+const DECIDE_MS = 1500;
+/** Sarvam Prism: answers questions about `state` with probabilities. It writes no text. */
+export async function decide(state: object, questions: Record<string, Question>) {
+  return Decided.parse(await (await call("/v2/systemone", JSON.stringify({ model: "sarvam-prism", state, questions }), DECIDE_MS, "application/json")).json()).answers;
+}
+
 /** Bulbul: text to speech, sent on as MP3 while it is still being made. */
 export async function speak(text: string, language: Language, speaker: string) {
   return (await call("/text-to-speech/stream", JSON.stringify({ text, language_code: language, model: "bulbul:v4-flash", speaker }), 20_000, "application/json")).body!;

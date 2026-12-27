@@ -43,10 +43,10 @@ test("dry runs stay inside the limits, are marked as fake, and keep what was don
     const v = go("visitor.ts", "--dry", `--fake=${trouble}`), s = go("second-opinion.ts", "--dry", `--fake=${trouble}`);
     for (const r of [v, s]) { expect(r.stdout, trouble).toContain("FAKE"); expect(r.path, trouble).toContain("FAKE"); expect(r.path).not.toContain("measure/results"); expect(r.file.fake).toBe(true); expect(r.stdout + r.stderr + JSON.stringify(r.file)).not.toContain("pretend-key"); }
     if (trouble === "crash") { expect(v.signal).toBe("SIGKILL"); expect(v.file.talks[0].turns.length).toBeGreaterThan(0); expect(s.signal).toBe("SIGKILL"); expect(s.file.found).toHaveLength(30); continue; }
-    expect(v.file.sarvamCalls).toBeLessThanOrEqual(40); expect(v.file.gemini.used).toBeLessThanOrEqual(30); expect(s.file.calls.used).toBeLessThanOrEqual(6);
+    expect(v.file.sarvamCalls).toBeLessThanOrEqual(60); expect(v.file.gemini.used).toBeLessThanOrEqual(30); expect(s.file.calls.used).toBeLessThanOrEqual(6);
     if (trouble === "none") { expect([v.status, s.status]).toEqual([0, 0]); expect(v.file.talks).toHaveLength(6); expect(v.file.opinions).toHaveLength(6); expect(s.file.found).toHaveLength(60); }
     if (trouble === "bad-key") { expect([v.file.gemini.used, s.file.calls.used]).toEqual([1, 1]); expect(v.file.sarvamCalls).toBe(0); }
-    if (trouble === "limit") { expect(v.file.sarvamCalls).toBe(40); expect(v.stdout).toContain("STOPPED EARLY: the limit of 40 Sarvam calls"); }
+    if (trouble === "limit") { expect(v.file.sarvamCalls).toBe(60); expect(v.stdout).toContain("STOPPED EARLY: the limit of 60 Sarvam calls"); }
     if (trouble === "not-valid") expect(s.stdout).toContain("NOT DONE gol-gumbaz: Gemini's reply was not valid");
   }
 }, 60_000);

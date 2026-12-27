@@ -35,7 +35,7 @@ test("no explanation is copied from the tests, the places, the words or the prom
 test("two full runs save every reply, and the marks add up", async () => {
   const f = await run();
   expect(f).toMatchObject({ state: "finished", fake: true, callsUsed: expected(items) }); expect(saved()).toEqual(JSON.parse(JSON.stringify(f)));
-  expect(f.results).toHaveLength(120); expect(f.results.every((r) => r.reply!.say && r.calls.length === 2 && r.calls[0].reply)).toBe(true);
+  expect(f.results).toHaveLength(120); expect(f.results.every((r) => r.reply!.say && r.calls.length === 3 && r.calls[0].reply)).toBe(true);
   expect(readFileSync(out(), "utf8")).not.toMatch(/"mark"|pretend"/); // no signed line and no key
   const s = summary(f, items), right = f.results.filter((r) => r.run === 1 && r.correct).length;
   expect(s).toContain("*** FAKE"); expect(s).toContain(`RUN 1: ${right} right out of 60`); expect(right).toBeLessThan(60); expect(s).not.toContain("not run");
@@ -83,6 +83,6 @@ test("the command: a sudden death halfway loses nothing that was done", () => {
   const go = (...args: string[]) => spawnSync(process.execPath, [join(root, "measure/run.ts"), ...args], { cwd: root, encoding: "utf8", env: { ...env, SARVAM_MOCK: "1", TMPDIR: folder, TEMP: folder } });
   const r = go("--dry", "--fake=crash"), path = r.stdout.match(/Saving to (.*\.json)/)![1];
   expect(r.signal).toBe("SIGKILL"); expect(path).toContain("FAKE"); expect(path).not.toContain("measure/results");
-  const f: File = JSON.parse(readFileSync(path, "utf8")); expect(f).toMatchObject({ fake: true, state: "running" }); expect(f.results).toHaveLength(30);
+  const f: File = JSON.parse(readFileSync(path, "utf8")); expect(f).toMatchObject({ fake: true, state: "running" }); expect(f.results).toHaveLength(20);
   const no = go(); expect([no.status, no.stdout]).toEqual([1, ""]); expect(no.stderr).toContain("spends credit");
 }, 20_000);
