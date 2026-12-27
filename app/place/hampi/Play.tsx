@@ -11,6 +11,8 @@ import type { Phase } from "./scene-types";
 
 /** Time between two notes, and how long a column stays lit. */
 const STEP = 750, RING = 600;
+/** A second tap on the same column this soon is a double tap, not a note. The tune never plays one column twice in a row. */
+const TWICE = 350;
 
 export default function Play({ kit, facts, mapUrl, mock }: Opened) {
   const { guide, words: all } = kit, ui = all.hampi.ui;
@@ -18,6 +20,7 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
   const [right, setRightState] = useState(0);
   /** The round is decided, by a wrong note or the last one. Later taps wait for the next round. */
   const over = useRef(false);
+  const pressed = useRef({ column: -1, at: 0 });
   const rightNow = useRef(0), timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const setRight = (n: number) => { rightNow.current = n; setRightState(n); };
   const visit = useVisit({
@@ -58,6 +61,12 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
     setRight(rightNow.current + 1);
     if (rightNow.current === TUNE.length) { over.current = true; later(RING + 150, () => visit.act("tune")); }
   }
+  /** A finger on a column or a button. */
+  function press(i: number) {
+    const now = performance.now(), twice = pressed.current.column === i && now - pressed.current.at < TWICE;
+    pressed.current = { column: i, at: now };
+    if (!twice) tap(i);
+  }
   function onWords(words: string) {
     const notes = visit.phaseNow.current === "play" ? readNotes(words) : null;
     if (notes) playAll(notes);
@@ -71,12 +80,12 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
       words={{ ...ui, invented: phase === "done" ? `${visit.line?.text ?? ""} ${ui.invented}` : ui.invented }}
       who={guide.name}
       doing={phase === "listen" ? ui.hearing : phase === "tune" ? ui.playing : undefined}
-      scene={<Scene who={guide.theme} phase={phase} talking={visit.speaker as "guide" | null} label={`${ui.title}. ${ui.where}`} lit={sound.lit} beat={sound.beat} right={right} onColumn={tap} />}
+      scene={<Scene who={guide.theme} phase={phase} talking={visit.speaker as "guide" | null} label={`${ui.title}. ${ui.where}`} lit={sound.lit} beat={sound.beat} right={right} onColumn={press} />}
       actions={<>
         {phase === "arrive" && <button onClick={() => { visit.voice.unlock(); go("greet"); }}>{all.common.skip}</button>}
         {(phase === "greet" || phase === "wrong") && <Nudge on={phase === "wrong" ? !visit.settling : visit.yourTurn}><button className="go" onClick={listenAgain}>{phase === "greet" ? ui.play : ui.repeat}</button></Nudge>}
         {phase === "play" && <>
-          <span className="hampi-keys">{COLUMNS.map((_, i) => <button key={i} className="go" aria-label={`${ui.column} ${i + 1}`} onClick={() => tap(i)}>{i + 1}</button>)}</span>
+          <span className="hampi-keys">{COLUMNS.map((_, i) => <button key={i} className="go" aria-label={`${ui.column} ${i + 1}`} onClick={() => press(i)}>{i + 1}</button>)}</span>
           <button onClick={listenAgain}>{ui.repeat}</button>
         </>}
         {visit.asksNow && <>
