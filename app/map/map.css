@@ -51,8 +51,8 @@ a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm
 .mm-place[href*="/golconda?"] .mm-stamp { left: -22px; top: 12px } .mm-place[href*="/daulatabad?"] .mm-stamp { left: 8px } .mm-place[href*="/gol-gumbaz?"] .mm-stamp { left: 0; top: -34px }
 .mm-stamp svg { width: 21px; height: 13px } .mm-stamp path { fill: none; stroke: var(--salt); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round }
 
-/* "Seen" is one long word in Tamil, Telugu and Malayalam, so the tick stands for it and the word is only read out. */
-.mm-stamp:is(:lang(ta), :lang(te), :lang(ml)) svg { width: 31px; height: 19px } .mm-stamp:is(:lang(ta), :lang(te), :lang(ml)) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+/* "Seen" is one long word in Tamil, Telugu, Malayalam and Odia, so the tick stands for it and the word is only read out. */
+.mm-stamp:is(:lang(ta), :lang(te), :lang(ml), :lang(or)) svg { width: 31px; height: 19px } .mm-stamp:is(:lang(ta), :lang(te), :lang(ml), :lang(or)) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 
 /* Survey of India asks for this credit wherever its outline is shown */
 .mm-credit { position: relative; z-index: 2; flex: none; align-self: center; max-width: calc(100% - 2 * var(--edge) - 12px); margin: 0 0 calc(var(--edge) + 6px); padding: 1px 7px; border-radius: 4px; background: var(--salt); color: var(--ink); font-size: 12px; line-height: 1.5; text-align: center }
@@ -134,6 +134,7 @@ a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm
 .mm-worlds a { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 3px 7px; border-radius: 8px; color: var(--salt); font-size: 16px; font-weight: 700; line-height: 1.15; text-align: center; text-decoration: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation }
 .mm-worlds svg { flex: none; width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
 .mm-worlds a[aria-current] { background: var(--salt); color: var(--ink) } .mm-worlds a:not([aria-current]):is(:hover, :active) { background: #57305a }
+.mm-worlds a[data-offered] { box-shadow: inset 0 0 0 3px var(--accent) } /* the suggested place is in this world */
 .mm-worlds a:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px }
 /* on a phone the title takes one line, so that the map keeps its size under the switch */
 @media (max-width: 600px) and (max-aspect-ratio: 1/1) { .mm { height: max(100dvh, 860px) } .mm header { row-gap: 7px } .mm.mm.mm header h1 { font-size: min(5.700vw, 24px); line-height: 1.15 } .mm-fit { margin-top: 5px } }
@@ -161,3 +162,14 @@ a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm
 @media (min-aspect-ratio: 1/1) { .mm-tools { max-width: none; flex-wrap: nowrap } }
 @media (min-aspect-ratio: 1/1) and (max-height: 800px) { .mm header { gap: 11px } .mm:not(.dr) .mm-guide > svg { height: min(17vh, 124px) } }
 @media (min-aspect-ratio: 1/1) and (max-height: 700px) { .mm header { top: calc(var(--edge) + 14px); gap: 8px } .mm-worlds a { padding-inline: 8px; font-size: 16px } }
+/* on a phone the labels of neighbours stand a little apart, also with long Tamil and Odia words, and the lowest ones stay above the guide's box */
+@media (max-width: 600px) and (max-aspect-ratio: 1/1) {
+  .mm-place[href*="/golconda?"] .mm-name { left: 8px } .mm-place[href*="/gol-gumbaz?"] .mm-name { left: -8px; top: -5px }
+  .mm.mm .mm-place[href*="/gol-gumbaz?"] .mm-stamp { top: -12px }
+  .mm-place[href*="/konark?"] .mm-name { left: 4px } .mm-place[href*="/hampi?"] .mm-name { left: -5px }
+  .mm-place[href*="/hawa-mahal?"] .mm-name { left: -3px } .mm-place[href*="/taj-mahal?"] .mm-name { left: 3px }
+  [data-world=dances] .mm-soon:last-child .mm-name { top: -4px } /* Bharatanatyam, above Garba */ .mm-place[href*="/tabla?"] .mm-name { top: -5px }
+}
+/* without buttons the guide's box is as tall as the guide, so that their head does not cover the lowest label */
+@media (max-aspect-ratio: 1/1) { .mm:not(.dr) .mm-guide { min-height: 155px } }
+@media (max-aspect-ratio: 1/1) and (max-height: 800px) { .mm:not(.dr) .mm-guide { min-height: 118px } }

@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { POST as ask } from "@/app/api/ask/route";
 import { POST as listen } from "@/app/api/listen/route";
+import { suggestion } from "@/app/map/suggest";
 import en from "@/content/en.json";
 import { mapInstructions, mapSchema, plainMap, readMap } from "@/lib/map-talk";
 import { PLACES } from "@/lib/places";
@@ -78,4 +79,24 @@ test("every world has an address, and every place on the map is in one of them",
   expect(mapPath("hi")).toBe("/map?lang=hi"); expect(mapPath("hi", "music")).toBe("/map?lang=hi&world=music"); expect(worldIn("food")).toBe("monuments");
   for (const p of PLACES) { expect(WORLDS).toContain(p.world); expect(pathOf(p)).toMatch(/^\/(place|dance|music)\/[a-z-]+$/); }
   for (const w of WORLDS) for (const id of SOON[w]) { expect(PLACES.some((p) => p.id === id), id).toBe(false); expect(en.worlds.soon).toHaveProperty(id); }
+});
+test("\"you have seen every place\" is said only when every place that can be opened has a stamp, in all worlds", () => {
+  const open = PLACES.map(({ id, world }) => ({ id, world })), ids = open.map((p) => p.id), of = (w: string) => open.filter((p) => p.world === w).map((p) => p.id);
+  const all = { say: "all" }, where = { say: "where" };
+  for (const w of WORLDS) {
+    expect(suggestion(open, ids, w, null)).toEqual(all);
+    for (const id of ids) expect(suggestion(open, ids.filter((x) => x !== id), w, null), `${w}, without ${id}`).toEqual({ id }); // one missing anywhere is enough
+    expect(suggestion(open, [], w, null)).toEqual({ id: of(w)[0] }); // this world first
+  }
+  expect(suggestion(open, ["tabla"], "music", null)).toEqual({ id: of("monuments")[0] }); // only the tabla is done
+  expect(suggestion(open, [...of("dances"), ...of("music")], "music", null)).toEqual({ id: of("monuments")[0] });
+  // a place the visitor cannot open does not count
+  const ready = open.filter((p) => p.world === "monuments" && p.id !== "taj-mahal");
+  expect(suggestion(ready, ready.map((p) => p.id), "monuments", null)).toEqual(all);
+});
+test("\"somewhere else\" goes through every world once, and then the visitor chooses", () => {
+  const open = PLACES.map(({ id, world }) => ({ id, world })), walk = (stamps: string[]) => { const seen: string[] = []; for (let at: string | null = null; ;) { const s = suggestion(open, stamps, "music", at); if (!("id" in s)) return [...seen, s.say]; seen.push(at = s.id); if (seen.length > 30) throw new Error("no end"); } };
+  expect(walk([]).sort()).toEqual([...open.map((p) => p.id), "where"].sort()); expect(walk([])[0]).toBe("tabla");
+  expect(walk(["tabla"])).not.toContain("tabla");
+  expect(suggestion(open, ["tabla"], "music", "golconda", true)).toEqual({ say: "where" }); // they asked for music, and it is finished
 });

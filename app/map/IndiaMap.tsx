@@ -12,6 +12,7 @@ import { through } from "../doors/through";
 import GuideBox, { Tools } from "./GuideBox";
 import Glyph from "./Glyph";
 import { STAND } from "./stands";
+import { suggestion } from "./suggest";
 import Monument from "./Monuments";
 import { useMapTalk } from "./useMapTalk";
 import "./map.css";
@@ -45,7 +46,7 @@ export default function IndiaMap({ kit, mock, resting, places, children }: { kit
     kit, resting, leaving, offered: () => offeredNow.current,
     onAnswer(a, said) {
       if (a.do === "visit" && a.place) travel(a.place, said);
-      else if (a.do === "world" && a.world) { setAsked(a.soon ?? null); if (a.world === world) { offeredNow.current = null; next(); } else turnTo(a.world); }
+      else if (a.do === "world" && a.world) { setAsked(a.soon ?? null); if (a.world === world) { offeredNow.current = null; next(true); } else turnTo(a.world); }
       else if (a.do === "next") next();
       else talk.say("unclear");
     },
@@ -53,11 +54,11 @@ export default function IndiaMap({ kit, mock, resting, places, children }: { kit
   const { say, quiet } = talk;
   function suggest(id: string | null, otherwise: string) { offeredNow.current = id; setOffered(id); setSettling(true); clearTimeout(settle.current); settle.current = window.setTimeout(() => setSettling(false), 450); say(id ? `go-${id}` : otherwise); }
 
-  /** The next place without a stamp, after the one just offered. After the last one, the visitor chooses. */
-  function next() {
+  /** The next place without a stamp, after the one just offered. When this world is finished, it is one in another world. `onlyHere`: they asked for this world. */
+  function next(onlyHere = false) {
     if (!here.length) { talk.v.stop(); return suggest(null, ""); } // nothing can be opened here yet, and the box says so
-    const left = here.filter((p) => !readStamps().includes(p.id)), at = here.findIndex((p) => p.id === offeredNow.current);
-    suggest(left.find((p) => here.indexOf(p) > at)?.id ?? null, left.length ? "where" : "all");
+    const s = suggestion(places, readStamps(), world, offeredNow.current, onlyHere);
+    if ("id" in s) suggest(s.id, ""); else suggest(null, s.say);
   }
   /** The address changes, and the map follows it. So Back, Forward and a refresh work. */
   function turnTo(to: World) { if (to !== world) window.history.pushState(null, "", mapPath(guide.tag, to)); }
@@ -105,6 +106,7 @@ export default function IndiaMap({ kit, mock, resting, places, children }: { kit
     const { tall, wide } = STAND[id];
     return { "--tx": tall[0] / MAP.w, "--ty": tall[1], "--wx": wide[0] / MAP.w, "--wy": wide[1] } as CSSProperties;
   };
+  const offeredIn = places.find((p) => p.id === offered)?.world; // another world is marked in the switch
   const elsewhere = here.length ? undefined : WORLDS.find((x) => places.some((p) => p.world === x));
 
   return (
@@ -113,7 +115,7 @@ export default function IndiaMap({ kit, mock, resting, places, children }: { kit
         <h1>{words.app.title}</h1>
         <Tools kit={kit} talk={talk} />
         <nav className="mm-worlds" aria-label={w.title}>
-          {WORLDS.map((x) => <Link key={x} href={mapPath(guide.tag, x)} prefetch={false} aria-current={x === world ? "page" : undefined} onClick={(e) => { if (!plainClick(e)) return; e.preventDefault(); if (onWay.current || x === world) return; quiet(); setAsked(null); turnTo(x); }}><Glyph world={x} /><span>{w[x]}</span></Link>)}
+          {WORLDS.map((x) => <Link key={x} href={mapPath(guide.tag, x)} prefetch={false} aria-current={x === world ? "page" : undefined} data-offered={x === offeredIn && x !== world ? "" : undefined} onClick={(e) => { if (!plainClick(e)) return; e.preventDefault(); if (onWay.current || x === world) return; quiet(); setAsked(null); turnTo(x); }}><Glyph world={x} /><span>{w[x]}</span></Link>)}
         </nav>
       </header>
       <div className="mm-fit">
