@@ -16,7 +16,7 @@ const Body = z.object({
   /** The visitor's own earlier words. */
   earlier: z.array(Words).max(6).default([]),
 });
-/** On the map: did they say yes, no, or a place? `offered` is the place the guide suggested. */
+/** At the doors and on the map: did they say yes, no, a place, or a world? `offered` is the place the guide suggested. */
 const OnMap = z.object({ map: z.literal(true), text: Words, language: Lang, offered: z.string().nullable() });
 
 export async function POST(req: Request) {
