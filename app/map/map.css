@@ -168,17 +168,17 @@ a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm
   .mm.mm .mm-place[href*="/gol-gumbaz?"] .mm-stamp { top: -12px }
   .mm-place[href*="/konark?"] .mm-name { left: 4px } .mm-place[href*="/hampi?"] .mm-name { left: -5px }
   .mm-place[href*="/hawa-mahal?"] .mm-name { left: -3px } .mm-place[href*="/taj-mahal?"] .mm-name { left: 3px }
-  .mm-place[href*="/bharatanatyam?"] .mm-name { top: -4px } .mm-place[href*="/tabla?"] .mm-name { top: -5px }
 }
 /* without buttons the guide's box is as tall as the guide, so that their head does not cover the lowest label */
 @media (max-aspect-ratio: 1/1) { .mm:not(.dr) .mm-guide { min-height: 155px } }
 @media (max-aspect-ratio: 1/1) and (max-height: 800px) { .mm:not(.dr) .mm-guide { min-height: 118px } }
-/* on a phone the page of the instrument says where it is played, and one long Tamil label goes on two lines */
+/* on a phone the page of the instrument says where it is played, and Tamil words are smaller */
 @media (max-width: 600px) and (max-aspect-ratio: 1/1) {
-  .mm-name em { display: none } .mm-place:is([href*="/bhangra?"], [href*="/sitar?"]) .mm-name { left: -8px } .mm-place:is([href*="/bihu?"], [href*="/bansuri?"]) .mm-name { left: 4px }
+  .mm-name em { display: none }
   .mm:lang(ta) .mm-place:is([href*="/dance/"], [href*="/music/"]) :is(strong, .mm-name > span) { font-size: 11.500px; padding-inline: 5px }
-  .mm:lang(ta) .mm-place[href*="/bharatanatyam?"] .mm-name { top: -14px; left: 10px } .mm:lang(ml) .mm-place[href*="/bhangra?"] .mm-name { top: -8px }
-  .mm:lang(ta) .mm-place[href*="/bharatanatyam?"] .mm-name > span { white-space: normal; max-width: 158px; justify-self: center; text-wrap: balance }
+  /* the dances and instruments at the sides hold on to the frame, so a long label grows inwards */
+  .mm-place[data-side] { left: calc(497 * var(--u) - 50cqw + 4px); transform: none; justify-items: start } .mm-place[data-side=right] { left: auto; right: calc(497 * var(--u) - 50cqw + 4px); justify-items: end }
+  .mm-place[data-side] .mm-art { margin-inline: 24px } .mm-place[data-side] .mm-name { max-width: 52cqw } .mm-place[data-side=right] .mm-name { max-width: 45cqw } .mm:is(:lang(te), :lang(kn), :lang(bn)) .mm-place[data-side] .mm-name > span { font-size: 12.500px; padding-inline: 5px } .mm-place[data-side] .mm-name > span { white-space: normal; text-wrap: balance }
 }
 /* on the map the switch of the worlds stands above the guide: they stay below it at every height, and never take its clicks */
 .mm-guide > svg { pointer-events: none }

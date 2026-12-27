@@ -1,5 +1,11 @@
 // Dances and instruments, drawn like the monuments: 240 by 200, with their feet at y 192.
 import type { ReactNode } from "react";
+import { Ghoomar } from "./performers/ghoomar";
+import { Cheraw } from "./performers/cheraw";
+import { DolluKunitha } from "./performers/dollu-kunitha";
+import { Santoor } from "./performers/santoor";
+import { JalTarang } from "./performers/jal-tarang";
+import { Shehnai } from "./performers/shehnai";
 
 const INK = "#34102f", SALT = "#fff3dc", LAMP = "#ffc83d", PEACH = "#ffd9a0", CLAY = "#c2552f", GOLD = "#f0b03f", RED = "#e5432d", ROSE = "#c23a6b", SEA = "#2f9aa0", LEAF = "#5f8f3a", WOOD = "#8f3f2a";
 
@@ -186,4 +192,4 @@ function Sitar({ lit }: { lit: boolean }) {
     </>
   );
 }
-export const PERFORMERS: Record<string, (p: { lit: boolean }) => ReactNode> = { garba: Garba, tabla: Tabla, bhangra: Bhangra, bihu: Bihu, bharatanatyam: Bharatanatyam, ektara: Ektara, bansuri: Bansuri, sitar: Sitar };
+export const PERFORMERS: Record<string, (p: { lit: boolean }) => ReactNode> = { garba: Garba, tabla: Tabla, bhangra: Bhangra, bihu: Bihu, bharatanatyam: Bharatanatyam, ektara: Ektara, bansuri: Bansuri, sitar: Sitar, ghoomar: Ghoomar, cheraw: Cheraw, "dollu-kunitha": DolluKunitha, santoor: Santoor, "jal-tarang": JalTarang, shehnai: Shehnai };

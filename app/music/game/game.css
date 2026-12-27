@@ -11,8 +11,8 @@
 .play .mg-two { display: inline-grid; justify-items: center } .mg-two > span { grid-area: 1 / 1 }
 .mg-room { display: inline-flex }
 /* The guide has just asked them to say it, so speaking comes first. */
-.play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar).p-turn .mic:not(.on) { background: var(--go); color: #fff; font-size: 20px; padding-inline: 26px }
-.play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar) .stage { background: #1c7f79 }
+.play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar, .at-santoor, .at-jal-tarang, .at-shehnai).p-turn .mic:not(.on) { background: var(--go); color: #fff; font-size: 20px; padding-inline: 26px }
+.play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar, .at-santoor, .at-jal-tarang, .at-shehnai) .stage { background: #1c7f79 }
 
 /* the tabla */
 .tb-scene { position: absolute; inset: 0; overflow: hidden; background: #1c7f79; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
@@ -26,15 +26,15 @@
   .mg-beat { bottom: 8px; left: 50%; gap: 9px }
   .mg-beat span { width: 48px; height: 48px; border-width: 3px; font-size: 18px }
   /* The drums stay where they are when the buttons come and go. */
-  .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar):not(.p-waiting, .p-done) .talk > .acts { min-height: 80px } .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar) .talk > .acts .go { padding-inline: 18px } .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar) .talk > .acts button:not(.go) { padding-inline: 12px }
+  .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar, .at-santoor, .at-jal-tarang, .at-shehnai):not(.p-waiting, .p-done) .talk > .acts { min-height: 80px } .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar, .at-santoor, .at-jal-tarang, .at-shehnai) .talk > .acts .go { padding-inline: 18px } .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar, .at-santoor, .at-jal-tarang, .at-shehnai) .talk > .acts button:not(.go) { padding-inline: 12px }
   .mg-beads { bottom: 3px; left: 12px; width: calc(100% - 24px); margin: 0 }
   .play .mg-end { margin-left: auto }
   /* One row in every language, because each row takes room from the drums. Long words break inside their button. */
-  .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar):is(.p-turn, .p-spoke, .p-yours) .talk > .acts { flex-wrap: nowrap; gap: 8px } .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar):is(.p-turn, .p-spoke, .p-yours) .talk > .acts :is(.nudge, .mg-room, button) { min-width: min-content; line-height: 1.2 } .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar):is(.p-turn, .p-spoke, .p-yours) .talk > .acts .go { font-size: 19px }
-  .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar):is(:lang(ta), :lang(ml), :lang(te), :lang(kn)):is(.p-turn, .p-spoke, .p-yours) .talk > .acts button { font-size: 15px; padding-inline: 8px } .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar):is(:lang(ta), :lang(ml)).p-yours .talk > .acts button { font-size: 13.5px; padding-inline: 6px }
-  .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar).p-yours:is(:lang(ta), :lang(ml)) .line { min-height: 4.4em } /* the longest line there, so the drums keep their size */
-  .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar):is(:lang(ta), :lang(ml), :lang(kn)) .reply { flex-wrap: nowrap } .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar):is(:lang(ta), :lang(ml), :lang(kn)) .reply .mic { flex: 0 1 auto; min-width: 0; max-width: 50%; padding-inline: 10px; font-size: 15px; line-height: 1.2 } .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar):is(:lang(ta), :lang(ml), :lang(kn)) .reply input { flex-basis: 90px; min-width: 0 }
-  .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar) .reply:has(.refused, .other) { flex-wrap: wrap }
+  .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar, .at-santoor, .at-jal-tarang, .at-shehnai):is(.p-turn, .p-spoke, .p-yours) .talk > .acts { flex-wrap: nowrap; gap: 8px } .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar, .at-santoor, .at-jal-tarang, .at-shehnai):is(.p-turn, .p-spoke, .p-yours) .talk > .acts :is(.nudge, .mg-room, button) { min-width: min-content; line-height: 1.2 } .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar, .at-santoor, .at-jal-tarang, .at-shehnai):is(.p-turn, .p-spoke, .p-yours) .talk > .acts .go { font-size: 19px }
+  .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar, .at-santoor, .at-jal-tarang, .at-shehnai):is(:lang(ta), :lang(ml), :lang(te), :lang(kn)):is(.p-turn, .p-spoke, .p-yours) .talk > .acts button { font-size: 15px; padding-inline: 8px } .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar, .at-santoor, .at-jal-tarang, .at-shehnai):is(:lang(ta), :lang(ml)).p-yours .talk > .acts button { font-size: 13.5px; padding-inline: 6px }
+  .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar, .at-santoor, .at-jal-tarang, .at-shehnai).p-yours:is(:lang(ta), :lang(ml)) .line { min-height: 4.4em } /* the longest line there, so the drums keep their size */
+  .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar, .at-santoor, .at-jal-tarang, .at-shehnai):is(:lang(ta), :lang(ml), :lang(kn)) .reply { flex-wrap: nowrap } .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar, .at-santoor, .at-jal-tarang, .at-shehnai):is(:lang(ta), :lang(ml), :lang(kn)) .reply .mic { flex: 0 1 auto; min-width: 0; max-width: 50%; padding-inline: 10px; font-size: 15px; line-height: 1.2 } .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar, .at-santoor, .at-jal-tarang, .at-shehnai):is(:lang(ta), :lang(ml), :lang(kn)) .reply input { flex-basis: 90px; min-width: 0 }
+  .play:is(.at-tabla, .at-ektara, .at-bansuri, .at-sitar, .at-santoor, .at-jal-tarang, .at-shehnai) .reply:has(.refused, .other) { flex-wrap: wrap }
   /* Their buttons at the top take two full rows, so the guide stands a little lower. */
   .play:is(:lang(or), :lang(pa)) .tb-scene[data-strip=true] .tb-guide { transform: translateY(24px) }
 }

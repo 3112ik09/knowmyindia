@@ -18,7 +18,7 @@ export type Song = {
   /** One for each step of the dance, and one more for the finale. */
   steps: Step[];
   /** Its own drums, bells or strings. Only the full music has them: the soft music stays the same, because it is tested against the clap detector. */
-  own?: Partial<Record<"dha" | "tin" | "bell" | "string", Own>>;
+  own?: Partial<Record<"dha" | "tin" | "clap" | "bell" | "string", Own>>;
 };
 /** `full`: drums, claps, bells and a tune. `soft`: for when the microphone listens for claps. Nothing in it starts suddenly, so it cannot be taken for one. */
 export type Mood = "full" | "soft";
@@ -59,7 +59,7 @@ export const lastHits = (s: Song): Hit[] => dressed(s, [
 /** A clap of the visitor. With the microphone on they hear their own hands, and the music only warms up. */
 export const clapHits = (s: Song, mood: Mood, n: number): Hit[] => {
   const hz = s.base * 2 ** ([12, 16, 19, 24][n % 4] / 12);
-  return mood === "full" ? [{ voice: "clap", after: 0, loud: 0.8, people: 2 }, { voice: "string", after: 0, loud: 0.16, hz: hz * 2, long: 260 }] : [{ voice: "glow", after: 0, loud: 0.08, hz, long: 420 }];
+  return mood === "full" ? [{ voice: "clap", after: 0, loud: 0.8, people: 2, ...(s.own?.clap && { own: s.own.clap }) }, { voice: "string", after: 0, loud: 0.16, hz: hz * 2, long: 260 }] : [{ voice: "glow", after: 0, loud: 0.08, hz, long: 420 }];
 };
 /** Someone joins. */
 export const joinHits = (s: Song, mood: Mood): Hit[] => mood === "full"

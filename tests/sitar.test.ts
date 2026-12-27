@@ -4,9 +4,16 @@ import { hum, HUM_AFTER, pluck, SITAR, SITAR_HZ } from "@/lib/music/sitar";
 
 const RATE = 44100, NOTES = ["sa", "ga", "pa"] as const;
 function tone(s: Float32Array, hz: number, from: number, to: number) {
-  let a = 0, b = 0; const i0 = Math.round(from * RATE), i1 = Math.round(to * RATE);
-  for (let i = i0; i < i1; i++) { const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * (i - i0)) / (i1 - i0)), x = (2 * Math.PI * hz * i) / RATE; a += w * s[i] * Math.cos(x); b += w * s[i] * Math.sin(x); }
-  return Math.hypot(a, b) / (i1 - i0);
+  const cut = piece(s, from, to), c = 2 * Math.cos((2 * Math.PI * hz) / RATE); let a = 0, b = 0;
+  for (const v of cut) { const x = v + c * a - b; b = a; a = x; }
+  return Math.sqrt(a * a + b * b - c * a * b) / cut.length;
+}
+/** The piece between two moments, faded at both ends. It is cut out once and kept, and each sample then costs one multiplication (Goertzel), so this is quick. */
+const cuts = new WeakMap<Float32Array, Map<string, Float64Array>>();
+function piece(s: Float32Array, from: number, to: number) {
+  const kept = cuts.get(s) ?? new Map<string, Float64Array>(), key = `${from}-${to}`, i0 = Math.round(from * RATE), n = Math.round(to * RATE) - i0; cuts.set(s, kept);
+  if (!kept.has(key)) kept.set(key, Float64Array.from({ length: n }, (_, i) => s[i0 + i] * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n))));
+  return kept.get(key)!;
 }
 function pitch(s: Float32Array, about: number, from: number, to: number) {
   let best = 0, top = 0;

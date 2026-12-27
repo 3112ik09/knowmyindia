@@ -1,0 +1,27 @@
+/* the jal tarang */
+.jt-scene { position: absolute; inset: 0; overflow: hidden; background: #c56f4a; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+.jt-scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+/* A finger on a bowl plays. It does not move or enlarge the page. */
+.play .jt-touch { position: absolute; min-height: 0; padding: 0; border: 0; border-radius: 46% 46% 40% 40%; background: none; touch-action: none; -webkit-tap-highlight-color: transparent }
+.play .jt-touch:focus-visible { outline: 4px solid #ffc83d; outline-offset: -2px }
+.jt-plate { transform-box: fill-box; transform-origin: center }
+@media (max-width: 700px) {
+  .jt-scene:not([data-ready]) { visibility: hidden } /* the server draws a wide picture */
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jt-turn { animation: jt-turn 40s linear infinite }
+  .jt-joy { animation: jt-joy .42s ease-in-out infinite alternate }
+  .jt-jet { animation: jt-jet .9s ease-in-out infinite alternate; transform-origin: 0 -34px }
+  .jt-lamp { animation: jt-lamp 2.6s ease-in-out infinite alternate; transform-origin: 0 -60px }
+  .jt-float { animation: jt-float 1.6s ease-in-out infinite alternate } .jt-stick:last-of-type .jt-float { animation-delay: -.8s }
+  /* Nobody has touched it yet: the water trembles, and the bowls ask one after the other. */
+  .mg-touch ~ * .jt-water { animation: jt-ask 1.8s ease-in-out infinite } .mg-touch ~ * [data-water="3"] { animation-delay: .25s } .mg-touch ~ * [data-water="5"] { animation-delay: .5s }
+  .mg-touch ~ * .jt-plate { animation: jt-place 1.8s ease-in-out infinite } .mg-touch ~ * [data-plate=ga] { animation-delay: .25s } .mg-touch ~ * [data-plate=pa] { animation-delay: .5s }
+}
+@keyframes jt-turn { to { transform: rotate(1turn) } }
+@keyframes jt-joy { to { transform: translateY(-5px) } }
+@keyframes jt-jet { from { transform: scale(.94, .88) } to { transform: scale(1.04, 1.08) } }
+@keyframes jt-lamp { from { transform: rotate(-3deg) } to { transform: rotate(3deg) } }
+@keyframes jt-float { to { transform: translateY(-3px) } }
+@keyframes jt-ask { 0%, 36%, 100% { transform: none } 8%, 24% { transform: scale(1.05, .86) } 16% { transform: scale(.95, 1.1) } }
+@keyframes jt-place { 0%, 36%, 100% { transform: none } 14% { transform: scale(1.35) } }

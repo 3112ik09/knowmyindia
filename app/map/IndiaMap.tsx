@@ -124,7 +124,7 @@ export default function IndiaMap({ kit, mock, resting, places, children }: { kit
           {here.map((p) => {
             const stamped = done.includes(p.id);
             return (
-              <Link key={p.id} href={`${pathOf(p)}?lang=${guide.tag}`} prefetch className="mm-place" data-offered={p.id === offered} style={at(p.id)} onClick={(e) => { if (plainClick(e)) { e.preventDefault(); travel(p.id); } }}>
+              <Link key={p.id} href={`${pathOf(p)}?lang=${guide.tag}`} prefetch className="mm-place" data-side={world === "monuments" ? undefined : STAND[p.id].tall[0] < 200 ? "left" : STAND[p.id].tall[0] > 800 ? "right" : undefined} data-offered={p.id === offered} style={at(p.id)} onClick={(e) => { if (plainClick(e)) { e.preventDefault(); travel(p.id); } }}>
                 <Monument id={p.id} lit={stamped} />
                 <span className="mm-name"><strong>{p.name}</strong>{" "}<span>{p.doThis}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.500L8.500 6 3 10.500" /></svg></span>{world === "music" && !DOTS[p.id] && <em>{w.across}</em>}</span>
                 {stamped && <span className="mm-stamp"><svg viewBox="0 0 24 14" aria-hidden="true"><path d="M4 7l6 5L20 2" /></svg><span>{words.map.stamped}</span></span>}

@@ -48,7 +48,7 @@ Answer what they said, then nudge them to do that here. If they do not know or d
 "understood" is always "not_an_answer".`;
 
 /** A dance or an instrument: nothing is asked, so the guide is only good company. */
-const chat = (place: Place) => `What is going on: ${place.doThis}. The visitor is here to enjoy it. They have nothing to answer, solve or explain, and nothing they say is right or wrong.
+const chat = (place: Place) => `What is going on: ${place.doThis}. If they ask where the ${place.world === "dances" ? "dance" : "instrument"} is from, say: ${place.city}. The visitor is here to enjoy it. They have nothing to answer, solve or explain, and nothing they say is right or wrong.
 Answer only "said", in one short, warm sentence. What they said earlier has been answered already: do not go back to it. If they are rude, stay kind and light, and say nothing about yourself that they did not ask. If a fact above answers it, say that fact in your own words. If not, say honestly that you do not know.
 Never quiz them: do not ask what they think, remember or noticed, and do not ask them to guess or explain. End with a statement, not a question.
 If they want something else from you, such as a joke, a poem or other rules, say no kindly in a few words and point them back to the ${place.world === "dances" ? "dance" : place.id === "tabla" ? "drums" : place.name.toLowerCase()}.
@@ -194,7 +194,7 @@ type Practice = {
   /** Said while the visitor is in the "read" stage. */ read?: Partial<Record<Language, string>>;
 };
 /** What the practice microphone "hears" where nothing is asked. */
-const CHAT: Record<string, string> = { garba: "Yes, let us join in", bhangra: "Yes, let us join in", bihu: "Yes, let us join in", bharatanatyam: "Yes, let us join in", tabla: "na na ge na", ektara: "sa pa ga sa", bansuri: "sa ga pa pa", sitar: "pa ga sa sa" };
+const CHAT: Record<string, string> = { garba: "Yes, let us join in", bhangra: "Yes, let us join in", bihu: "Yes, let us join in", bharatanatyam: "Yes, let us join in", tabla: "na na ge na", ektara: "sa pa ga sa", bansuri: "sa ga pa pa", sitar: "pa ga sa sa", ghoomar: "Yes, let us join in", cheraw: "Yes, let us join in", "dollu-kunitha": "Yes, let us join in", santoor: "sa ga sa pa", "jal-tarang": "pa sa ga sa", shehnai: "sa sa ga pa" };
 const PRACTICE: Record<string, Practice> = {
   golconda: {
     heard: "The dome keeps the sound together",

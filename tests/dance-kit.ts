@@ -21,7 +21,7 @@ export function checkDance(dance: Dance, fieldFor: Field) {
   });
   test("its own sounds are finite, never above 1, not silent, and end without a click", () => {
     const hits = [0, 1, 2, 3].flatMap((step) => Array.from({ length: song.tune.length / song.pulses }, (_, n) => hitsFor(song, step, n, "full"))).flat(), own = [...hits, ...lastHits(song), ...clapHits(song, "full", 0), ...clapHits(song, "full", 3)].filter((h) => h.own);
-    expect(new Set(own.map((h) => h.voice))).toEqual(new Set(["dha", "tin", "string"]));
+    expect(new Set(own.map((h) => h.voice))).toEqual(new Set(Object.keys(song.own!)));
     for (const h of own) { const s = sound(h); let most = 0, sum = 0; for (const x of s) { most = Math.max(most, Math.abs(x)); sum += x; } expect(Number.isFinite(sum), h.voice).toBe(true); expect(most, h.voice).toBeGreaterThan(0.5); expect(most, h.voice).toBeLessThanOrEqual(1); expect(Math.abs(s[s.length - 1]), h.voice).toBeLessThan(0.02); }
   });
   test("with the microphone on, its soft music is never taken for a clap, and real claps over it are heard", () => {

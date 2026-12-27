@@ -15,7 +15,7 @@ export type Part = {
   volume: number;
 };
 export type Instrument = {
-  id: "tabla" | "ektara" | "bansuri" | "sitar";
+  id: "tabla" | "ektara" | "bansuri" | "sitar" | "santoor" | "jal-tarang" | "shehnai";
   parts: Record<string, Part>;
   /** Which part plays each note, when the instrument plays by itself. The one that is said first comes last. */
   notes: Record<string, string>;

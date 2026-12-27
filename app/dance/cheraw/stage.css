@@ -1,0 +1,12 @@
+.ch-stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #d3ecdf; overflow: hidden; user-select: none; -webkit-user-select: none }
+.ch-stage[data-game=true] { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+/* The server draws a wide picture. On a phone, wait for the real size instead of showing it cropped. */
+@media (max-width: 700px) { .ch-stage:not([data-ready]) { visibility: hidden } }
+@media (prefers-reduced-motion: no-preference) {
+  .ch-mist { animation: ch-mist 16s ease-in-out infinite alternate }
+  .ch-mist:nth-of-type(even) { animation-duration: 23s; animation-direction: alternate-reverse }
+  .ch-fall { animation: ch-fall 3s ease-in both }
+}
+@keyframes ch-mist { from { transform: translateX(-26px) } to { transform: translateX(26px) } }
+@keyframes ch-fall { from { transform: translate(var(--x), -20px) } 60% { opacity: 1 } to { transform: translate(calc(var(--x) + 26px), var(--y)) rotate(400deg); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .ch-fall { display: none } }

@@ -31,7 +31,7 @@ test("no explanation is copied from the tests, the places, the words or the prom
   expect(items.flatMap((i) => closeMatches(i.text, from).map((m) => `${i.id}: ${m.match} (${m.file})`))).toEqual([]);
   expect(closeMatches("well, the sun moves across the sky", from).length).toBeGreaterThan(0);
   expect(closeMatches("हर खंभा अपने ढंग से काँपता है", from).length).toBeGreaterThan(0);
-});
+}, 20000); // it reads every word of the app in 11 languages
 test("two full runs save every reply, and the marks add up", async () => {
   const f = await run();
   expect(f).toMatchObject({ state: "finished", fake: true, callsUsed: expected(items) }); expect(saved()).toEqual(JSON.parse(JSON.stringify(f)));

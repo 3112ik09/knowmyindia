@@ -68,7 +68,13 @@
     "go-bharatanatyam": "Shall we see Bharatanatyam in Tamil Nadu?",
     "go-ektara": "Shall we play the ektara?",
     "go-bansuri": "Shall we play the bansuri?",
-    "go-sitar": "Shall we play the sitar?"
+    "go-sitar": "Shall we play the sitar?",
+    "go-ghoomar": "Shall we dance ghoomar in Rajasthan?",
+    "go-cheraw": "Shall we dance cheraw in Mizoram?",
+    "go-dollu-kunitha": "Shall we see dollu kunitha in Karnataka?",
+    "go-santoor": "Shall we play the santoor?",
+    "go-jal-tarang": "Shall we play the jal tarang?",
+    "go-shehnai": "Shall we play the shehnai?"
   },
   "places": {
     "golconda": {
@@ -188,6 +194,57 @@
       "do": "Pluck the strings",
       "called": [
         "sitar"
+      ]
+    },
+    "ghoomar": {
+      "name": "Ghoomar",
+      "do": "Spin the skirts",
+      "called": [
+        "ghoomar",
+        "ghumar",
+        "rajasthan"
+      ]
+    },
+    "cheraw": {
+      "name": "Cheraw",
+      "do": "Clap the bamboo",
+      "called": [
+        "cheraw",
+        "bamboo dance",
+        "mizoram"
+      ]
+    },
+    "dollu-kunitha": {
+      "name": "Dollu Kunitha",
+      "do": "Wake the big drums",
+      "called": [
+        "dollu",
+        "dollu kunitha"
+      ]
+    },
+    "santoor": {
+      "name": "Santoor",
+      "do": "Tap the strings",
+      "called": [
+        "santoor",
+        "santur",
+        "kashmir"
+      ]
+    },
+    "jal-tarang": {
+      "name": "Jal Tarang",
+      "do": "Tap the water bowls",
+      "called": [
+        "jal tarang",
+        "jaltarang"
+      ]
+    },
+    "shehnai": {
+      "name": "Shehnai",
+      "do": "Play the wedding tune",
+      "called": [
+        "shehnai",
+        "shehnaai"
       ]
     }
   },
@@ -887,6 +944,201 @@
       "hum": "Thin strings lie underneath. They hum along when the top strings are played.",
       "strings": "Not every sitar has the same number of strings.",
       "player": "Ravi Shankar helped people around the world get to know the sitar."
+    }
+  },
+  "ghoomar": {
+    "ui": {
+      "title": "Skirts that open like flowers",
+      "where": "Ghoomar, Rajasthan",
+      "description": "Clap, and the wide skirts spin open.",
+      "begin": "Go to Rajasthan",
+      "micClap": "Clap for real",
+      "clap": "Clap!",
+      "stamp": "You made the skirts fly",
+      "invented": "{guide} and these dancers are invented. The drum was made for this game and is not a recording. The voices are AI. What you say is sent to Sarvam.",
+      "join": "Join in",
+      "justWatch": "Just watch",
+      "keepOn": "Keep clapping!"
+    },
+    "lines": {
+      "welcome": "Welcome to Rajasthan! This is ghoomar. Watch the wide skirts!",
+      "invite": "The drums are starting. Would you like to join in?",
+      "along": "Clap along! Your claps bring more dancers, and the skirts spin open.",
+      "watching": "No problem! Watch with me, and join in any time.",
+      "full": "Look at that! The whole courtyard is spinning!"
+    },
+    "facts": {
+      "name": "The name comes from ghoomna, a word for spinning around.",
+      "circle": "Dancers spin as they move in and out of a wide circle.",
+      "skirt": "The long skirt is called a ghaghra. It opens out when the dancer spins."
+    }
+  },
+  "cheraw": {
+    "ui": {
+      "title": "Dance between the bamboo",
+      "where": "Cheraw, Mizoram",
+      "description": "Clap, and dancers step between moving bamboo.",
+      "begin": "Go to Mizoram",
+      "micClap": "Clap for real",
+      "clap": "Clap!",
+      "stamp": "You kept the beat",
+      "invented": "{guide} and these dancers are invented. The drum was made for this game and is not a recording. The voices are AI. What you say is sent to Sarvam.",
+      "join": "Join in",
+      "justWatch": "Just watch",
+      "keepOn": "Keep clapping!"
+    },
+    "lines": {
+      "welcome": "Welcome to Mizoram! This is cheraw. The bamboo makes the beat!",
+      "invite": "The bamboo is starting to clap. Would you like to join in?",
+      "along": "Clap along! Your claps move the bamboo and bring more dancers.",
+      "watching": "No problem! Watch with me, and join in any time.",
+      "full": "Wow! So many feet, all in time with the bamboo!"
+    },
+    "facts": {
+      "poles": "People sit face to face and clap long bamboo poles together.",
+      "beat": "The sharp clap of the bamboo makes the beat.",
+      "many": "In 2010, more than 10,000 people danced it together in Aizawl."
+    }
+  },
+  "dollu-kunitha": {
+    "ui": {
+      "title": "Drums that dance",
+      "where": "Dollu Kunitha, Karnataka",
+      "description": "Clap, and big drums join the dance.",
+      "begin": "Go to Karnataka",
+      "micClap": "Clap for real",
+      "clap": "Clap!",
+      "stamp": "You woke the big drums",
+      "invented": "{guide} and these dancers are invented. The drum was made for this game and is not a recording. The voices are AI. What you say is sent to Sarvam.",
+      "join": "Join in",
+      "justWatch": "Just watch",
+      "keepOn": "Keep clapping!"
+    },
+    "lines": {
+      "welcome": "Welcome to Karnataka! This is dollu kunitha. The drummers dance with their drums!",
+      "invite": "The big drums are starting. Would you like to join in?",
+      "along": "Clap along! Your claps bring more drummers, and the drums swing higher.",
+      "watching": "No problem! Watch with me, and join in any time.",
+      "full": "Can you feel that? You woke all the big drums!"
+    },
+    "facts": {
+      "drum": "Dancers tie a big drum to the waist, then play and dance together.",
+      "heavy": "One drum can weigh as much as 10 kilograms.",
+      "women": "For a long time men danced it. Today women have their own groups too."
+    }
+  },
+  "santoor": {
+    "ui": {
+      "title": "Two hammers, many strings",
+      "where": "Santoor, Kashmir",
+      "description": "Tap the strings with two small hammers.",
+      "begin": "Sit down with the santoor",
+      "carry": "What next?",
+      "watch": "Listen to the strings...",
+      "turn": "Say it, or tap the strings.",
+      "repeat": "Hear it again",
+      "playing": "That was you!",
+      "stamp": "You played the santoor",
+      "invented": "{guide} is invented. The sounds were made for this app and are not recordings. The voices are AI. What you say is sent to Sarvam.",
+      "own": "Make a tune",
+      "playIt": "Play it",
+      "stopIt": "Stop",
+      "startAgain": "Start again",
+      "end": "Finish",
+      "making": "Tap the strings and make a tune.",
+      "sa": "Sa",
+      "ga": "Ga",
+      "pa": "Pa"
+    },
+    "lines": {
+      "touch": "This is the santoor. It has two little wooden hammers. Tap the strings!",
+      "origin": "Nobody plucks these strings. Two light hammers dance on them.",
+      "player": "Shivkumar Sharma was a famous santoor player. He helped bring it into classical music.",
+      "speak": "Notes have names! Say it with me: sa, ga, sa, pa.",
+      "yours": "Your turn! Tap the strings, or say sa, ga and pa.",
+      "spoke": "You played the santoor! Want to make your own tune?",
+      "tune": "What a tune! And you made it."
+    },
+    "facts": {
+      "hammers": "You tap the strings with two light wooden hammers.",
+      "strings": "Many santoors have about 100 strings.",
+      "player": "Shivkumar Sharma helped bring this folk instrument of Kashmir into classical music."
+    }
+  },
+  "jal-tarang": {
+    "ui": {
+      "title": "Bowls that sing",
+      "where": "Jal tarang, played across India",
+      "description": "Tap bowls of water, and they sing.",
+      "begin": "Sit down with the bowls",
+      "carry": "What next?",
+      "watch": "Listen to the bowls...",
+      "turn": "Say it, or tap the bowls.",
+      "repeat": "Hear it again",
+      "playing": "That was you!",
+      "stamp": "You played the jal tarang",
+      "invented": "{guide} is invented. The sounds were made for this app and are not recordings. The voices are AI. What you say is sent to Sarvam.",
+      "own": "Make a tune",
+      "playIt": "Play it",
+      "stopIt": "Stop",
+      "startAgain": "Start again",
+      "end": "Finish",
+      "making": "Tap the bowls and make a tune.",
+      "sa": "Sa",
+      "ga": "Ga",
+      "pa": "Pa"
+    },
+    "lines": {
+      "touch": "This is the jal tarang. It is only bowls and water! Tap a bowl!",
+      "origin": "More water makes a lower note. Less water makes a higher one.",
+      "player": "The name means waves in water. Look at the ripples!",
+      "speak": "Notes have names! Say it with me: pa, sa, ga, sa.",
+      "yours": "Your turn! Tap the bowls, or say sa, ga and pa.",
+      "spoke": "You played the jal tarang! Want to make your own tune?",
+      "tune": "What a tune! And you made it."
+    },
+    "facts": {
+      "water": "Tap a bowl with more water, and the note is lower.",
+      "name": "The name means waves in water.",
+      "tune": "The player tunes the bowls again before each performance."
+    }
+  },
+  "shehnai": {
+    "ui": {
+      "title": "The sound of a wedding",
+      "where": "Shehnai, played across India",
+      "description": "Cover the holes, and hear a wedding sound.",
+      "begin": "Pick up the shehnai",
+      "carry": "What next?",
+      "watch": "Listen to the shehnai...",
+      "turn": "Say it, or tap the holes.",
+      "repeat": "Hear it again",
+      "playing": "That was you!",
+      "stamp": "You played the shehnai",
+      "invented": "{guide} is invented. The sounds were made for this app and are not recordings. The voices are AI. What you say is sent to Sarvam.",
+      "own": "Make a tune",
+      "playIt": "Play it",
+      "stopIt": "Stop",
+      "startAgain": "Start again",
+      "end": "Finish",
+      "making": "Tap the holes and make a tune.",
+      "sa": "Sa",
+      "ga": "Ga",
+      "pa": "Pa"
+    },
+    "lines": {
+      "touch": "This is the shehnai. You may know it from weddings. Tap a hole!",
+      "origin": "A small reed sings at the top, and the wide bell sends the sound out.",
+      "player": "Bismillah Khan was a famous shehnai player. He played at the Red Fort in 1947.",
+      "speak": "Notes have names! Say it with me: sa, sa, ga, pa.",
+      "yours": "Your turn! Tap the holes, or say sa, ga and pa.",
+      "spoke": "You played the shehnai! Want to make your own tune?",
+      "tune": "What a tune! And you made it."
+    },
+    "facts": {
+      "wedding": "People play it at weddings, at temple festivals and in concerts.",
+      "reed": "You blow through a small reed. The bottom opens wide like a bell.",
+      "player": "Bismillah Khan played it at the Red Fort when India became independent in 1947."
     }
   }
 }

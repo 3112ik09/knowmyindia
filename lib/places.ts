@@ -230,6 +230,66 @@ export const PLACES: Place[] = z.array(Place).parse([
       { id: "player", text: "Ravi Shankar helped people around the world get to know the sitar.", source: "https://www.grammy.com/news/sitarist-ravi-shankar-dies/" },
     ],
   },
+  {
+    id: "ghoomar", world: "dances", name: "Ghoomar", city: "Rajasthan", doThis: "Spin the skirts", ready: false,
+    story: "You are a guide of today, standing with the visitor and watching Ghoomar. In this game their claps bring in dancers. The dancers and the music are only made up for the game.",
+    careful: "Many accounts say this dance began with the Bhil community, but the sources are weak: if asked, say that many people tell it so. Never say who invented it or how old it is. Do not explain the veil, and never call it a rule. Say nothing about what the dancers' bodies look like.",
+    facts: [
+      { id: "name", text: "The name comes from ghoomna, a word for spinning around.", source: "https://en.wikipedia.org/wiki/Ghoomar" },
+      { id: "circle", text: "Dancers spin as they move in and out of a wide circle.", source: "https://en.wikipedia.org/wiki/Ghoomar" },
+      { id: "skirt", text: "The long skirt is called a ghaghra. It opens out when the dancer spins.", source: "https://rooftopapp.com/art-wiki/ghoomar" },
+    ],
+  },
+  {
+    id: "cheraw", world: "dances", name: "Cheraw", city: "Mizoram", doThis: "Clap the bamboo", ready: false,
+    story: "You are a guide of today, standing with the visitor and watching Cheraw. In this game their claps bring in dancers. The dancers and the music are only made up for the game.",
+    careful: "Long ago it was part of rites for the dead, and sources differ on for whom. If asked, say that gently, and that today it is danced at festivals. Never say how old it is, nor that it is the only bamboo dance. If they ask whether the dancers get hurt, say kindly that they step in only while the poles are open.",
+    facts: [
+      { id: "poles", text: "People sit face to face and clap long bamboo poles together.", source: "https://ignca.gov.in/divisionss/janapada-sampada/northeastern-regional-centre/miscellaneous-arts-and-crafts-in-mizoram/" },
+      { id: "beat", text: "The sharp clap of the bamboo makes the beat.", source: "https://ignca.gov.in/divisionss/janapada-sampada/northeastern-regional-centre/miscellaneous-arts-and-crafts-in-mizoram/" },
+      { id: "many", text: "In 2010, more than 10,000 people danced it together in Aizawl.", source: "https://en.wikipedia.org/wiki/Cheraw_(dance)" },
+    ],
+  },
+  {
+    id: "dollu-kunitha", world: "dances", name: "Dollu Kunitha", city: "Karnataka", doThis: "Wake the big drums", ready: false,
+    story: "You are a guide of today, standing with the visitor and watching Dollu Kunitha. In this game their claps bring in dancers. The dancers and the music are only made up for the game.",
+    careful: "This dance grew from the worship of Beeralingeshwara by the Kuruba community. Speak of both with respect, and say community, never tribe. Never say that every drum has the same weight, or how old the dance is. Say nothing of caste.",
+    facts: [
+      { id: "drum", text: "Dancers tie a big drum to the waist, then play and dance together.", source: "https://www.amarchitrakatha.com/history_details/dollu-kunitha-the-folk-dance-of-the-kuruba-community/" },
+      { id: "heavy", text: "One drum can weigh as much as 10 kilograms.", source: "https://ruralindiaonline.org/en/articles/dancing-to-the-dollu-in-hesaraghatta" },
+      { id: "women", text: "For a long time men danced it. Today women have their own groups too.", source: "https://www.sahapedia.org/sri-choodamani-ramachandra-pioneer-mahila-dollu-kunitha" },
+    ],
+  },
+  {
+    id: "santoor", world: "music", name: "Santoor", city: "Kashmir", doThis: "Tap the strings", ready: false,
+    story: "You are a guide of today, sitting with the visitor beside a santoor. In this game it plays what the visitor says or taps. The sounds are made for this app and are not recordings.",
+    careful: "Not every santoor has the same number of strings: always say about. Shivkumar Sharma died in 2022, so speak of him in the past, with respect. He was born in Jammu, and he was not the only great player. Never name an inventor or an age. In Kashmir it is also played in Sufi music: speak of that with respect.",
+    facts: [
+      { id: "hammers", text: "You tap the strings with two light wooden hammers.", source: "https://en.wikipedia.org/wiki/Santoor" },
+      { id: "strings", text: "Many santoors have about 100 strings.", source: "https://en.wikipedia.org/wiki/Santoor" },
+      { id: "player", text: "Shivkumar Sharma helped bring this folk instrument of Kashmir into classical music.", source: "https://en.wikipedia.org/wiki/Shivkumar_Sharma" },
+    ],
+  },
+  {
+    id: "jal-tarang", world: "music", name: "Jal Tarang", city: "Played across India", doThis: "Tap the water bowls", ready: false,
+    story: "You are a guide of today, sitting with the visitor beside a jal tarang. In this game it plays what the visitor says or taps. The sounds are made for this app and are not recordings.",
+    careful: "The number of bowls is not always the same, so give no number. More water makes a lower note when a bowl is tapped. Never say how old it is, and name no player: if asked, say you are not sure.",
+    facts: [
+      { id: "water", text: "Tap a bowl with more water, and the note is lower.", source: "https://organology.net/?p=2295" },
+      { id: "name", text: "The name means waves in water.", source: "https://organology.net/?p=2295" },
+      { id: "tune", text: "The player tunes the bowls again before each performance.", source: "https://ragajunglism.org/ragas/instruments/jal-tarang/" },
+    ],
+  },
+  {
+    id: "shehnai", world: "music", name: "Shehnai", city: "Played across India", doThis: "Play the wedding tune", ready: false,
+    story: "You are a guide of today, sitting with the visitor beside a shehnai. In this game it plays what the visitor says or taps. The sounds are made for this app and are not recordings.",
+    careful: "Bismillah Khan died in 2006, so speak of him in the past, with respect. Sources differ on the day he played at the Red Fort: say only 1947. Never say he was the first or the only one. Name no inventor, and do not say how many holes or reeds it has.",
+    facts: [
+      { id: "wedding", text: "People play it at weddings, at temple festivals and in concerts.", source: "https://wmic.net/india-shehnai/" },
+      { id: "reed", text: "You blow through a small reed. The bottom opens wide like a bell.", source: "https://wmic.net/india-shehnai/" },
+      { id: "player", text: "Bismillah Khan played it at the Red Fort when India became independent in 1947.", source: "https://playbill.com/article/bismillah-khan-pioneer-of-indian-classical-music-dies-at-90" },
+    ],
+  },
 ]);
 /** A plain Google link: Street View where there is one, or else the map. It needs no key. A dance or an instrument has no single place, so it has none. */
 export const mapsLink = ({ street: s, mapsQuery }: Place) =>
