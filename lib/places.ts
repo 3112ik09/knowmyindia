@@ -165,7 +165,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     story: "You are a guide of today, sitting with the visitor at a pair of drums. In this game the drums play what the visitor says. The sounds are made for this app and are not recordings.",
     careful: "The tabla is a set of two drums. There are many stories about who made the first one, and nobody knows for sure: never name an inventor, a year or a city. Zakir Hussain died in 2024, so speak of him in the past, with respect. He won his awards together with other musicians.",
     facts: [
-      { id: "bols", text: "Players learn with spoken sounds called bols, which sound a bit like the drum.", source: tablaBols },
+      { id: "bols", text: "People learn the tabla with sounds that they speak. These spoken sounds are called bols.", source: tablaBols },
       { id: "spot", text: "The black spot on the skin is made of paste. It helps shape the sound.", source: "https://ragajunglism.org/ragas/instruments/tabla/" },
       { id: "player", text: "Zakir Hussain was a famous tabla player. He won three Grammy awards in 2024.", source: "https://grammy.com/artists/zakir-hussain/3379" },
     ],

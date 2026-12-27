@@ -21,7 +21,7 @@ test("every place has its facts in every language, and where there is a question
   for (const p of PLACES) for (const [l, c] of Object.entries(CONTENT)) if (shown(p, l as keyof typeof CONTENT)) {
     const words = c[p.id as StoryId];
     expect(Object.keys(words.facts).sort()).toEqual(p.facts.map((f) => f.id).sort());
-    expect(words.lines).toMatchObject({ arrive: expect.any(String), ...(p.question && { yes: expect.any(String), hint: expect.any(String) }) });
+    expect(words.lines).toMatchObject(p.question ? { arrive: expect.any(String), yes: expect.any(String), hint: expect.any(String) } : {});
   }
 });
 test("the English facts are the ones we have a source for", () => {

@@ -308,8 +308,8 @@ const TRY_FIRST: Record<Language, string> = {
 };
 type Later = ReturnType<typeof each<unknown>>;
 const later = (l: Language, id: string) => each((t) => t.practice[id as keyof typeof t.practice])[l as keyof Later];
-/** The newer places use their own written lines. */
-const written = (l: Language, id: string) => { const { yes, hint } = CONTENT[l]![id as StoryId].lines; return { yes, no: hint }; };
+/** The newer places use their own written lines. Only a place with a question has them. */
+const written = (l: Language, id: string) => { const { yes, hint } = CONTENT[l]![id as StoryId].lines as { yes: string; hint: string }; return { yes, no: hint }; };
 export const practiceWords = (place: Place) => PRACTICE[place.id]?.heard ?? CHAT[place.id] ?? "";
 /** Without a question, practice answers with the fact that shares the most longer words with what was said, or else with the first one. */
 function mockChat(place: Place, language: Language, text: string): Reply {
