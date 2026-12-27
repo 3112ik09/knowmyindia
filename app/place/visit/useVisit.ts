@@ -33,6 +33,7 @@ export type VisitOptions<P extends string, S extends StoryId> = {
   praise: LineId<S>;
   want: (p: P) => VoiceOptions["want"];
   onClap?: () => void;
+  onBeat?: () => void;
   onWhisper?: () => void;
   onShout?: () => void;
   /** Lets a place use the visitor's words itself, such as a time that was read out. Return true if it did. */
@@ -72,6 +73,7 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
     place: o.place, language, off,
     want: off && wanted === "talk" ? "nothing" : wanted,
     onClap: () => o.onClap?.(),
+    onBeat: () => o.onBeat?.(),
     onWhisper: () => o.onWhisper?.(),
     onShout: () => o.onShout?.(),
     onSpeechStart: () => { spokeIn.current = phaseNow.current; hush("more"); setNote(""); },
@@ -174,8 +176,8 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
     place: o.place, phase, phaseNow, line, note, status, solved, settling, offer, text, setText, voice: v,
     speaker: !status && !note && v.state === "speaking" && line ? line.who : null,
     off,
-    /** A clap or a whisper works now. The browser hears those itself. */
-    hears: wanted === "clap" || wanted === "whisper",
+    /** A clap, a beat or a whisper works now. The browser hears those itself. */
+    hears: wanted === "clap" || wanted === "beat" || wanted === "whisper",
     asksNow: phase === o.asks && !solved,
     /** Nobody is talking and the buttons take a press. */
     yourTurn: v.state === "quiet" && !thinking && !settling,
