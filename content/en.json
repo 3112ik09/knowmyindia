@@ -6,7 +6,8 @@
   },
   "start": {
     "choose": "Choose your guide",
-    "line": "Pick a guide. Travel India. Play with its monuments.",
+    "line": "Travel India. Talk, clap and play.",
+    "pick": "Pick a guide",
     "go": "Let's go!",
     "invented": "{guide} is an invented character. The voice is made by AI. What you say is sent to Sarvam."
   },
