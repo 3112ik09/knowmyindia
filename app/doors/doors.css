@@ -1,0 +1,42 @@
+/* The three doors. The top buttons and the guide's box are the map's own (.mm), so they stay where they are when the map comes. */
+.mm.dr { height: max(100dvh, 560px) }
+.dr-rays { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1 }
+.dr-house { position: relative; z-index: 1; flex: 1; min-height: 0; margin: 10px var(--edge) 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 4px solid var(--ink) }
+.dr-door { position: relative; overflow: hidden; color: var(--ink); -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+.dr-door + .dr-door { border-left: 4px solid var(--ink) }
+.dr-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible } .dr-wide { display: none }
+.dr-name { position: absolute; left: 50%; bottom: 16px; translate: -50% 0; width: max-content; max-width: calc(100% - 12px); padding: 5px 18px 6px; display: grid; text-align: center; line-height: 1.2; background: var(--salt); border: 3px solid var(--ink); border-radius: 9px; box-shadow: 0 4px 0 var(--ink); transition: background .12s }
+.dr-name strong { font-size: clamp(20px, 2vw, 30px); font-weight: 800; overflow-wrap: anywhere } .dr-name small { font-size: 14px; font-weight: 600 }
+.dr-door:is(:hover, :focus-visible, :active) .dr-name { background: var(--accent) }
+.dr-door:focus-visible { outline: none } .dr-door:focus-visible::after { content: ""; position: absolute; inset: 0; border: 5px solid var(--accent); box-shadow: inset 0 0 0 4px var(--ink) }
+/* the doors stand ajar, open a little more for a hand, and open all the way for the one who enters */
+.dr-leaf { transform: scaleX(.27) } .dr-tall .dr-leaf { transform: scaleX(.18) } .dr-door:is(:hover, :focus-visible) .dr-leaf { transform: scaleX(.1) } [data-open=monuments] [data-door=monuments] .dr-leaf, [data-open=dances] [data-door=dances] .dr-leaf, [data-open=music] [data-door=music] .dr-leaf { transform: scaleX(.02) }
+.dr-hum { opacity: .5 }
+.dr-into { position: absolute; inset: 0; z-index: 2; background: var(--ground); pointer-events: none }
+.mm.dr .mm-credit { margin-top: 4px }
+
+@media (max-width: 600px) and (max-aspect-ratio: 1/1) {
+  .mm.dr { height: max(100dvh, 600px) }
+  .dr-tall { display: none } .dr-wide { display: block }
+  .dr-house { grid-auto-flow: row; grid-auto-columns: auto; grid-auto-rows: 1fr; margin-top: 8px }
+  .dr-door + .dr-door { border-left: 0; border-top: 4px solid var(--ink) }
+  .dr-name { bottom: 4px; padding: 1px 16px 2px; box-shadow: none; display: flex; align-items: baseline; gap: 8px } .dr-name strong { font-size: 20px }
+}
+@media (min-width: 601px) and (max-aspect-ratio: 1/1) { .mm.mm.dr .mm-guide > svg { height: 106px } }
+@media (min-aspect-ratio: 1/1) {
+  .dr-house { position: absolute; margin: 0; left: 37vw; right: var(--edge); top: var(--edge); bottom: var(--edge); border: 0; border-left: 4px solid var(--ink) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dr-leaf { transition: transform .35s ease-out }
+  .dr[data-open] .dr-house { animation: dr-through .62s cubic-bezier(.55, 0, .75, .6) forwards } .dr[data-open] .dr-name { opacity: 0; transition: opacity .15s }
+  .dr[data-open] header { opacity: 0 }
+  .dr-into { animation: dr-into .62s ease-in both }
+  .dr-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: dr-sway 1.6s ease-in-out infinite alternate }
+  .dr-beat { transform-box: fill-box; transform-origin: 50% 100%; animation: dr-beat 1.2s ease-out infinite }
+  .dr-hum circle { animation: dr-hum 1.2s ease-out infinite both } .dr-hum circle:nth-child(2) { animation-delay: .1s } .dr-hum circle:nth-child(3) { animation-delay: .2s } .dr-hum circle:nth-child(4) { animation-delay: .3s } .dr-hum circle:nth-child(5) { animation-delay: .4s }
+}
+@keyframes dr-through { to { transform: scale(var(--far, 8)) } }
+@keyframes dr-into { from, 55% { opacity: 0 } 95%, to { opacity: 1 } }
+@keyframes dr-sway { from { transform: rotate(-4deg) } to { transform: rotate(4deg) } }
+@keyframes dr-beat { 0%, 30%, 100% { transform: none } 8% { transform: scale(1.02, .955) } }
+@keyframes dr-hum { 0%, 100% { opacity: .25 } 20% { opacity: 1 } 60% { opacity: .25 } }

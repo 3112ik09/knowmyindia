@@ -5,6 +5,7 @@ import { isLanguage } from "@/lib/languages";
 import { failure, problem, resting, tooMany } from "@/lib/limit";
 import { findPlace, shown } from "@/lib/places";
 import { isMock, isOff, listen } from "@/lib/sarvam";
+import { WORLDS } from "@/lib/worlds";
 
 /** 30 seconds of our own WAV files (16 kHz, 16 bits, one channel). Sarvam refuses anything longer, so we do not send it. */
 const LONGEST_WAV = 44 + 30 * 32_000;
@@ -22,8 +23,9 @@ export async function POST(req: Request) {
   if (place && language && !shown(place, language)) return problem("I could not use that recording.", 400);
   // Practice mode cannot hear. The map has no mic then, because a made-up answer would send the visitor somewhere they did not ask for.
   if (isMock()) return Response.json({ text: place ? practiceWords(place) : "", language: "en-IN", mock: true });
-  const names = language ? CONTENT[language]!.places : undefined;
-  const expect = !place ? Object.values(names ?? {}).map((p) => p.name) : names ? [names[place.id as keyof typeof names].name, GUIDES[language!]!.name] : [place.name];
+  const names = language ? CONTENT[language]!.places : undefined, worlds = language && CONTENT[language]!.worlds;
+  // At the doors and on the map they may also name a world, or a dance or instrument that is still to come.
+  const expect = !place ? [...Object.values(names ?? {}).map((p) => p.name), ...(worlds ? [...WORLDS.map((w) => worlds[w]), ...Object.values(worlds.soon)] : [])] : names ? [names[place.id as keyof typeof names].name, GUIDES[language!]!.name] : [place.name];
   if (place?.sounds) expect.push(...place.sounds);
   try {
     return Response.json(await listen(audio, expect, language));

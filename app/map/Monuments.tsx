@@ -1,5 +1,6 @@
 // The drawings, each 240 by 200 with its feet at y 192. `lit` is for a finished place only.
 import type { ReactNode } from "react";
+import { PERFORMERS } from "./Performers";
 
 const INK = "#34102f", SALT = "#fff3dc", LAMP = "#ffc83d", PEACH = "#ffd9a0", STONE = "#f2b28a", SHADE = "#d98560";
 const arch = (x: number, y: number, w: number, h: number) => `M${x - w / 2} ${y}v${-h * 0.55}q0 ${-h * 0.27} ${w / 2} ${-h * 0.45}q${w / 2} ${h * 0.18} ${w / 2} ${h * 0.45}v${h * 0.55}z`;
@@ -153,12 +154,12 @@ function TajMahal({ lit }: { lit: boolean }) {
   );
 }
 
-const ART: Record<string, (p: { lit: boolean }) => ReactNode> = { "hawa-mahal": HawaMahal, daulatabad: Daulatabad, golconda: Golconda, "gol-gumbaz": GolGumbaz, konark: Konark, hampi: Hampi, "taj-mahal": TajMahal };
+const ART: Record<string, (p: { lit: boolean }) => ReactNode> = { "hawa-mahal": HawaMahal, daulatabad: Daulatabad, golconda: Golconda, "gol-gumbaz": GolGumbaz, konark: Konark, hampi: Hampi, "taj-mahal": TajMahal, ...PERFORMERS };
+/** Only the drawing, for a picture that has its own <svg>. */
+export function Art({ id, lit }: { id: string; lit: boolean }) {
+  const Drawn = ART[id];
+  return <g stroke={INK} strokeWidth="4.5" strokeLinejoin="round" strokeLinecap="round">{Drawn && <Drawn lit={lit} />}</g>;
+}
 export default function Monument({ id, lit }: { id: string; lit: boolean }) {
-  const Art = ART[id];
-  return (
-    <svg className="mm-art" viewBox="-4 -4 248 202" aria-hidden="true" focusable="false">
-      <g stroke={INK} strokeWidth="4.5" strokeLinejoin="round" strokeLinecap="round">{Art && <Art lit={lit} />}</g>
-    </svg>
-  );
+  return <svg className="mm-art" viewBox="-4 -4 248 202" aria-hidden="true" focusable="false"><Art id={id} lit={lit} /></svg>;
 }
