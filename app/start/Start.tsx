@@ -12,7 +12,8 @@ import "./start.css";
 export type Card = { language: Language; tag: string; own: string; name: string; theme: string; title: string; start: { choose: string; line: string; go: string; invented: string }; hello: LineOf };
 /** The bow, in milliseconds after the tap. They speak at the end. */
 const BOW: [number, Pose][] = [[350, "palms"], [800, "bow"], [1450, "palms"]], SPEAK = 1950;
-/** Before anyone is chosen, one guide at a time waves, and the line under the name is in their language. */
+/** Before anyone is chosen, one guide at a time waves, and the line under the name is in their language.
+ *  The first guide, who speaks the browser's language, has two turns, so that there is time to read. */
 const EACH = 4000;
 /** The finished places, in the order they stand. On a phone the odd ones stand behind. */
 const SKY = <div className="st-sky" aria-hidden="true">{["daulatabad", "hawa-mahal", "gol-gumbaz", "hampi", "golconda", "konark"].map((id) => <span key={id}><Monument id={id} lit={false} /></span>)}</div>;
@@ -20,7 +21,7 @@ const SKY = <div className="st-sky" aria-hidden="true">{["daulatabad", "hawa-mah
 export default function Start({ cards, ready, first, place }: { cards: Card[]; ready: Language | null; /** The tag of the browser's language. */ first: string; /** From a shared link: go there, not to the map. */ place?: string }) {
   const [chosen, setChosen] = useState(cards.find((c) => c.language === ready) ?? null);
   const [beat, setBeat] = useState(0);
-  const now = cards[(cards.findIndex((c) => c.tag === first) + beat) % cards.length];
+  const now = cards[(cards.findIndex((c) => c.tag === first) + Math.max(0, beat - 1)) % cards.length];
   const [turn, setTurn] = useState(0);
   const [pose, setPose] = useState<Pose>("rest");
   const [settling, setSettling] = useState(false); // the start button appears under the finger, so a double tap must not press it
@@ -73,7 +74,7 @@ export default function Start({ cards, ready, first, place }: { cards: Card[]; r
       <div className="st-cards" role="group" aria-label={chosen ? chosen.start.choose : cards.map((c) => c.start.choose).join(". ")}>
         {cards.map((c) => (
           <button key={c.tag} lang={c.tag} data-theme={c.theme} aria-pressed={c === chosen} aria-label={`${c.own}, ${c.name}`} onClick={() => choose(c)}>
-            <svg viewBox="-46 -128 92 134" aria-hidden="true"><path d="M-40 6V-78Q-40-124 0-124Q40-124 40-78V6z" fill="var(--ground)" stroke="#34102f" strokeWidth="3" /><Figure who={c.theme} pose={!chosen && c === now ? "wave" : "rest"} /></svg>
+            <svg viewBox="-46 -128 92 134" aria-hidden="true"><path d="M-40 6V-78Q-40-124 0-124Q40-124 40-78V6z" fill="var(--ground)" stroke="#34102f" strokeWidth="3" /><Figure key={!chosen && c === now ? beat : "rest"} who={c.theme} pose={!chosen && c === now ? "wave" : "rest"} /></svg>
             <span>{c.own}</span>
           </button>
         ))}

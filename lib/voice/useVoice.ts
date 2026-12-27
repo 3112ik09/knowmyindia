@@ -8,6 +8,11 @@ import { whyNot, type Why } from "./why";
 
 export type { Mic };
 const OUT: { el: HTMLAudioElement | null; unlocked: boolean; muted: boolean } = { el: null, unlocked: false, muted: false };
+/** "Sound off" also lasts through a refresh, in this tab. A private window may refuse to keep it, and then it lasts until the refresh. */
+const KEPT = "kmi-sound-off";
+let read = false;
+const wasMuted = () => { try { return sessionStorage.getItem(KEPT) === "1"; } catch { return false; } };
+const keepMuted = (m: boolean) => { try { if (m) sessionStorage.setItem(KEPT, "1"); else sessionStorage.removeItem(KEPT); } catch { /* it still works on this page */ } };
 export type VoiceState = "quiet" | "speaking" | "hearing" | "thinking"; // speaking = the guide; hearing = the visitor is talking; thinking = turning speech into text
 export type VoiceOptions = {
   /** A place's id, or "map". */
@@ -86,12 +91,14 @@ export function useVoice(o: VoiceOptions) {
       finishSpeech: () => ear.finish(),
       /** Forgets what the visitor is saying or has just said. The mic stays on. */
       cancel: () => { sending?.abort(); sending = null; ear.forget(); setVisitor(null); },
-      setMuted: (m: boolean) => { OUT.muted = m; player.setMuted(m); setMutedState(m); },
+      setMuted: (m: boolean) => { read = true; OUT.muted = m; keepMuted(m); player.setMuted(m); setMutedState(m); },
       leave: () => { sending?.abort(); sending = null; player.stop(); setVisitor(null); ear.release(false); },
       hidden: () => { if (document.hidden) ear.release(); },
     };
   });
 
+  // Read once, after the first draw matches the server's page, and before any page can say a line.
+  useLayoutEffect(() => { if (!read) { read = true; if (wasMuted()) voice.setMuted(true); } }, [voice]);
   useEffect(() => {
     document.addEventListener("visibilitychange", voice.hidden);
     window.addEventListener("pagehide", voice.leave);

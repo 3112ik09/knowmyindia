@@ -311,7 +311,10 @@ export default function Scene({ who, phase, talking, label, sunLabel, hour, ends
     el.dataset.ready = "yes";
     const watch = new ResizeObserver(measure);
     watch.observe(el);
-    return () => watch.disconnect();
+    // A phone would start to scroll and take the finger away from the sun: Chrome does not follow touch-action on a shape inside an SVG.
+    const hold = (e: TouchEvent) => { if ((e.target as Element).closest(".kk-sun") && e.cancelable) e.preventDefault(); };
+    el.addEventListener("touchstart", hold, { passive: false });
+    return () => { watch.disconnect(); el.removeEventListener("touchstart", hold); };
   }, []);
   // A drag that belongs to an earlier moment must not drop the sun in this one.
   useEffect(() => () => { drag.current = null; }, [phase]);

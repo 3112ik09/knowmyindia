@@ -70,9 +70,17 @@ export default function IndiaMap({ kit, mock, resting, places, children }: { kit
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { document.documentElement.lang = guide.tag; }, [guide.tag]);
 
-  // On a small phone the map is taller than the screen, so bring the suggested place into view.
+  // On a small phone the map is taller than the screen. It opens at the top, with the title and the buttons. A later suggestion
+  // that is out of sight, or under the guide's words, comes into view, and the page moves no more than it needs to.
+  const opened = useRef(false);
   useEffect(() => {
-    if (offered && document.documentElement.scrollHeight > innerHeight + 4) document.querySelector(".mm-place[data-offered=true]")?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (!offered) return;
+    if (!opened.current) { opened.current = true; return; }
+    const place = document.querySelector(".mm-place[data-offered=true]")?.getBoundingClientRect(), words = document.querySelector(".mm-guide")?.getBoundingClientRect();
+    if (!place || !words) return;
+    const beside = words.right <= place.left || words.left >= place.right, floor = (beside ? innerHeight : Math.min(innerHeight, words.top)) - 8;
+    const by = place.top < 8 ? place.top - 8 : place.bottom > floor ? place.bottom - floor : 0;
+    if (by) window.scrollBy({ top: by, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [offered]);
 
   useEffect(() => { if (off && v.mic === "on") v.closeMic(); }, [off, v.mic]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -30,6 +30,8 @@
 .play[data-asks=true] .words { grid-column: 1 } .play[data-asks=true] .reply { grid-column: 2; order: 1 } .play[data-asks=true] .acts { grid-column: 1 / -1; order: 2 } .play .note { order: 3 }
 .play .end { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px 32px; align-items: center }
 .play .end ul { margin: 0; padding: 0; list-style: none; font-size: 17px } .play .end li + li { margin-top: 6px }
+/* room for a finger that takes no room on the page */
+.play .end li a { display: inline-block; padding: 12px 10px; margin: -12px -10px; white-space: nowrap }
 .play .real { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; margin-top: 10px; padding: 4px 16px; border: 2.5px solid var(--ink); border-radius: 8px; background: var(--accent); color: var(--ink); font-weight: 700; text-decoration: none }
 .play .real svg { width: .75em; height: .75em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
 .play .stamp { margin: 0; width: 132px; height: 132px; display: grid; place-content: center; text-align: center; border: 6px double var(--deep); border-radius: 50%; color: var(--deep); font-weight: 700; font-size: 20px; line-height: 1.2; transform: rotate(-9deg) }
