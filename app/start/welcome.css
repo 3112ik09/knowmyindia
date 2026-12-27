@@ -1,0 +1,87 @@
+/* The welcome. Everything is measured from the picture itself, so it is one poster at every size. Only transform and opacity move. */
+.wl { position: absolute; inset: 0 0 auto; height: 100dvh; padding: var(--edge); overflow: clip; z-index: 2; container-type: size; background: var(--ground); --rise: 6s }
+.wl-picture { position: absolute; inset: 0; isolation: isolate; --m: min(1cqw, .53cqh); --shore: 25cqh }
+.wl > header { position: relative; z-index: 2; pointer-events: none; padding: clamp(10px, 4.5cqh, 52px) 14px 0; display: grid; justify-items: center; gap: clamp(4px, 1.4cqh, 14px); text-align: center }
+.wl h1 { font-size: clamp(34px, min(12.4cqw, 13cqh), 104px); line-height: 1; text-shadow: .045em .05em 0 var(--ink) }
+.wl-words { margin: 0; display: grid; align-items: center; justify-items: center; text-align: center }
+.wl-words > span { grid-area: 1 / 1; opacity: 0; text-wrap: balance } .wl-words > span[data-now=true] { opacity: 1 }
+.wl-words > span:is(:lang(te), :lang(kn)) { line-height: 1.5 }
+.wl header .wl-words { font-size: clamp(17px, min(5.2cqw, 3.6cqh), 30px); font-weight: 700; line-height: 1.35 } .wl header .wl-words > span:lang(ta) { font-size: .86em }
+
+.wl-pick { position: absolute; z-index: 3; left: 50%; bottom: calc(var(--edge) + 5cqh); translate: -50% 0; width: min(100cqw - 2 * var(--edge) - 28px, 430px); color: #fff; text-decoration: none; border-radius: 12px; -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+.wl-face { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; min-height: 66px; padding: 6px 18px; background: var(--go); border: 4px solid var(--ink); border-radius: 12px; box-shadow: 0 6px 0 var(--ink); font-size: 26px; font-weight: 800; line-height: 1.2 }
+.wl-face .wl-words > span:lang(ta) { font-size: .68em; line-height: 1.3 }
+.wl-face svg { width: 26px; height: 26px; fill: var(--salt); stroke: var(--ink); stroke-width: 2.600; stroke-linejoin: round }
+.wl-pick:active .wl-face { transform: translateY(4px) } .wl-pick:focus-visible { outline: 4px solid var(--salt); outline-offset: 5px }
+
+.wl-sky, .wl-night, .wl-dim { position: absolute; inset: 0; pointer-events: none }
+.wl-night { background: #4b1a43; opacity: 0 } .wl-dim { background: var(--ink); opacity: 0; z-index: 9 }
+.wl-sky { --sun: calc(var(--wide) * var(--m)); --up: calc(var(--shore) + var(--high) * var(--m)); --wide: 70; --high: 33 }
+.wl-rays { position: absolute; left: 50%; bottom: calc(var(--up) + var(--sun) / 2); width: 300cqmax; height: 300cqmax; translate: -50% 50%; fill: var(--ray) }
+.wl-sun { position: absolute; left: 50%; bottom: var(--up); width: var(--sun); height: var(--sun); margin-left: calc(var(--sun) / -2) }
+.wl-hills { position: absolute; left: 0; width: 100%; bottom: calc(var(--shore) - 2px); height: calc(var(--hill, 60) * var(--m)); fill: #6b1d3f; stroke: var(--ink); stroke-width: 4; pointer-events: none } .wl-hills path { vector-effect: non-scaling-stroke }
+
+.wl-m { position: absolute; left: var(--x); bottom: calc(var(--shore) + var(--y) * var(--m)); width: calc(var(--s) * var(--m)); translate: -50% 0; min-height: 0; padding: 0; border: 0; border-radius: 10px; background: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+.wl-m .mm-art { display: block; width: 100%; height: auto; overflow: visible } .wl-over { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
+.wl-front { position: absolute; z-index: 6; left: var(--x); bottom: calc(var(--shore) + var(--y) * var(--m)); width: calc(var(--s) * var(--m)); aspect-ratio: 248 / 202; translate: -50% 0; pointer-events: none }
+.wl-m:focus-visible { outline: 4px solid var(--salt); outline-offset: 2px; z-index: 8 }
+.wl-daulatabad { --x: 23%; --y: 27; --s: 40 } .wl-gol-gumbaz { --x: 50%; --y: 29; --s: 47 } .wl-golconda { --x: 77%; --y: 27; --s: 40 }
+.wl-hawa-mahal { --x: 23%; --y: -1; --s: 38 } .wl-hampi { --x: 50.5%; --y: -1; --s: 30 } .wl-konark { --x: 77%; --y: -1; --s: 38 }
+.wl-wind g, .wl-glow { opacity: .9 }
+
+.wl-water { position: absolute; inset: auto 0 0; height: var(--shore); overflow: clip; background: #12656c; border-top: 5px solid var(--ink); pointer-events: none } .wl-waves { position: absolute; left: -72px; top: 6px; width: calc(100% + 144px); height: 100% }
+.wl-shine { position: absolute; left: 50%; top: 6px; width: calc(64 * var(--m)); height: 52%; margin-left: calc(-32 * var(--m)) }
+.wl-boat { position: absolute; left: 5%; bottom: calc(var(--shore) - 16 * var(--m)); width: calc(17 * var(--m)); z-index: 7; pointer-events: none } .wl-boat svg { display: block; width: 100%; overflow: visible }
+
+@media (min-aspect-ratio: 1/1) {
+  .wl-picture { --m: min(.62cqw, 1cqh); --shore: 20cqh } .wl-sky { --wide: 44; --high: 10.5 } .wl-hills { --hill: 26 }
+  .wl-daulatabad { --x: 29.500%; --y: 9; --s: 35 } .wl-gol-gumbaz { --x: 50%; --y: 8; --s: 35 } .wl-golconda { --x: 72%; --y: 9; --s: 35 }
+  .wl-hawa-mahal { --x: 14%; --y: -1; --s: 39 } .wl-hampi { --x: 60.500%; --y: -1; --s: 27 } .wl-konark { --x: 87%; --y: -1; --s: 38 }
+  .wl-boat { width: calc(14 * var(--m)); bottom: calc(var(--shore) - 12.5 * var(--m)) } .wl-shine { height: 42% }
+}
+/* a phone held sideways */
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) { .wl-picture { --shore: 28cqh } .wl-sky { --wide: 38; --high: 8 } .wl-gol-gumbaz { --s: 31 } .wl-shine { display: none } .wl-pick { width: min(60cqw, 300px); bottom: calc(var(--edge) + 10px) } .wl-face { min-height: 48px; padding-block: 0; border-width: 3px; box-shadow: 0 4px 0 var(--ink); font-size: 21px } }
+
+/* A surprise ends as it began, so taking it away shows nothing. With reduced motion it only appears. */
+@media (prefers-reduced-motion: no-preference) {
+  .wl-words > span { transition: opacity .45s } .wl-words > span[data-now=true] { transition-delay: .4s }
+  .wl-night { animation: wl-fade var(--rise) ease-out both } .wl-dim { animation: wl-dim var(--rise) ease-out both }
+  .wl-sun { animation: wl-rise var(--rise) cubic-bezier(.2, .6, .3, 1) both }
+  .wl-face { animation: wl-bob 2.4s ease-in-out infinite } .wl-face svg { animation: wl-point 1.2s ease-in-out infinite }
+  .wl-pick:is(:hover, :focus-visible, :active) .wl-face, .wl-pick:is(:hover, :focus-visible, :active) svg { animation-play-state: paused }
+  .wl-pick:active .wl-face { animation: none }
+  .wl-boat { animation: wl-drift 46s ease-in-out infinite alternate } .wl-boat > div { animation: wl-rock 3.6s ease-in-out infinite alternate; transform-origin: 50% 90% }
+  .wl-shine { animation: wl-shine var(--rise) ease-in both }
+  .wl-waves { animation: wl-flow 14s linear infinite }
+  .wl-wind g { transform-box: fill-box } .wl-wind > g { animation: wl-blow 5s ease-in-out infinite both } .wl-wind > g + g { animation-delay: 2.4s }
+  .wl-flame { transform-origin: 0 0; animation: wl-flicker .7s ease-in-out infinite alternate } .wl-glow { animation: wl-glow 2.2s ease-in-out infinite alternate }
+  .wl-surprise * { transform-box: view-box }
+  .wl-open { transform-box: fill-box !important; transform-origin: center; animation: wl-open 2.6s ease-in-out both } .wl-gust { animation: wl-gust 1.3s .5s ease-out 2 both } .wl-late { animation-delay: .8s }
+  .wl-clap { animation: wl-pop 1s ease-out both } .wl-flare { transform-origin: 0 0; animation: wl-flare 2.1s .6s ease-out both }
+  .wl-round { transform-origin: 0 0; animation: wl-round 2.6s ease-in-out both } .wl-hour { transform-origin: 0 0; animation: wl-hour 2.7s ease-in-out both }
+  .wl-bat { animation: wl-bat 2.3s ease-in both } .wl-bat-1 { --to: -110px, -150px } .wl-bat-2 { --to: 30px, -190px; animation-delay: .2s } .wl-bat-3 { --to: 130px, -130px; animation-delay: .4s } .wl-flap { animation: wl-flap .16s ease-in-out infinite alternate }
+  .wl-ring { animation: wl-pop 1.3s ease-out both }
+  /* nothing moves where nobody looks */
+  .wl[data-on=false] * { animation-play-state: paused !important }
+}
+@media (prefers-reduced-motion: reduce) { .wl-bat-1 { transform: translate(-80px, -70px) } .wl-bat-2 { transform: translate(10px, -120px) } .wl-bat-3 { transform: translate(90px, -60px) } }
+@keyframes wl-fade { from { opacity: 1 } to { opacity: 0 } }
+@keyframes wl-dim { from { opacity: .42 } to { opacity: 0 } }
+@keyframes wl-rise { from { transform: translateY(78%) } }
+@keyframes wl-shine { from, 35% { opacity: 0 } }
+@keyframes wl-bob { 50% { transform: translateY(-4px) } }
+@keyframes wl-point { 50% { transform: translateY(4px) } }
+@keyframes wl-drift { to { transform: translateX(52cqw) } }
+@keyframes wl-rock { from { transform: rotate(-3deg) } to { transform: rotate(3deg) translateY(2px) } }
+@keyframes wl-flow { to { transform: translateX(72px) } }
+@keyframes wl-blow { 0% { transform: translateX(-26px); opacity: 0 } 25%, 60% { opacity: 1 } 90%, 100% { transform: translateX(30px); opacity: 0 } }
+@keyframes wl-flicker { from { transform: scale(.92, 1) rotate(-3deg) } to { transform: scale(1.04, 1.14) rotate(3deg) } }
+@keyframes wl-glow { from { opacity: .35 } to { opacity: .95 } }
+@keyframes wl-open { 0%, 100% { transform: scaleX(0); opacity: 0 } 16%, 84% { transform: none; opacity: 1 } }
+@keyframes wl-gust { from { transform: translateX(-40px); opacity: 0 } 40% { opacity: 1 } to { transform: translateX(50px); opacity: 0 } }
+@keyframes wl-pop { 0%, 100% { opacity: 0 } 15% { opacity: 1; transform: translateY(-5px) } 60% { opacity: 1; transform: none } }
+@keyframes wl-flare { 0%, 100% { transform: scale(0) } 20% { transform: scale(1.3) } 35%, 80% { transform: scale(1) } }
+@keyframes wl-round { from { transform: rotate(-80deg); opacity: 0 } 8%, 92% { opacity: 1 } to { transform: rotate(440deg); opacity: 0 } }
+@keyframes wl-hour { from { transform: rotate(78deg); opacity: 0 } 12%, 88% { opacity: 1 } to { transform: rotate(-78deg); opacity: 0 } }
+@keyframes wl-bat { 0% { transform: scale(.4); opacity: 0 } 15% { opacity: 1 } 90% { opacity: 1 } 100% { transform: translate(var(--to)) scale(1.15); opacity: 0 } }
+@keyframes wl-flap { from { transform: scaleY(1.1) } to { transform: scaleY(.65) } }

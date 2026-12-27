@@ -34,6 +34,16 @@ test("a link can only lead to our own places", async () => {
   for (const x of ["atlantis", "", "//evil.example", "../talk", "Konark", ["konark"], undefined, "constructor"]) expect(placeInLink(x)).toBeUndefined();
   expect((await visit({ lang: "hi", place: "//evil.example" })).props).toMatchObject({ place: undefined, ready: "hi-IN" });
 });
+test("only the plain address opens with the welcome, and it shows the six finished places", async () => {
+  const names = (await visit({})).props.welcome as Record<string, string>;
+  expect(Object.keys(names).sort()).toEqual(["daulatabad", "gol-gumbaz", "golconda", "hampi", "hawa-mahal", "konark"]);
+  for (const name of Object.values(names)) expect(name).toBeTruthy();
+  expect((await visit({ guides: "" })).props.welcome).toBeDefined(); // the guides after the button: Back still leads to the welcome
+  for (const l of openLanguages()) expect((await visit({ lang: GUIDES[l]!.tag })).props.welcome).toBeUndefined();
+  for (const p of PLACES.filter((p) => p.ready)) expect((await visit({ place: p.id })).props.welcome).toBeUndefined();
+  // a language or a place that we do not have is an ordinary visit
+  for (const search of [{ lang: "fr" }, { place: "atlantis" }] as Address[]) expect((await visit(search)).props.welcome).toBeDefined();
+});
 test("the preview picture is there, in the right size, and small enough for every app", () => {
   expect(existsSync("public/preview.png")).toBe(true);
   const png = readFileSync("public/preview.png");
