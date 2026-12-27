@@ -9,6 +9,7 @@ import type { Language } from "@/lib/languages";
 import { readStamps } from "@/lib/stamps";
 import type { SignedLine } from "@/lib/story";
 import { useVoice } from "@/lib/voice/useVoice";
+import { whyNot, type Why } from "@/lib/voice/why";
 import Figure from "../guide/Figure";
 import { STAND } from "./stands";
 import Monument from "./Monuments";
@@ -21,7 +22,8 @@ const TRAVEL_MS = 600;
 const watchStamps = (changed: () => void) => { window.addEventListener("storage", changed); return () => window.removeEventListener("storage", changed); };
 const stampList = () => readStamps().join(" ");
 
-export default function IndiaMap({ kit, mock, places, children }: { kit: Kit; mock: boolean; places: MapPlace[]; children: ReactNode }) {
+/** `resting`: the page was opened with live calls switched off, so there is no mic. Every place still opens with a tap. */
+export default function IndiaMap({ kit, mock, resting, places, children }: { kit: Kit; mock: boolean; resting: boolean; places: MapPlace[]; children: ReactNode }) {
   const { guide, words, lines, language } = kit, t = words.common;
   const router = useRouter();
   const done = useSyncExternalStore(watchStamps, stampList, () => "").split(" ");
@@ -34,17 +36,20 @@ export default function IndiaMap({ kit, mock, places, children }: { kit: Kit; mo
   const [thinking, setThinking] = useState(false);
   const [offer, setOffer] = useState<Language | null>(null);
   const [settling, setSettling] = useState(false); // a double tap on "somewhere else" must not skip a place
+  const [off, setOff] = useState(resting);
   const settle = useRef(0);
   const timer = useRef(0), asking = useRef<AbortController | null>(null), offeredNow = useRef<string | null>(null);
 
+  const sorry = (why: "silent" | Why) => { if (why === "off") setOff(true); setNote(why === "silent" ? t.noHear : why === "failed" ? t.broken : t.resting); };
+
   const v = useVoice({
-    place: "map", language, want: going ? "nothing" : "talk",
+    place: "map", language, off, want: going || off ? "nothing" : "talk",
     onClap() {},
     onSpeechStart: () => { asking.current?.abort(); setThinking(false); setNote(""); },
     onSpeech: (said) => void answer(said),
     onSpeechFailed: (why) => {
       if (why === "silent" && unanswered.current) return void answer(""); // it was only a noise, so ask again
-      unanswered.current = ""; setNote(why === "silent" ? t.noHear : t.broken);
+      unanswered.current = ""; sorry(why);
     },
   });
   const say = (id: string) => { setNote(""); setLine(lines[id]); void v.say(lines[id]); };
@@ -70,6 +75,7 @@ export default function IndiaMap({ kit, mock, places, children }: { kit: Kit; mo
     if (offered && document.documentElement.scrollHeight > innerHeight + 4) document.querySelector(".mm-place[data-offered=true]")?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [offered]);
 
+  useEffect(() => { if (off && v.mic === "on") v.closeMic(); }, [off, v.mic]); // eslint-disable-line react-hooks/exhaustive-deps
   // A note covers the suggestion, so it goes away again, as it does at a place.
   useEffect(() => { if (!note) return; const x = setTimeout(() => setNote(""), 4500); return () => clearTimeout(x); }, [note]);
 
@@ -91,12 +97,13 @@ export default function IndiaMap({ kit, mock, places, children }: { kit: Kit; mo
     const mine = (asking.current = new AbortController()), slow = setTimeout(() => mine.abort("slow"), 14_000);
     const all = (unanswered.current = `${unanswered.current} ${said}`.trim().slice(-400));
     setHeard(all); setThinking(true); setOffer(null);
+    let why: Why = "failed";
     try {
       const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, signal: mine.signal, body: JSON.stringify({ map: true, text: all, language, offered: offeredNow.current }) });
+      if (!r.ok) { why = await whyNot(r); throw new Error(why); }
       const a: { do: "visit" | "next" | "unclear"; place: string | null; speaks?: Language } = await r.json();
       if (asking.current !== mine) return;
       unanswered.current = "";
-      if (!r.ok) throw new Error();
       setThinking(false);
       if (a.speaks && kit.offers[a.speaks]) setOffer(a.speaks);
       if (a.do === "visit" && a.place) travel(a.place, all);
@@ -104,7 +111,7 @@ export default function IndiaMap({ kit, mock, places, children }: { kit: Kit; mo
       else say("unclear");
     } catch {
       if (asking.current !== mine || (mine.signal.aborted && mine.signal.reason !== "slow")) return;
-      unanswered.current = ""; setThinking(false); setNote(t.broken);
+      unanswered.current = ""; setThinking(false); sorry(why);
     } finally { clearTimeout(slow); }
   }
 
@@ -142,18 +149,18 @@ export default function IndiaMap({ kit, mock, places, children }: { kit: Kit; mo
         <svg viewBox="-34 -122 82 124" aria-hidden="true"><Figure who={guide.theme} pose={offered ? "show" : "rest"} talking={talking} /></svg>
         <div>
           <p className="mm-words" aria-live="polite">{v.state === "hearing" ? t.hearing : thinking || (going && heard) ? `“${heard}”` : v.state === "thinking" ? t.thinking : note || line?.text}</p>
-          {v.mic === "refused" && <p className="mm-refused">{words.map.micNo}</p>}
+          {!off && v.mic === "refused" && <p className="mm-refused">{words.map.micNo}</p>}
           <div className="mm-acts" data-settling={settling} onKeyDown={(e) => { if (e.repeat && e.key === "Enter") e.preventDefault(); }}>
             {offered && <><button className="go" onClick={() => travel(offered)}>{words.map.yes}</button><button onClick={() => { quiet(); next(); }}>{words.map.no}</button></>}
             {v.state === "hearing" ? <button className="mic on" onClick={v.finishSpeech}>{t.stopSpeak}</button>
               : v.mic === "on" ? <button className="mic on" aria-pressed="true" onClick={v.closeMic}>{t.micOn}</button>
-              : mock || v.mic === "refused" ? null
+              : mock || off || v.mic === "refused" ? null
               : <button className="mic" disabled={v.mic === "asking"} onClick={() => { v.unlock(); v.stop(); void v.openMic(); }}>{t.speak}</button>}
             {offer && <Link className="other" lang={kit.offers[offer]!.tag} href={`/?lang=${kit.offers[offer]!.tag}`}>{kit.offers[offer]!.ask}</Link>}
           </div>
         </div>
       </section>
-      <p className="mm-credit">{mock && <strong>{t.practice} </strong>}{words.map.credit}</p>
+      <p className="mm-credit">{off ? <strong>{t.resting} </strong> : mock && <strong>{t.practice} </strong>}{words.map.credit}</p>
     </main>
   );
 }

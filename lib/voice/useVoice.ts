@@ -4,6 +4,7 @@ import type { Language } from "../languages";
 import type { SignedLine } from "../story";
 import { Ear, type Mic } from "./ear";
 import { Player } from "./player";
+import { whyNot, type Why } from "./why";
 
 export type { Mic };
 const OUT: { el: HTMLAudioElement | null; unlocked: boolean; muted: boolean } = { el: null, unlocked: false, muted: false };
@@ -13,6 +14,8 @@ export type VoiceOptions = {
   place: string;
   /** The visitor's language, when it is fixed. Without it, Sarvam finds out the language. */
   language?: Language;
+  /** Live calls are off. Claps and whispers still work, because they are heard here in the browser. Speech is not sent. */
+  off?: boolean;
   /** What to listen for when the mic is on. Speech that has already started is always finished. */
   want: "clap" | "whisper" | "talk" | "nothing";
   onClap: () => void;
@@ -24,7 +27,7 @@ export type VoiceOptions = {
   /** The visitor started talking; the guide has already been stopped. One onSpeech or onSpeechFailed follows, unless cancel() is called. */
   onSpeechStart: () => void;
   onSpeech: (text: string, language: string | null) => void;
-  onSpeechFailed: (why: "silent" | "error") => void;
+  onSpeechFailed: (why: "silent" | Why) => void;
 };
 
 export function useVoice(o: VoiceOptions) {
@@ -44,18 +47,18 @@ export function useVoice(o: VoiceOptions) {
     let sending: AbortController | null = null;
 
     async function send(wav: Blob) {
+      if (now.current.off) { setVisitor(null); now.current.onSpeechFailed("off"); return; }
       const mine = (sending = new AbortController());
       setVisitor("thinking");
       const slow = setTimeout(() => mine.abort(), 15_000);
-      let text = "", language: string | null = null, why: "silent" | "error" = "silent";
+      let text = "", language: string | null = null, why: "silent" | Why = "silent";
       try {
         const form = new FormData();
         form.append("audio", wav); form.append("place", now.current.place); if (now.current.language) form.append("language", now.current.language);
         const r = await fetch("/api/listen", { method: "POST", body: form, signal: mine.signal });
-        if (!r.ok) throw new Error(`listen ${r.status}`);
-        const d = await r.json();
-        text = String(d.text ?? "").trim(); language = d.language ?? null;
-      } catch { why = "error"; }
+        if (!r.ok) why = await whyNot(r);
+        else { const d = await r.json(); text = String(d.text ?? "").trim(); language = d.language ?? null; }
+      } catch { why = "failed"; }
       clearTimeout(slow);
       if (sending !== mine) return; // the page was closed, or the visitor went on talking
       sending = null; setVisitor(null);

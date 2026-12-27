@@ -57,6 +57,10 @@ export default function Frame({ visit, kit, words, begin, who, doing, hold, scen
     if (phase !== "waiting" && document.activeElement === document.body) page.current?.querySelector<HTMLElement>(".talk .acts :is(button, a)")?.focus({ preventScroll: true });
   }, [phase, visit.solved]);
   useEffect(() => { document.documentElement.lang = guide.tag; }, [guide.tag]);
+  const mic = v.state === "hearing" ? <button type="button" className="mic on" onClick={v.finishSpeech}>{t("stopSpeak")}</button>
+    : v.mic === "on" ? <button type="button" className="mic on" aria-pressed="true" onClick={v.closeMic}>{t("micOn")}</button>
+    : v.mic === "refused" ? null
+    : <button type="button" className={visit.asksNow ? "mic go" : "mic"} disabled={v.mic === "asking"} onClick={() => { v.unlock(); v.openMic(); }}>{visit.asksNow ? t("speak") : words.mic ?? t("mic")}</button>;
   return (
     <div ref={page} className={`play at-${visit.place} p-${phase}`} data-phase={phase} data-asks={visit.asksNow} data-solved={visit.solved} data-settling={visit.settling} data-theme={guide.theme} lang={guide.tag}>
       <div className="stage">
@@ -88,18 +92,21 @@ export default function Frame({ visit, kit, words, begin, who, doing, hold, scen
           <>
             <div className="words"><p className="who">{doing ? "\u00a0" : who}</p><p className="line" aria-live="polite">{said}</p></div>
             <div className="acts">{actions}</div>
-            {(!doing || hold) && (
+            {(!doing || hold) && (visit.off ? (
+              // Only a mic that can still help, for a clap or a whisper, and a kind word about the rest.
+              <div className="reply" inert={!!doing} style={doing ? { visibility: "hidden" } : undefined}>
+                {visit.hears && mic}
+                <p className="refused" role="status">{t("resting")}</p>
+              </div>
+            ) : (
               <form className="reply" inert={!!doing} style={doing ? { visibility: "hidden" } : undefined} onSubmit={(e) => { e.preventDefault(); v.unlock(); visit.ask(visit.text); }}>
-                {v.state === "hearing" ? <button type="button" className="mic on" onClick={v.finishSpeech}>{t("stopSpeak")}</button>
-                  : v.mic === "on" ? <button type="button" className="mic on" aria-pressed="true" onClick={v.closeMic}>{t("micOn")}</button>
-                  : v.mic === "refused" ? null
-                  : <button type="button" className={visit.asksNow ? "mic go" : "mic"} disabled={v.mic === "asking"} onClick={() => { v.unlock(); v.openMic(); }}>{visit.asksNow ? t("speak") : words.mic ?? t("mic")}</button>}
+                {mic}
                 <input name="words" aria-label={t("type")} placeholder={t("type")} value={visit.text} maxLength={400} autoComplete="off" onChange={(e) => visit.setText(e.target.value)} onFocus={visit.typing} />
                 <button disabled={!visit.text.trim()}>{t("send")}</button>
                 {visit.offer && <Link className="other" lang={kit.offers[visit.offer]!.tag} href={`/?lang=${kit.offers[visit.offer]!.tag}&place=${visit.place}`}>{kit.offers[visit.offer]!.ask}</Link>}
                 {v.mic === "refused" && <p className="refused">{t("micNo")}</p>}
               </form>
-            )}
+            ))}
           </>
         )}
         <p className="note">{words.invented}{mock ? ` ${t("practice")}` : ""}</p>

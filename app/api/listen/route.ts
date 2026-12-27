@@ -2,18 +2,22 @@ import { CONTENT, isOpen } from "@/lib/content";
 import { GUIDES } from "@/lib/guides";
 import { practiceWords } from "@/lib/guide";
 import { isLanguage } from "@/lib/languages";
-import { problem, tooMany } from "@/lib/limit";
+import { failure, problem, resting, tooMany } from "@/lib/limit";
 import { findPlace, shown } from "@/lib/places";
-import { isMock, listen } from "@/lib/sarvam";
+import { isMock, isOff, listen } from "@/lib/sarvam";
 
+/** 30 seconds of our own WAV files (16 kHz, 16 bits, one channel). Sarvam refuses anything longer, so we do not send it. */
+const LONGEST_WAV = 44 + 30 * 32_000;
 /** `place` is a place's id, or "map". `language` is the visitor's. Without it, Sarvam finds it out. */
 export async function POST(req: Request) {
-  if (tooMany(req, "listen")) return problem("Please wait a minute, then try again.", 429);
+  if (isOff()) return resting();
+  if (tooMany(req, "listen")) return problem("Please wait a minute, then try again.", 429, "busy");
   if (Number(req.headers.get("content-length") ?? 0) > 3_000_000) return problem("That recording is too long.", 413);
   const form = await req.formData().catch(() => null);
   const audio = form?.get("audio"), language = form?.get("language") ?? undefined, id = String(form?.get("place"));
   const place = findPlace(id);
   if (!(audio instanceof Blob) || !(place || id === "map") || audio.size < 500 || audio.size > 3_000_000) return problem("I could not use that recording.", 400);
+  if (audio.type === "audio/wav" && audio.size > LONGEST_WAV) return problem("That recording is too long.", 413);
   if (language !== undefined && !(isLanguage(language) && isOpen(language))) return problem("No guide speaks that language.", 400);
   if (place && language && !shown(place, language)) return problem("I could not use that recording.", 400);
   // Practice mode cannot hear. The map has no mic then, because a made-up answer would send the visitor somewhere they did not ask for.
@@ -22,5 +26,5 @@ export async function POST(req: Request) {
   const expect = !place ? Object.values(names ?? {}).map((p) => p.name) : names ? [names[place.id as keyof typeof names].name, GUIDES[language!]!.name] : [place.name];
   try {
     return Response.json(await listen(audio, expect, language));
-  } catch (e) { console.error(e); return problem("I could not hear that. You can type instead.", 502); }
+  } catch (e) { return failure(e, "I could not hear that. You can type instead."); }
 }
