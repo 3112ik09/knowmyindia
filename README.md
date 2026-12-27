@@ -18,7 +18,7 @@ You never only read. You clap, whisper, dance and play, and India answers.
 | [<img src="docs/video/poster-day2.jpg" width="240" alt="The three painted doors"><br>Day 2 update](docs/video/know-my-india-day2.mp4), 56 seconds | The three doors, the monuments, the languages, Garba and the Tabla |
 | [<img src="docs/video/poster.jpg" width="240" alt="Golconda in Hindi"><br>First video](docs/video/know-my-india.mp4), 55 seconds | The monuments, with the older first screen |
 
-**Not on the live site yet:** the three doors, Garba, the Tabla and the Taj Mahal. Some of the videos show parts of them. To try them, [run the app yourself](#run-it).
+**Not on the live site yet:** the Taj Mahal. Some of the videos show parts of it. To try it, [run the app yourself](#run-it).
 
 ![The welcome page: the sun rises behind six monuments, with one button, Pick a guide](docs/screens/welcome-desktop.png)
 
@@ -70,9 +70,21 @@ There is no question here. You just join in.
 | Place | What you do |
 |---|---|
 | Garba, Gujarat | Clap along, and more people join the circle |
+| Bhangra, Punjab | Dance in the field |
+| Bihu, Assam | Open the flowers |
+| Bharatanatyam, Tamil Nadu | Clap for the dancer |
+| Ghoomar, Rajasthan | Spin the skirts |
+| Cheraw, Mizoram | Clap the bamboo |
+| Dollu Kunitha, Karnataka | Wake the big drums |
 | Tabla, played across India | Tap the drums, say "na na ge na", then make your own tune |
+| Ektara, West Bengal | Pluck the one string |
+| Bansuri, played across India | Cover the holes |
+| Sitar, played across India | Pluck the strings |
+| Santoor, Kashmir | Tap the strings |
+| Jal Tarang, played across India | Tap the water bowls |
+| Shehnai, played across India | Play the wedding tune |
 
-Both work in all 11 languages, and are not open on the live site yet.
+All of them work in all 11 languages.
 
 Every place works with every guide. Everything also works by tapping, with no microphone and no sound.
 
@@ -84,7 +96,7 @@ Every place works with every guide. Everything also works by tapping, with no mi
 
 Open [localhost:3000](http://localhost:3000). Add a language to the address to skip the welcome and have that guide ready, as in `/?lang=ta`, and a place to open it at once, as in `/?lang=ta&place=konark`. The Share button after a stamp makes a picture with such a link.
 
-It starts in practice mode, with prewritten replies and no Sarvam calls. The guides' saved lines still play. Places that are not finished, such as Garba and the Tabla, are open here too. To use the real thing, make a file called `.env.local` with this line, and start it with `npm run dev:live`. Git ignores the file.
+It starts in practice mode, with prewritten replies and no Sarvam calls. The guides' saved lines still play. Places that are not finished, such as the Taj Mahal, are open here too. To use the real thing, make a file called `.env.local` with this line, and start it with `npm run dev:live`. Git ignores the file.
 
     SARVAM_API_KEY=your key
 

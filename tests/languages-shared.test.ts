@@ -3,6 +3,9 @@ import { plainMap } from "@/lib/map-talk";
 import { readTurn } from "@/lib/stories/daulatabad";
 import { readHour } from "@/lib/stories/konark";
 import { readWindow } from "@/lib/stories/hawa-mahal";
+import { CONTENT } from "@/lib/content";
+import type { Language } from "@/lib/languages";
+import { PLACES } from "@/lib/places";
 
 test("a refusal is not a choice, even when the 'not' comes late", () => {
   for (const w of ["বাঁ দিকে যেতে চাই না", "বাঁ দিকে যাওয়া যাবে না"]) expect(readTurn(w), w).toBeNull();
@@ -31,4 +34,9 @@ test("Gujarati: a quarter to nine, three in the afternoon, and Modhera", () => {
 });
 test("Punjabi: the straight hand is the right one", () => {
   expect(readTurn("ਸਿੱਧੇ ਹੱਥ")).toBe("right"); expect(readTurn("ਉਲਟੇ ਹੱਥ ਚੱਲੀਏ")).toBe("left"); expect(readTurn("ਸਿੱਧੇ ਚੱਲੋ")).toBeNull();
+});
+test("on the map, the name of every open place is understood in every language", () => {
+  for (const l of Object.keys(CONTENT) as Language[]) for (const p of PLACES.filter((p) => p.ready)) {
+    expect(plainMap((CONTENT[l]!.places as Record<string, { name: string }>)[p.id].name, l, "golconda"), `${l} ${p.id}`).toEqual({ do: "visit", place: p.id });
+  }
 });

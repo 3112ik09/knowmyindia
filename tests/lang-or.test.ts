@@ -64,7 +64,8 @@ const answers: Record<string, { right: string[]; wrong: string[] }> = {
   "hawa-mahal": { right: ["ପବନ ଆସିବ, କିନ୍ତୁ କେହି ଆମକୁ ଦେଖିପାରିବେନି", "ଥଣ୍ଡା ହାୱା ଆଉ ପରଦା"], wrong: ["ପବନ ପାଇଁ", "ଯେମିତି କେହି ନ ଦେଖିବେ", "ହାୱା ମହଲ ଦେଖିବାକୁ ସୁନ୍ଦର", "ଧୂଳି କମ୍ ଆସେ"] },
   hampi: { right: ["ପ୍ରତ୍ୟେକ ଖମ୍ବ ଅଲଗା ଥରୁଛି", "କିଏ ମୋଟା କିଏ ପତଳା", "କମ୍ପନ ଅଲଗା"], wrong: ["ଭିତରେ ଘଣ୍ଟି ଅଛି", "ଆଉ ଥରେ କୁହ", "ଭିତରଟା ଫମ୍ପା"] },
 };
-for (const p of PLACES.filter((p) => p.ready)) test(`practice at ${p.id}: right and wrong`, () => {
+// Dances and instruments ask no question.
+for (const p of PLACES.filter((p) => p.ready && p.world === "monuments")) test(`practice at ${p.id}: right and wrong`, () => {
   for (const w of answers[p.id].right) for (const x of both(w)) expect(mockReply(p, "od-IN", x, "after").understood, w).toBe("yes");
   for (const w of answers[p.id].wrong) for (const x of both(w)) expect(mockReply(p, "od-IN", x, "after").understood, w).toBe("no");
   const says = (["after", "read", "before"] as const).flatMap((s) => ["ପଥର", ...answers[p.id].right].map((w) => mockReply(p, "od-IN", w, s).say));

@@ -151,7 +151,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "garba", world: "dances", name: "Garba", city: "Gujarat", doThis: "Clap in the circle", ready: false,
+    id: "garba", world: "dances", name: "Garba", city: "Gujarat", doThis: "Clap in the circle", ready: true,
     story: "You are a guide of today, standing with the visitor beside a garba circle at night. In this game their claps bring in new dancers. The dancers and the clapping are only made up for the game.",
     careful: "Garba is also worship during the festival of Navaratri, so speak of it and of the lamp with respect. Many people dance it, so never say everyone does. The lamp stands in a clay pot; it is not a goddess.",
     facts: [
@@ -161,7 +161,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "tabla", world: "music", name: "Tabla", city: "Played across India", doThis: "Say the drum sounds", ready: false,
+    id: "tabla", world: "music", name: "Tabla", city: "Played across India", doThis: "Say the drum sounds", ready: true,
     story: "You are a guide of today, sitting with the visitor at a pair of drums. In this game the drums play what the visitor says. The sounds are made for this app and are not recordings.",
     careful: "The tabla is a set of two drums: the big one makes the deep sounds and the small one the high sounds, so together they can do more. There are many stories about who made the first one, and nobody knows for sure: never name an inventor, a year or a city. Zakir Hussain died in 2024, so speak of him in the past, with respect. He won his awards together with other musicians.",
     facts: [
@@ -171,7 +171,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "bhangra", world: "dances", name: "Bhangra", city: "Punjab", doThis: "Dance in the field", ready: false,
+    id: "bhangra", world: "dances", name: "Bhangra", city: "Punjab", doThis: "Dance in the field", ready: true,
     story: "You are a guide of today, standing with the visitor beside a wheat field. In this game their claps bring in new dancers. The dancers and the music are only made up for the game.",
     careful: "Punjab lies in both India and Pakistan, and bhangra belongs to people on both sides. Many people dance it, so never say everyone does.",
     facts: [
@@ -181,7 +181,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "bihu", world: "dances", name: "Bihu", city: "Assam", doThis: "Open the flowers", ready: false,
+    id: "bihu", world: "dances", name: "Bihu", city: "Assam", doThis: "Open the flowers", ready: true,
     story: "You are a guide of today, standing with the visitor in a green field in spring. In this game their claps open flowers and bring in dancers. The dancers and the music are only made up for the game.",
     careful: "Bihu is also the name of the festivals. Speak of it with respect: it is loved by many communities in Assam, so never say everyone dances it.",
     facts: [
@@ -191,7 +191,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "bharatanatyam", world: "dances", name: "Bharatanatyam", city: "Tamil Nadu", doThis: "Clap for the dancer", ready: false,
+    id: "bharatanatyam", world: "dances", name: "Bharatanatyam", city: "Tamil Nadu", doThis: "Clap for the dancer", ready: true,
     story: "You are a guide of today, sitting with the visitor in front of a stage. In this game their claps light lamps while a dancer dances. The dancer and the music are only made up for the game.",
     careful: "Never say how old this dance is, because sources differ. If they ask about its past, say that it has a long and difficult history, and that this game only shows the dance. Say nothing about what the dancer's body looks like.",
     facts: [
@@ -201,7 +201,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "ektara", world: "music", name: "Ektara", city: "West Bengal", doThis: "Pluck the one string", ready: false,
+    id: "ektara", world: "music", name: "Ektara", city: "West Bengal", doThis: "Pluck the one string", ready: true,
     story: "You are a guide of today, sitting with the visitor beside an ektara. In this game the string plays what the visitor says or plucks. The sounds are made for this app and are not recordings.",
     careful: "Bauls are real people with a faith and a way of life of their own, in India and Bangladesh. Speak of them with respect, and never as a costume or a joke.",
     facts: [
@@ -211,7 +211,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "bansuri", world: "music", name: "Bansuri", city: "Played across India", doThis: "Cover the holes", ready: false,
+    id: "bansuri", world: "music", name: "Bansuri", city: "Played across India", doThis: "Cover the holes", ready: true,
     story: "You are a guide of today, sitting with the visitor beside a bansuri. In this game the flute plays what the visitor says or taps. The sounds are made for this app and are not recordings.",
     careful: "Krishna is often shown with a flute. If they ask, say so with respect. Never say who made the first flute. A bansuri has six or seven holes. Hariprasad Chaurasia is a real person: say only the fact above about him.",
     facts: [
@@ -221,7 +221,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "sitar", world: "music", name: "Sitar", city: "Played across India", doThis: "Pluck the strings", ready: false,
+    id: "sitar", world: "music", name: "Sitar", city: "Played across India", doThis: "Pluck the strings", ready: true,
     story: "You are a guide of today, sitting with the visitor beside a sitar. In this game the strings play what the visitor says or plucks. The sounds are made for this app and are not recordings.",
     careful: "There are different stories about who made the first sitar: never name an inventor or a year. Ravi Shankar died in 2012, so speak of him in the past, with respect.",
     facts: [
@@ -231,7 +231,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "ghoomar", world: "dances", name: "Ghoomar", city: "Rajasthan", doThis: "Spin the skirts", ready: false,
+    id: "ghoomar", world: "dances", name: "Ghoomar", city: "Rajasthan", doThis: "Spin the skirts", ready: true,
     story: "You are a guide of today, standing with the visitor and watching Ghoomar. In this game their claps bring in dancers. The dancers and the music are only made up for the game.",
     careful: "Many accounts say this dance began with the Bhil community, but the sources are weak: if asked, say that many people tell it so. Never say who invented it or how old it is. Do not explain the veil, and never call it a rule. Say nothing about what the dancers' bodies look like.",
     facts: [
@@ -241,7 +241,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "cheraw", world: "dances", name: "Cheraw", city: "Mizoram", doThis: "Clap the bamboo", ready: false,
+    id: "cheraw", world: "dances", name: "Cheraw", city: "Mizoram", doThis: "Clap the bamboo", ready: true,
     story: "You are a guide of today, standing with the visitor and watching Cheraw. In this game their claps bring in dancers. The dancers and the music are only made up for the game.",
     careful: "Long ago it was part of rites for the dead, and sources differ on for whom. If asked, say that gently, and that today it is danced at festivals. Never say how old it is, nor that it is the only bamboo dance. If they ask whether the dancers get hurt, say kindly that they step in only while the poles are open.",
     facts: [
@@ -251,7 +251,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "dollu-kunitha", world: "dances", name: "Dollu Kunitha", city: "Karnataka", doThis: "Wake the big drums", ready: false,
+    id: "dollu-kunitha", world: "dances", name: "Dollu Kunitha", city: "Karnataka", doThis: "Wake the big drums", ready: true,
     story: "You are a guide of today, standing with the visitor and watching Dollu Kunitha. In this game their claps bring in dancers. The dancers and the music are only made up for the game.",
     careful: "This dance grew from the worship of Beeralingeshwara by the Kuruba community. Speak of both with respect, and say community, never tribe. Never say that every drum has the same weight, or how old the dance is. Say nothing of caste.",
     facts: [
@@ -261,7 +261,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "santoor", world: "music", name: "Santoor", city: "Kashmir", doThis: "Tap the strings", ready: false,
+    id: "santoor", world: "music", name: "Santoor", city: "Kashmir", doThis: "Tap the strings", ready: true,
     story: "You are a guide of today, sitting with the visitor beside a santoor. In this game it plays what the visitor says or taps. The sounds are made for this app and are not recordings.",
     careful: "Not every santoor has the same number of strings: always say about. Shivkumar Sharma died in 2022, so speak of him in the past, with respect. He was born in Jammu, and he was not the only great player. Never name an inventor or an age. In Kashmir it is also played in Sufi music: speak of that with respect.",
     facts: [
@@ -271,7 +271,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "jal-tarang", world: "music", name: "Jal Tarang", city: "Played across India", doThis: "Tap the water bowls", ready: false,
+    id: "jal-tarang", world: "music", name: "Jal Tarang", city: "Played across India", doThis: "Tap the water bowls", ready: true,
     story: "You are a guide of today, sitting with the visitor beside a jal tarang. In this game it plays what the visitor says or taps. The sounds are made for this app and are not recordings.",
     careful: "The number of bowls is not always the same, so give no number. More water makes a lower note when a bowl is tapped. Never say how old it is, and name no player: if asked, say you are not sure.",
     facts: [
@@ -281,7 +281,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "shehnai", world: "music", name: "Shehnai", city: "Played across India", doThis: "Play the wedding tune", ready: false,
+    id: "shehnai", world: "music", name: "Shehnai", city: "Played across India", doThis: "Play the wedding tune", ready: true,
     story: "You are a guide of today, sitting with the visitor beside a shehnai. In this game it plays what the visitor says or taps. The sounds are made for this app and are not recordings.",
     careful: "Bismillah Khan died in 2006, so speak of him in the past, with respect. Sources differ on the day he played at the Red Fort: say only 1947. Never say he was the first or the only one. Name no inventor, and do not say how many holes or reeds it has.",
     facts: [
