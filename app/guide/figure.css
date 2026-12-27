@@ -15,10 +15,15 @@
 @media (prefers-reduced-motion: no-preference) {
   .gd-shoulder, .gd-elbow, .gd-hand, .gd-top, .gd-head { transition: transform .4s ease-in-out }
   .gd-talking .gd-mouth { animation: gd-speak .28s ease-in-out infinite alternate } .gd-talking .gd-head { animation: gd-nod 1.1s ease-in-out infinite alternate }
+  .gd-wave .gd-right .gd-shoulder { animation: gd-wave-shoulder 2.4s .5s ease-in-out } .gd-wave .gd-right .gd-elbow { animation: gd-wave-elbow 2.4s .5s ease-in-out } .gd-wave .gd-head { animation: gd-wave-head 2.4s .5s ease-in-out }
   .gd-clap .gd-shoulder { animation: gd-clap-shoulder .26s ease-in 3 } .gd-clap .gd-elbow { animation: gd-clap-elbow .26s ease-in 3 } .gd-clap .gd-hand { transform: rotate(-60deg) }
 }
 @media (prefers-reduced-motion: reduce) { .gd-clap { --shoulder: 17deg; --elbow: -121deg; --hand: -76deg } }
 @keyframes gd-speak { from { transform: scaleY(.35) } to { transform: scaleY(1) } }
 @keyframes gd-nod { from { transform: rotate(-3deg) } to { transform: rotate(3deg) } }
+/* A wave starts and ends at rest, so with reduced motion there is none. */
+@keyframes gd-wave-shoulder { 0%, 100% { transform: rotate(12deg) } 18%, 82% { transform: rotate(82deg) } }
+@keyframes gd-wave-elbow { 0%, 100% { transform: rotate(-14deg) } 9%, 91% { transform: rotate(70deg) } 18%, 50%, 82% { transform: rotate(76deg) } 34%, 66% { transform: rotate(118deg) } }
+@keyframes gd-wave-head { 0%, 100% { transform: none } 18%, 82% { transform: rotate(5deg) } }
 @keyframes gd-clap-shoulder { 0%, 100% { transform: rotate(17deg) } 45% { transform: rotate(38deg) } }
 @keyframes gd-clap-elbow { 0%, 100% { transform: rotate(-118deg) } 45% { transform: rotate(-104deg) } }

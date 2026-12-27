@@ -5,15 +5,22 @@ import { useEffect, useRef, useState } from "react";
 import type { LineOf } from "@/lib/content";
 import type { Language } from "@/lib/languages";
 import { useVoice } from "@/lib/voice/useVoice";
+import Monument from "../map/Monuments";
 import Figure, { type Pose } from "../guide/Figure";
 import "./start.css";
 
-export type Card = { language: Language; tag: string; own: string; name: string; theme: string; title: string; start: { choose: string; go: string; invented: string }; hello: LineOf };
+export type Card = { language: Language; tag: string; own: string; name: string; theme: string; title: string; start: { choose: string; line: string; go: string; invented: string }; hello: LineOf };
 /** The bow, in milliseconds after the tap. They speak at the end. */
 const BOW: [number, Pose][] = [[350, "palms"], [800, "bow"], [1450, "palms"]], SPEAK = 1950;
+/** Before anyone is chosen, one guide at a time waves, and the line under the name is in their language. */
+const EACH = 4000;
+/** The finished places, in the order they stand. On a phone the odd ones stand behind. */
+const SKY = <div className="st-sky" aria-hidden="true">{["daulatabad", "hawa-mahal", "gol-gumbaz", "hampi", "golconda", "konark"].map((id) => <span key={id}><Monument id={id} lit={false} /></span>)}</div>;
 
-export default function Start({ cards, ready, place }: { cards: Card[]; ready: Language | null; /** From a shared link: go there, not to the map. */ place?: string }) {
+export default function Start({ cards, ready, first, place }: { cards: Card[]; ready: Language | null; /** The tag of the browser's language. */ first: string; /** From a shared link: go there, not to the map. */ place?: string }) {
   const [chosen, setChosen] = useState(cards.find((c) => c.language === ready) ?? null);
+  const [beat, setBeat] = useState(0);
+  const now = cards[(cards.findIndex((c) => c.tag === first) + beat) % cards.length];
   const [turn, setTurn] = useState(0);
   const [pose, setPose] = useState<Pose>("rest");
   const [settling, setSettling] = useState(false); // the start button appears under the finger, so a double tap must not press it
@@ -21,6 +28,11 @@ export default function Start({ cards, ready, place }: { cards: Card[]; ready: L
   const v = useVoice({ place: "map", want: "nothing", onClap() {}, onSpeechStart() {}, onSpeech() {}, onSpeechFailed() {} });
   const stop = () => timers.current.forEach(clearTimeout);
   useEffect(() => stop, []);
+  useEffect(() => {
+    if (chosen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const next = setInterval(() => setBeat((b) => b + 1), EACH);
+    return () => clearInterval(next);
+  }, [chosen]);
   useEffect(() => { document.documentElement.lang = chosen?.tag ?? "en"; if (chosen) document.title = chosen.title; }, [chosen]);
 
   function choose(c: Card) {
@@ -48,11 +60,20 @@ export default function Start({ cards, ready, place }: { cards: Card[]; ready: L
           </div>
         </section>
       )}
+      {!chosen && <>
+        {SKY}
+        <header className="st-name">
+          {/* The name stays in English until a language is chosen. */}
+          <h1 lang="en">{cards.find((c) => c.tag === "en")!.title}</h1>
+          {/* All the lines lie on top of each other, so there is always room for the longest. Only the browser's own language is read out, and only once. */}
+          <div className="st-lines">{cards.map((c) => <p key={c.tag} lang={c.tag} data-now={c === now} aria-hidden={c.tag !== first}>{c.start.line}</p>)}</div>
+        </header>
+      </>}
       {/* Nobody has chosen a language yet, so the name of this group is said in all of them. */}
       <div className="st-cards" role="group" aria-label={chosen ? chosen.start.choose : cards.map((c) => c.start.choose).join(". ")}>
         {cards.map((c) => (
           <button key={c.tag} lang={c.tag} data-theme={c.theme} aria-pressed={c === chosen} aria-label={`${c.own}, ${c.name}`} onClick={() => choose(c)}>
-            <svg viewBox="-46 -128 92 134" aria-hidden="true"><path d="M-40 6V-78Q-40-124 0-124Q40-124 40-78V6z" fill="var(--ground)" stroke="#34102f" strokeWidth="3" /><Figure who={c.theme} /></svg>
+            <svg viewBox="-46 -128 92 134" aria-hidden="true"><path d="M-40 6V-78Q-40-124 0-124Q40-124 40-78V6z" fill="var(--ground)" stroke="#34102f" strokeWidth="3" /><Figure who={c.theme} pose={!chosen && c === now ? "wave" : "rest"} /></svg>
             <span>{c.own}</span>
           </button>
         ))}
