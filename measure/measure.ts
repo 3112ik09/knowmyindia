@@ -51,10 +51,10 @@ export function meter(max: number, send: Send) {
   return { fetch: count as typeof fetch, start, get used() { return used; } };
 }
 
-const told = (a: Attempt, test: (c: Call) => boolean) => a.calls.some(test);
+export const told = (a: Attempt, test: (c: Call) => boolean) => a.calls.some(test);
 const outOfMoney = (c: Call) => c.status === 402 || c.code === "seat_budget_exhausted_error";
-const refused = (c: Call) => outOfMoney(c) || c.status === 401 || c.status === 403;
-const slowDown = (c: Call) => (c.status === 429 || c.code === "rate_limit_exceeded_error") && !refused(c);
+export const refused = (c: Call) => outOfMoney(c) || c.status === 401 || c.status === 403;
+export const slowDown = (c: Call) => (c.status === 429 || c.code === "rate_limit_exceeded_error") && !refused(c);
 
 export type Result = Item & {
   run: number;

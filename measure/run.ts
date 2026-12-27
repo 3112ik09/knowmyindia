@@ -1,6 +1,7 @@
 // How well does the guide judge? Runs all 60 explanations twice through the live judging steps.
 // Real, spends credit:  SARVAM_MOCK=0 node measure/run.ts --yes-spend-credit
 // Pretend, no calls:    node measure/run.ts --dry    (add --fake=429, 500, slow and so on to try a problem, or --max=50)
+// Once, at about half the cost: add --runs=1
 // Only look for copied sentences:  node measure/run.ts --check
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -37,9 +38,9 @@ const code = `${git("rev-parse", "--short", "HEAD")}${git("status", "--porcelain
 const when = new Date().toISOString().slice(0, 19).replace("T", " ").replaceAll(":", "-");
 const out = p.dry ? join(tmpdir(), "knowmyindia-measure", `FAKE ${when}.json`) : join(root, "measure/results", `${when}.json`);
 
-console.log(`${p.dry ? "DRY RUN with a pretend Sarvam. No real calls." : "REAL calls to Sarvam."} ${items.length} explanations, twice.`);
-console.log(`Expected calls if nothing is slow: ${expected(items)}. It stops before ${p.max}. Saving to ${out}`);
-const file = await measure({ items, max: p.max, fake: p.dry, out, code, log: console.log, send: p.dry ? fakeSarvam(items, p.trouble) : network, ...(p.dry && { perMinute: Infinity, waitMs: 20, tries: 3 }) });
+console.log(`${p.dry ? "DRY RUN with a pretend Sarvam. No real calls." : "REAL calls to Sarvam."} ${items.length} explanations, ${p.runs === 1 ? "once" : "twice"}.`);
+console.log(`Expected calls if nothing is slow: ${expected(items, p.runs)}. It stops before ${p.max}. Saving to ${out}`);
+const file = await measure({ items, runs: p.runs, max: p.max, fake: p.dry, out, code, log: console.log, send: p.dry ? fakeSarvam(items, p.trouble) : network, ...(p.dry && { perMinute: Infinity, waitMs: 20, tries: 3 }) });
 console.log(summary(file, items));
 console.log(`Every reply is in ${out}`);
 if (file.state !== "finished") process.exitCode = 1;
