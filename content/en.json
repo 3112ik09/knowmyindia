@@ -621,7 +621,7 @@
       "turn": "Say it, or tap the drums.",
       "repeat": "Hear it again",
       "playing": "That was you!",
-      "stamp": "You spoke drum",
+      "stamp": "You played the tabla",
       "invented": "{guide} is invented. The drum sounds were made for this app and are not recordings. The voices are AI. What you say is sent to Sarvam.",
       "own": "Make a tune",
       "playIt": "Play it",
@@ -635,7 +635,7 @@
       "origin": "There are many stories about who made the first tabla. Nobody knows for sure.",
       "player": "Zakir Hussain was a famous tabla player. He won three Grammy awards in 2024.",
       "speak": "Drums can talk! Say it with me: na, na, ge, na.",
-      "spoke": "You just spoke drum! Want to make your own tune?",
+      "spoke": "You played the tabla! Want to make your own tune?",
       "yours": "Your turn! Tap the drums, or say na and ge.",
       "tune": "What a tune! And you made it."
     },

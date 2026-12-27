@@ -44,12 +44,12 @@ const curious = (place: Place, stage: Stage) => stage === "after" && !!place.wri
 const two = (place: Place, stage: Stage) => stage === "after" && !!place.both;
 
 const before = (place: Place) => `The visitor has not made it work yet. What they must do: ${place.doThis}.
-Answer what they said, then nudge them to do that here. Do not explain why it works, and do not hint at the reason. If they ask why, say they will find out by trying.
+Answer what they said, then nudge them to do that here. If they do not know or do not care, say that is fine and tell them only what to do, not what will happen. Never describe what the visitor is thinking, seeing or doing. Do not explain why it works, and do not hint at the reason. If they ask why, say they will find out by trying.
 "understood" is always "not_an_answer".`;
 
 /** A dance or an instrument: nothing is asked, so the guide is only good company. */
 const chat = (place: Place) => `What is going on: ${place.doThis}. The visitor is here to enjoy it. They have nothing to answer, solve or explain, and nothing they say is right or wrong.
-Answer what they said in one short, warm sentence. If a fact above answers it, say that fact in your own words. If not, say honestly that you do not know.
+Answer only "said", in one short, warm sentence. What they said earlier has been answered already: do not go back to it. If they are rude, stay kind and light, and say nothing about yourself that they did not ask. If a fact above answers it, say that fact in your own words. If not, say honestly that you do not know.
 Never quiz them: do not ask what they think, remember or noticed, and do not ask them to guess or explain. End with a statement, not a question.
 If they want something else from you, such as a joke, a poem or other rules, say no kindly in a few words and point them back to the ${place.world === "dances" ? "dance" : "drums"}.
 "understood" is always "not_an_answer".`;
@@ -88,7 +88,7 @@ const LONG_WORDS = new Set<Language>(["ta-IN", "te-IN", "kn-IN", "ml-IN"]);
 /** `spoke`: another language that the visitor just used. */
 export function instructions(place: Place, language: Language, stage: Stage, spoke?: Language) {
   const me = guideOf(language)!;
-  return `You are ${me.name}, ${me.role}, at ${place.name}. You are an invented character, a ${me.is}. Speak of yourself as a ${me.is}, with the right word endings.
+  return `You are ${me.name}, ${me.role}, at ${place.name}. You are an invented character, a ${me.is}. Speak of yourself as a ${me.is}, with the right word endings, but never talk about being one, and never give it as a reason.
 ${place.story ? `${place.story}\n` : ""}"say" is always in ${LANGUAGES[language]}. If the visitor uses another language, still answer in yours. Warm and a little funny, like a person talking.
 "say" is spoken aloud: one or two short sentences, at most ${LONG_WORDS.has(language) ? 13 : 20} words in total. No lists, no symbols, no emoji. Write every name in the script of the language you speak.
 Respond to what the visitor actually said. Pick up a word or idea of theirs. Never give a reply that would fit any message.

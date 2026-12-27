@@ -207,6 +207,7 @@ export default function Game({ kit, facts, mapUrl, world, mock, instrument, Pict
       words={{ ...ui, mic: phase === "turn" ? all.common.speak : undefined }}
       who={guide.name} hold doing={phase === "show" ? ui.watch : phase === "answer" ? ui.playing : undefined}
       scene={<>
+        {phase === "arrive" && !touches && <i className="mg-touch" hidden />}
         <Picture ref={picture} who={guide.theme} phase={phase} lit={phase === "spoke" || phase === "done" || playing === "loop"} talking={visit.speaker !== null} label={`${ui.title}. ${ui.where}`} names={names} named={COPYING.includes(phase) || phase === "yours"} onTouch={touch} />
         {COPYING.includes(phase) && <p className="mg-beat" aria-hidden="true" data-win={phase === "spoke"}>
           {Array.from({ length: slots }, (_, i) => {
@@ -217,7 +218,7 @@ export default function Game({ kit, facts, mapUrl, world, mock, instrument, Pict
         {phase === "yours" && <Beads notes={tune.map((h) => parts[h.part].note)} low={Object.keys(notes)[0]} at={at} />}
       </>}
       actions={<>
-        {phase === "arrive" && <Nudge on={touches >= FEW && visit.yourTurn}><button className="go" onClick={() => go("origin")}>{ui.carry}</button></Nudge>}
+        {phase === "arrive" && <Nudge on={touches >= FEW && visit.yourTurn}><button className={touches >= FEW ? "go" : undefined} onClick={() => go("origin")}>{ui.carry}</button></Nudge>}
         {(phase === "origin" || phase === "player") && <button onClick={() => go("speak")}>{all.common.skip}</button>}
         {phase === "speak" && <button onClick={() => act("show")}>{all.common.skip}</button>}
         {phase === "turn" && <>

@@ -47,9 +47,12 @@
   .tb-turn { animation: tb-turn 40s linear infinite }
   .tb-joy { animation: tb-joy .42s ease-in-out infinite alternate }
   .tb-name { animation: tb-name .3s ease-out }
+  /* Nobody has touched it yet: first one skin, then the other, asks to be tapped. */
+  .mg-touch ~ * .tb-skin { transform-box: fill-box; transform-origin: center; animation: tb-ask 1.8s ease-in-out infinite } .mg-touch ~ * [data-drum=small] .tb-skin { animation-delay: .9s }
 }
 @keyframes mg-pop { from { transform: scale(.7) } }
 @keyframes mg-hop { to { transform: translateY(-9px) } }
 @keyframes tb-turn { to { transform: rotate(1turn) } }
 @keyframes tb-joy { to { transform: translateY(-5px) } }
+@keyframes tb-ask { 0%, 40%, 100% { transform: none } 12% { transform: scale(1.07) } 24% { transform: scale(.98) } }
 @keyframes tb-name { from { opacity: 0 } }

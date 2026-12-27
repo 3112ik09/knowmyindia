@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type KeyboardEvent } from "react";
 import type { Dance } from "@/lib/dance/dances";
 import { clapHits, Groove, hitsFor, joinHits, lastHits } from "@/lib/dance/music";
-import { Beats, Circle, Cues, OFFER_SKIP, reply, RESTS } from "@/lib/dance/rhythm";
+import { Beats, Circle, Cues, CALL_AGAIN, OFFER_SKIP, reply, RESTS } from "@/lib/dance/rhythm";
 import Frame from "../../place/visit/Frame";
 import Nudge from "../../place/visit/Nudge";
 import type { Opened } from "../../place/visit/open";
@@ -24,8 +24,8 @@ export default function Game({ dance, Stage, opened }: { dance: Dance; Stage: Co
   const circle = useRef<Circle>(null), [seen, setSeen] = useState({ joined: dance.start, step: 0, claps: 0 });
   const people = () => (circle.current ??= new Circle(dance));
   const [resting, setResting] = useState(false), [stuck, setStuck] = useState(false);
-  /** `since`: when the visitor joined. `early`: claps before they were asked. `over`: the circle is full. */
-  const game = useRef({ since: 0, early: 0, over: false }), timers = useRef(new Set<ReturnType<typeof setTimeout>>()), hands = useRef<HTMLButtonElement>(null);
+  /** `since`: when the visitor joined. `early`: claps before they were asked. `over`: the circle is full. `asked`: the guide has called them again in this silence. */
+  const game = useRef({ since: 0, early: 0, over: false, asked: false }), timers = useRef(new Set<ReturnType<typeof setTimeout>>()), hands = useRef<HTMLButtonElement>(null);
   const later = (ms: number, what: () => void) => { const t = setTimeout(() => { timers.current.delete(t); what(); }, Math.max(0, ms)); timers.current.add(t); };
 
   const visit = useVisit({
@@ -62,7 +62,7 @@ export default function Game({ dance, Stage, opened }: { dance: Dance; Stage: Co
     } else if (p !== "dance") return;
     if (g.over) return;
     if (c.clap(at)) { cues.send("join", at); band.play(joinHits(song, listening ? "soft" : "full"), 0, true); }
-    show(); setResting(false); setStuck(false);
+    show(); setResting(false); setStuck(false); g.asked = false;
     if (c.full) { g.over = true; later(950, () => void go("finale")); }
   }
   function show() { const c = people(); setSeen({ joined: c.joined, step: c.step, claps: c.claps }); }
@@ -81,24 +81,24 @@ export default function Game({ dance, Stage, opened }: { dance: Dance; Stage: Co
   }
 
   // What the clock below needs to know now.
-  const talking = v.state !== "quiet", latest = useRef({ go, people, listening, talking });
-  useEffect(() => { latest.current = { go, people, listening, talking }; });
+  const talking = v.state !== "quiet", latest = useRef({ go, people, listening, talking, say: visit.say });
+  useEffect(() => { latest.current = { go, people, listening, talking, say: visit.say }; });
 
   // The clock: it plans the music a little ahead, and notices when nobody claps.
   useEffect(() => {
     const began = now(), g = game.current; let ends = 0;
     setResting(false); setStuck(false);
-    if (phase === "arrive") Object.assign(g, { early: 0, over: false });
+    if (phase === "arrive") Object.assign(g, { early: 0, over: false, asked: false });
     if (phase === "waiting") groove.stop();
     else if (phase === "finale") { if (!groove.on) groove.start(began + 100); groove.finish(WHIRL); cues.send("whirl", began); }
     else if (!groove.on) groove.start(began + 120);
     if (phase === "dance") g.since = began;
     cues.cheer = phase === "finale" || phase === "full";
     const tick = () => {
-      const t = now(), { people, listening, talking, go } = latest.current, c = people(), quiet = t - Math.max(g.since, c.last);
+      const t = now(), { people, listening, talking, go, say } = latest.current, c = people(), quiet = t - Math.max(g.since, c.last);
       const idle = phase === "dance" && quiet > RESTS;
       cues.lively = phase !== "dance" ? LIVELY[phase] : idle ? 0.12 : 0.25 + c.filled * 0.6;
-      if (phase === "dance" && !g.over) { setResting(idle); if (quiet > OFFER_SKIP) setStuck(true); }
+      if (phase === "dance" && !g.over) { setResting(idle); if (quiet > OFFER_SKIP) setStuck(true); if (quiet > CALL_AGAIN && !g.asked && !talking) { g.asked = true; say("along"); } }
       if (phase !== "finale") groove.change(phase === "dance" ? c.step : phase === "full" ? 1 : 0);
       // With the microphone on the app hears itself. While it listens for words there is no music at all, and while it listens for claps only the soft one.
       const mood = phase === "waiting" ? null : !listening || phase === "finale" ? "full" : phase === "dance" ? "soft" : null;

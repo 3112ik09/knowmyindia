@@ -22,6 +22,8 @@ export class Beats {
 export const RESTS = 2600;
 /** A quiet way to go on appears. */
 export const OFFER_SKIP = 6000;
+/** And after this long the guide calls them again, once. */
+export const CALL_AGAIN = 10_000;
 
 /** Everyone in the circle. */
 export class Circle {
