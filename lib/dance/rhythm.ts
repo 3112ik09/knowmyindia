@@ -37,12 +37,13 @@ export class Circle {
   get step() { return this.dance.changesAt.filter((n) => this.joined >= n).length - 1; }
   /** From 0 to 1. */
   get filled() { return (this.joined - this.dance.start) / (this.dance.full - this.dance.start); }
-  /** True if this clap brings someone in. A slow clapper who just missed the time does not lose it, but a long rest saves up nothing. */
+  /** How many this clap brings in. A slow clapper who just missed the time does not lose it, but a long rest saves up nothing. */
   clap(at: number) {
     this.claps++; this.last = at;
-    if (this.full || at < this.open) return false;
-    this.open = Math.max(this.open, at - this.dance.joinEvery * 0.8) + this.dance.joinEvery; this.joined++;
-    return true;
+    if (this.full || at < this.open) return 0;
+    this.open = Math.max(this.open, at - this.dance.joinEvery * 0.8) + this.dance.joinEvery;
+    const come = Math.min(this.dance.together, this.dance.full - this.joined); this.joined += come;
+    return come;
   }
   /** Someone comes without a clap. */
   come() { if (!this.full) this.joined++; }

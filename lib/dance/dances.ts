@@ -7,7 +7,9 @@ export type Dance = {
   /** Dancers in the circle before the visitor joins, and when it is full. */
   start: number;
   full: number;
-  /** A clap brings someone in at most this often, in ms. So fast tapping does not end the dance early, and slow clapping still fills the circle. */
+  /** So many come in together. */
+  together: number;
+  /** A clap brings people in at most this often, in ms. So fast tapping does not end the dance early, and slow clapping still fills the circle. */
   joinEvery: number;
   /** The beat changes by itself when so many have come. The first is 0. */
   changesAt: number[];
@@ -16,7 +18,7 @@ export type Dance = {
 
 const _ = null;
 export const GARBA: Dance = {
-  id: "garba", start: 4, full: 16, joinEvery: 2500, changesAt: [0, 8, 12],
+  id: "garba", start: 4, full: 16, together: 2, joinEvery: 2500, changesAt: [0, 8, 12],
   song: {
     base: 262, pulses: 3,
     // Our own tune. One entry is a third of a beat: a note in half-steps above the base, or a rest that lets the last note ring on.

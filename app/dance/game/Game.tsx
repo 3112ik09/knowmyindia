@@ -61,7 +61,8 @@ export default function Game({ dance, Stage, opened }: { dance: Dance; Stage: Co
       void go("dance");
     } else if (p !== "dance") return;
     if (g.over) return;
-    if (c.clap(at)) { cues.send("join", at); band.play(joinHits(song, listening ? "soft" : "full"), 0, true); }
+    const come = c.clap(at);
+    if (come) { cues.send("join", at); for (let i = 1; i < come; i++) later(i * 180, () => cues.send("join", now())); band.play(joinHits(song, listening ? "soft" : "full"), 0, true); }
     show(); setResting(false); setStuck(false); g.asked = false;
     if (c.full) { g.over = true; later(950, () => void go("finale")); }
   }

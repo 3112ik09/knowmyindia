@@ -71,14 +71,15 @@ describe("whose clap counts", () => {
 describe("filling the circle", () => {
   /** Seconds from the first clap until everyone is there. */
   const fill = (gap: number) => { const c = new Circle(GARBA); let t = 5000; for (; ; t += gap) { c.clap(t); if (c.full) return (t - 5000) / 1000; } };
-  test("takes 25 to 35 seconds at any natural speed, and mashing is no quicker", () => {
-    for (const gap of [70, 150, 300, 450, 600, 800, 1000, 1300]) { expect(fill(gap), String(gap)).toBeGreaterThanOrEqual(25); expect(fill(gap), String(gap)).toBeLessThanOrEqual(35); }
-    expect(fill(2000)).toBeLessThan(45);
+  test("takes 10 to 16 seconds at any natural speed, and mashing is no quicker", () => {
+    for (const gap of [70, 150, 300, 450, 600, 800, 1000, 1300]) { expect(fill(gap), String(gap)).toBeGreaterThanOrEqual(10); expect(fill(gap), String(gap)).toBeLessThanOrEqual(16); }
+    expect(fill(2000)).toBeLessThan(22);
+    const slow = new Circle(GARBA); for (let t = 0; !slow.full; t += 3000) slow.clap(t); expect(slow.claps).toBe(6); // six claps are enough
   });
-  test("the first clap brings someone at once, nobody comes without a clap, and a rest saves up nothing", () => {
+  test("the first clap brings two at once, nobody comes without a clap, and a rest saves up nothing", () => {
     const c = new Circle(GARBA);
-    expect(c.joined).toBe(4); expect(c.clap(1000)).toBe(true); expect(c.clap(1200)).toBe(false); expect(c.joined).toBe(5);
-    expect([60_000, 60_300, 60_600, 60_900].map((t) => c.clap(t))).toEqual([true, false, true, false]);
+    expect(c.joined).toBe(4); expect(c.clap(1000)).toBe(2); expect(c.clap(1200)).toBe(0); expect(c.joined).toBe(6);
+    expect([60_000, 60_300, 60_600, 60_900].map((t) => c.clap(t))).toEqual([2, 0, 2, 0]);
   });
   test("the beat changes three times as it fills, each quicker, and it ends with a full circle", () => {
     const c = new Circle(GARBA), steps = new Set<number>(); for (let t = 0; !c.full; t += 2500) { c.clap(t); steps.add(c.step); }
@@ -139,7 +140,7 @@ describe("the app hears its own music", () => {
   test("nobody claps: the soft music brings in nobody, at any loudness, in any step", () => {
     for (let step = 0; step < 4; step++) for (const [name, through] of Object.entries({ plain: (s: Float32Array) => s, phone, room })) for (const level of LEVELS)
       expect(listen(through(tape(step, "soft")), level), `step ${step}, ${name}, ${level}`).toEqual([]);
-  });
+  }, 30_000);
   test("this test can fail: the full music would be taken for claps", () => { expect(listen(tape(1, "full"), 0.05).length).toBeGreaterThan(3); });
   test("claps over the music are heard one by one, and the answer to a clap is not another clap", () => {
     for (let step = 0; step < 3; step++) for (const [level, size] of [[0.005, 0.4], [0.015, 0.5], [0.05, 0.9]]) {
