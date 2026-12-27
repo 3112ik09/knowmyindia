@@ -6,6 +6,7 @@
   },
   "start": {
     "choose": "Choose your guide",
+    "line": "Pick a guide. Travel India. Play with its monuments.",
     "go": "Let's go!",
     "invented": "{guide} is an invented character. The voice is made by AI. What you say is sent to Sarvam."
   },
@@ -29,6 +30,7 @@
     "send": "Say it",
     "noHear": "I did not hear that. Say it again, or tap below.",
     "broken": "No answer just now. Try again, or tap.",
+    "resting": "I can't listen or reply right now. No problem: tap to carry on.",
     "soundOn": "Sound on",
     "soundOff": "Sound off",
     "finish": "Get your stamp",
