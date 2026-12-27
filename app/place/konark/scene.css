@@ -21,3 +21,7 @@
 @keyframes kk-nudge { 0%, 45%, 100% { transform: rotate(0) } 70% { transform: rotate(-9deg) } }
 @keyframes kk-back { 0%, 45%, 100% { transform: rotate(0) } 70% { transform: rotate(9deg) } }
 @keyframes kk-show { from { opacity: 0 } }
+
+/* On a phone the noon sun passes just under the title, so the title is kept to two lines there. */
+@media (max-width: 700px) { .play.at-konark:lang(ta):not(.p-waiting) h1 { font-size: 16px } .play.at-konark:lang(ta):not(.p-waiting) header { padding-inline: 8px } }
+@media (max-width: 380px) { .play.at-konark:lang(en):not(.p-waiting) h1 { font-size: 18px } }
