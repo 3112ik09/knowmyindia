@@ -4,4 +4,4 @@ import Play from "./Play";
 
 type Props = { searchParams: Search };
 export const generateMetadata = ({ searchParams }: Props) => titleOf("tabla", searchParams);
-export default async function Page({ searchParams }: Props) { return <Play {...await openPlace("tabla", ["two", "bols", "spot"], searchParams)} />; }
+export default async function Page({ searchParams }: Props) { return <Play {...await openPlace("tabla", ["bols", "spot", "player"], searchParams)} />; }

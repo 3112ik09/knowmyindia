@@ -3,13 +3,14 @@ import type { RefObject } from "react";
 export type Phase =
   | "waiting" // not started yet. The first touch starts the visit
   | "arrive"  // touch it! Every part sounds and moves
-  | "job"     // the guide says the pattern
+  | "origin"  // a short story: where it comes from
+  | "player"  // and someone who played it
+  | "speak"   // the guide says the pattern
   | "show"    // the instrument plays the pattern, note by note
-  | "turn"    // the visitor says it, or plays it
-  | "answer"  // the instrument plays what the visitor said
-  | "wrong"   // the guide is kind about it. Then "show" again
-  | "win"     // sound, movement and light
-  | "free"    // play as long as you like
+  | "turn"    // the visitor says it, or plays it. Any try is welcome
+  | "answer"  // the instrument plays what the visitor did
+  | "spoke"   // sound, movement and light, and an invitation
+  | "yours"   // the visitor's own tune
   | "done";   // the stamp
 
 /** What a picture can do, straight on the page and without waiting for React. */
@@ -22,6 +23,8 @@ export type PictureProps = {
   ref: RefObject<Strings | null>;
   who: string; // which guide to draw, from app/guide/Figure.tsx
   phase: Phase;
+  /** The lights are on: the visitor has done it, or their own tune is playing. */
+  lit: boolean;
   talking: boolean;
   label: string; // the whole picture, for screen readers
   /** What each body and each note is called, in the visitor's language. */

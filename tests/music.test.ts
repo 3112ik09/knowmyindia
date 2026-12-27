@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { LONGEST, readBols } from "@/lib/music/bols";
-import { matches, TABLA } from "@/lib/music/instruments";
+import { TABLA } from "@/lib/music/instruments";
 import { BIG_HZ, drone, SMALL_HZ } from "@/lib/music/synth";
+import { loop, MOST, spoken, tapped, type Hit } from "@/lib/music/tune";
+import { readInvite, readTry } from "@/lib/music/words";
 
 const short = (s: string) => readBols(s)?.map((b) => b[0]).join("") ?? null;
 
@@ -33,18 +35,50 @@ describe("reading drum talk", () => {
   it.each(OTHER)("not drum talk: %s", (s) => expect(short(s)).toBeNull());
 });
 
-describe("the pattern", () => {
-  const m = (s: string, spoken: boolean, missed = 0) => matches([...s].map((c) => (c === "n" ? "na" : "ge")), TABLA.pattern, spoken, missed);
-  it("must be exact with fingers", () => { expect(m("nngn", false)).toBe(true); expect(m("nngg", false)).toBe(false); expect(m("nnn", false)).toBe(false); });
-  it("may have one slip in speech, if both drums were named", () => {
-    for (const s of ["nngn", "ngn", "nnggn", "nnnngn", "nngnnngn", "nng"]) expect(m(s, true), s).toBe(true);
-    for (const s of ["nnnn", "n", "g", "gggg", "gngngg"]) expect(m(s, true), s).toBe(false);
+describe("a try", () => {
+  const t = (s: string) => readTry(s, TABLA)?.map((n) => n[0]).join("") ?? null;
+  it("may be any run of sounds", () => {
+    expect(t("na na ge na")).toBe("nngn"); expect(t("ge ge ge")).toBe("ggg"); expect(t("gay na")).toBe("gn"); expect(t("no no")).toBe("nn"); expect(t("na")).toBe("n"); expect(t("no")).toBeNull(); expect(t("dum dum tak")).toBe("nng"); expect(t("la la la la")).toBe("nnnn"); expect(t("धा धिन धिन धा")).toBe("nggn"); expect(t("boo bap boo")).toBe("ngn");
   });
-  it("is right the third time, whatever it was", () => { expect(m("g", true, 2)).toBe(true); expect(m("gggg", false, 2)).toBe(true); expect(m("gggg", false, 1)).toBe(false); });
+  it.each(["What is this?", "how old is it", "no thanks", "yes yes yes", "हाँ हाँ हाँ", "नहीं नहीं नहीं", "who made the tabla", "tell me about the drum", "hello", "யார் யார் யார்", "la la la?"])("is not: %s", (s) => expect(t(s)).toBeNull());
   it("only names parts and notes that exist", () => {
     for (const n of TABLA.pattern) expect(TABLA.parts[TABLA.notes[n]].note).toBe(n);
     for (const p of Object.values(TABLA.keys)) expect(TABLA.parts[p]).toBeDefined();
   });
+});
+
+describe("the invitation: \"Want to make your own tune?\"", () => {
+  const r = (s: string) => { const x = readInvite(s, TABLA); return Array.isArray(x) ? x.map((n) => n[0]).join("") : x; };
+  it.each(["yes", "Yes!", "Okay, let's do it", "sure, why not", "हाँ", "हाँ, बनाते हैं", "हो", "ஆமா", "சரி", "అవును", "ಹೌದು", "হ্যাঁ", "હા", "അതെ", "ਹਾਂ", "ହଁ"])("yes: %s", (s) => expect(r(s)).toBe("yes"));
+  it.each(["no", "No.", "no no no", "No, thank you.", "not now", "nah", "na", "na na", "नहीं", "ना", "ना, ना", "नो", "नहीं, धन्यवाद", "नको", "नाही", "না", "না না", "ના", "ਨਾ", "ਨਹੀਂ", "ନା", "வேண்டாம்", "இல்ல", "వద్దు", "ಬೇಡ", "വേണ്ട"])("no: %s", (s) => expect(r(s)).toBe("no"));
+  it("na with the other drum, or three times, is playing", () => {
+    expect(r("na na ge na")).toBe("nngn"); expect(r("ना ना गे ना")).toBe("nngn"); expect(r("na ge")).toBe("ng"); expect(r("ge")).toBe("g"); expect(r("na na na")).toBe("nnn"); expect(r("না না না গে")).toBe("nnng"); expect(r("no no gay na")).toBe("nngn");
+  });
+  it("na is no word for no in the south, so there it is playing", () => { for (const s of ["நா நா", "నా నా", "ನಾ ನಾ", "നാ നാ"]) expect(r(s), s).toBe("nn"); });
+  it.each(["What is a bol?", "yes but who made it", "who was Zakir Hussain?", "पता नहीं यह क्या है", "I do not know", ""])("for the guide: %s", (s) => expect(r(s)).toBeNull());
+});
+
+describe("the visitor's own tune", () => {
+  const play = (...gaps: number[]) => gaps.reduce<Hit[]>((t, g) => tapped(t, "big", g, 480), tapped([], "big", 9999, 480)), at = (t: readonly Hit[]) => t.map((h) => Math.round(h.at));
+  it("keeps their own timing, and starts with the first sound", () => expect(at(play(300, 150, 700))).toEqual([0, 300, 450, 1150]));
+  it("does not keep a long pause", () => expect(at(play(300, 60_000))).toEqual([0, 300, 1900]));
+  it("is not longer than the maximum", () => { let t: Hit[] = []; for (let i = 0; i < 50; i++) t = tapped(t, "big", 200, 480); expect(t).toHaveLength(MOST); expect(spoken(t, ["big"], 480)).toHaveLength(MOST); expect(MOST).toBeGreaterThanOrEqual(16); });
+  it("gives spoken sounds an even beat, also after tapped ones", () => { expect(at(spoken([], ["small", "small", "big"], 480))).toEqual([0, 480, 960]); expect(at(spoken(play(200), ["big", "big"], 480))).toEqual([0, 200, 680, 1160]); });
+
+  const round = (t: Hit[]) => { const { hits, length } = loop(t, 480); return { at: at(hits), length: Math.round(length) }; };
+  it("has nothing to play when it is empty", () => expect(loop([], 480)).toEqual({ hits: [], length: 0 }));
+  it("one sound comes back after two beats", () => expect(round(play())).toEqual({ at: [0], length: 960 }));
+  it("four even sounds come round on the beat", () => expect(round(play(480, 480, 480))).toEqual({ at: [0, 480, 960, 1440], length: 1920 }));
+  it("an odd number of beats gets one beat of rest", () => expect(round(play(400, 400))).toEqual({ at: [0, 400, 800], length: 1600 }));
+  it("long and short stay long and short", () => expect(round(play(500, 250, 250, 500))).toEqual({ at: [0, 500, 750, 1000, 1500], length: 2000 }));
+  it("an uneven hand is moved halfway to the beat", () => {
+    const { hits, length } = loop(play(470, 510, 490, 450), 480);
+    const gaps = hits.slice(1).map((h, i) => h.at - hits[i].at); for (const [i, g] of [470, 510, 490, 450].entries()) expect(gaps[i]).toBeCloseTo((g + 480) / 2);
+    expect(length).toBeCloseTo(6 * 480);
+  });
+  it("free playing is not moved", () => { const t = play(200, 710, 330, 1130, 260); expect(at(loop(t, 480).hits)).toEqual(at(t)); expect(loop(t, 480).length).toBe(t.at(-1)!.at + 330); });
+  it("two fingers at once stay together", () => expect(round(play(480, 10, 470, 10)).at.map((x) => Math.round(x / 100))).toEqual([0, 5, 5, 10, 10]));
+  it("a round is never so short that it rattles, and never waits long", () => { for (const t of [play(130), play(130, 130), play(1600, 1600), play(800, 1600, 300)]) { const l = loop(t, 480), rest = l.length - l.hits.at(-1)!.at; expect(l.length).toBeGreaterThanOrEqual(800); expect(rest).toBeGreaterThan(100); expect(rest).toBeLessThanOrEqual(3200); } });
 });
 
 const RATE = 22050;
