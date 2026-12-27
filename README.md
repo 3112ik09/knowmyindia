@@ -6,16 +6,19 @@ You never only read. You clap, whisper, dance and play, and India answers.
 
 **Try it: [knowmyindia-eight.vercel.app](https://knowmyindia-eight.vercel.app)**
 
-[![Watch the launch video, 52 seconds](docs/video/poster-launch.jpg)](docs/video/know-my-india-launch.mp4)
+## Product launch video
 
-**[Watch the launch video](docs/video/know-my-india-launch.mp4)** (52 seconds, with sound)
+[![Watch the launch video on YouTube](docs/video/poster-launch.jpg)](https://youtu.be/FuiJaeCDPGw)
+
+**[Watch the launch video on YouTube](https://youtu.be/FuiJaeCDPGw)** (1 minute 9 seconds)
 
 | More videos | |
 |---|---|
+| [Short launch video](docs/video/know-my-india-launch.mp4), 52 seconds | The idea, the guides, the three doors and Golconda |
 | [<img src="docs/video/poster-day2.jpg" width="240" alt="The three painted doors"><br>Day 2 update](docs/video/know-my-india-day2.mp4), 56 seconds | The three doors, the monuments, the languages, Garba and the Tabla |
 | [<img src="docs/video/poster.jpg" width="240" alt="Golconda in Hindi"><br>First video](docs/video/know-my-india.mp4), 55 seconds | The monuments, with the older first screen |
 
-**Not on the live site yet:** the three doors, Garba, the Tabla and the Taj Mahal. The new videos show parts of them. To try them, [run the app yourself](#run-it).
+**Not on the live site yet:** the three doors, Garba, the Tabla and the Taj Mahal. Some of the videos show parts of them. To try them, [run the app yourself](#run-it).
 
 ![The welcome page: the sun rises behind six monuments, with one button, Pick a guide](docs/screens/welcome-desktop.png)
 
