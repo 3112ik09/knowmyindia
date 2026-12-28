@@ -1,4 +1,5 @@
 "use client";
+import Answers from "../visit/Answers";
 import Frame from "../visit/Frame";
 import Nudge from "../visit/Nudge";
 import type { Opened } from "../visit/open";
@@ -41,11 +42,11 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
       actions={<>
         {phase === "arrive" && <button onClick={() => { visit.voice.unlock(); go("ready"); }}>{words.common.skip}</button>}
         {phase === "ready" && <><Nudge on={visit.yourTurn}><button className="go" onClick={whisper}>{ui.whisper}</button></Nudge><button onClick={shout}>{ui.shout}</button></>}
-        {visit.asksNow && <>
+        {visit.asksNow && <Answers visit={visit} label={words.common.hint}>
           <button onClick={() => visit.pick("middle")}>{ui.middle}</button>
           <button onClick={() => visit.pick("yes")}>{ui.yes}</button>
           <button onClick={() => visit.pick("pipe")}>{ui.pipe}</button>
-        </>}
+        </Answers>}
         {phase === "why" && visit.solved && <Nudge on={visit.yourTurn}><button className="go" onClick={() => go("done")}>{words.common.finish}</button></Nudge>}
       </>} />
   );

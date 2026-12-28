@@ -28,6 +28,7 @@
     "hearing": "I am listening...",
     "thinking": "{guide} is thinking...",
     "type": "Tell {guide}...",
+    "hint": "Need a hint?",
     "send": "Say it",
     "noHear": "I did not hear that. Say it again, or tap below.",
     "broken": "No answer just now. Try again, or tap.",

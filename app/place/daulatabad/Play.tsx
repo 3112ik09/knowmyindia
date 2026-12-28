@@ -1,5 +1,6 @@
 "use client";
 import { asksWay, readTurn, ROUTE, type Way } from "@/lib/stories/daulatabad";
+import Answers from "../visit/Answers";
 import Frame from "../visit/Frame";
 import Nudge from "../visit/Nudge";
 import type { Opened } from "../visit/open";
@@ -60,11 +61,11 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
           <button className="go" onClick={() => choose("right")}>{ui.right}<span aria-hidden="true"> →</span></button>
           <button onClick={() => { visit.voice.unlock(); visit.say(clue(turn)); }}>{ui.repeat}</button>
         </>}
-        {visit.asksNow && <>
+        {visit.asksNow && <Answers visit={visit} label={all.common.hint}>
           <button onClick={() => visit.pick("hint")}>{ui.short}</button>
           <button onClick={() => visit.pick("yes")}>{ui.yes}</button>
           <button onClick={() => visit.pick("hint")}>{ui.cool}</button>
-        </>}
+        </Answers>}
         {phase === "why" && visit.solved && <Nudge on={visit.yourTurn}><button className="go" onClick={() => go("done")}>{all.common.finish}</button></Nudge>}
       </>} />
   );

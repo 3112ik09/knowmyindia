@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { ENOUGH, readShut, readWindow, WINDOWS } from "@/lib/stories/hawa-mahal";
+import Answers from "../visit/Answers";
 import Frame from "../visit/Frame";
 import Nudge from "../visit/Nudge";
 import type { Opened } from "../visit/open";
@@ -57,11 +58,11 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
         </>}
         {/* The guide is calling for it, so the button asks while they speak. */}
         {phase === "seen" && <Nudge on={!visit.settling}><button className="go" onClick={() => { visit.voice.unlock(); go("room"); }}>{ui.shut}</button></Nudge>}
-        {visit.asksNow && <>
+        {visit.asksNow && <Answers visit={visit} label={all.common.hint}>
           <button onClick={() => visit.pick("hint")}>{ui.pretty}</button>
           <button onClick={() => visit.pick("yes")}>{ui.yes}</button>
           <button onClick={() => visit.pick("hint")}>{ui.dust}</button>
-        </>}
+        </Answers>}
         {phase === "why" && visit.solved && <Nudge on={visit.yourTurn}><button className="go" onClick={() => go("done")}>{all.common.finish}</button></Nudge>}
       </>} />
   );

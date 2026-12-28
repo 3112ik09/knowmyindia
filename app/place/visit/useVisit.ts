@@ -57,6 +57,8 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
   const [unsent, setUnsent] = useState(""); // why the words in the box got no answer. It stays beside the box until they change
   const [offer, setOffer] = useState<Language | null>(null); // they spoke a language that another guide speaks
   const [off, setOff] = useState(!!o.kit.off); // no live calls: only taps, claps and whispers
+  const [hinted, setHinted] = useState(false), [blocked, setBlocked] = useState(false); // the ready answers were asked for or have come by themselves; the browser refuses the microphone
+  const tries = useRef(0); // answers in this moment that did not get them on
   const phaseNow = useRef<Phase>(phase), spokeIn = useRef<Phase>(phase);
   const earlier = useRef<string[]>([]);
   const asking = useRef<AbortController | null>(null);
@@ -67,14 +69,18 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
   const [settling, setSettling] = useState(false);
   const settle = useRef<ReturnType<typeof setTimeout>>(undefined);
   const guard = () => { setSettling(true); clearTimeout(settle.current); settle.current = setTimeout(() => setSettling(false), 450); };
-  const setPhase = (p: Phase) => { phaseNow.current = p; setPhaseState(p); guard(); };
+  const setPhase = (p: Phase) => { phaseNow.current = p; setPhaseState(p); tries.current = 0; setHinted(false); guard(); };
+  /** Shows the ready answers. They appear where the button was, so the same guard holds. */
+  const hint = () => { if (hinted) return; setHinted(true); guard(); };
+  /** After two tries the ready answers come by themselves. */
+  const missed = () => { if (++tries.current >= 2) hint(); };
   const setDone = (s: boolean) => { setSolved(s); guard(); };
   const hush = (why?: "more") => { asking.current?.abort(why); typed.current = ""; setThinking(false); };
 
   const wanted = phase === "waiting" || phase === "done" ? "nothing" : o.want(phase);
   const reason = (why: Why) => o.kit.words.common[why === "busy" ? "resting" : "broken"];
   /** Says kindly why there is no answer. When live calls are off, the page itself says so for the rest of the visit: see Frame. */
-  const sorry = (why: "silent" | Why) => { if (why === "off") setOff(true); else setNote(why === "silent" ? o.kit.words.common.noHear : reason(why)); };
+  const sorry = (why: "silent" | Why) => { if (why === "busy") hint(); if (why === "off") setOff(true); else setNote(why === "silent" ? o.kit.words.common.noHear : reason(why)); };
 
   const v = useVoice({
     place: o.place, language, off,
@@ -92,7 +98,7 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
     onSpeechFailed: (why) => {
       if (spokeIn.current !== phaseNow.current) return;
       moveOn();
-      sorry(why);
+      missed(); sorry(why);
     },
   });
 
@@ -131,7 +137,8 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
     v.stop(); drop(); setUnsent("");
     // Only the words that were sent go away. The visitor may already be typing the next ones.
     const sent = () => setTextState((t) => (t.trimStart().startsWith(words) ? t.trimStart().slice(words.length).trimStart() : t));
-    if (o.onWords?.(words)) return sent();
+    const from = phaseNow.current;
+    if (o.onWords?.(words)) { if (phaseNow.current === from) missed(); return sent(); }
     const stage = phaseNow.current === o.asks ? "after" : o.stage?.[phaseNow.current] ?? "before";
     typed.current = text.trim().startsWith(words) ? words : "";
     const mine = (asking.current = new AbortController());
@@ -151,7 +158,7 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
       if (o.asks !== undefined && stage === "after" && a.understood === "yes") {
         if (phaseNow.current !== o.asks) setPhase(o.asks); // explained before being asked
         lastId.current = o.praise; setDone(true);
-      }
+      } else missed();
       const p = phaseNow.current;
       if ((await say(a.line)) === "done" && !moveOn() && phaseNow.current === p && lastId.current && o.repeats?.(p)) void sayId(lastId.current);
     } catch {
@@ -159,9 +166,10 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
       if (mine.signal.reason === "more") earlier.current = [...earlier.current, words].slice(-6);
       if (asking.current !== mine || (mine.signal.aborted && mine.signal.reason !== "slow")) return;
       const inBox = !!typed.current;
+      missed();
       typed.current = ""; setThinking(false);
       // The words are still in the box, so the visitor can send them again: the game waits, as it does while they type.
-      if (inBox && why !== "off") { typing(); setUnsent(reason(why)); return; }
+      if (inBox && why !== "off") { typing(); if (why === "busy") hint(); setUnsent(reason(why)); return; }
       moveOn(); sorry(why);
     } finally { clearTimeout(slow); }
   }
@@ -184,6 +192,12 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // With live calls off, the mic is only for claps and whispers. It does not stay open when it hears nothing.
   useEffect(() => { if (off && wanted === "talk" && v.mic === "on") v.closeMic(); }, [off, wanted, v.mic]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The browser may have refused the microphone long ago. Not every browser tells, and then we know it after the first press on Speak.
+  useEffect(() => {
+    let on = true;
+    navigator.permissions?.query({ name: "microphone" as PermissionName }).then((p) => { if (on && p.state === "denied") setBlocked(true); }, () => {});
+    return () => { on = false; };
+  }, []);
   // A note covers the guide's line, so it goes away again.
   useEffect(() => { if (!note) return; const x = setTimeout(() => setNote(""), 4500); return () => clearTimeout(x); }, [note]);
 
@@ -195,6 +209,8 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
     /** A clap, a beat or a whisper works now. The browser hears those itself. */
     hears: wanted === "clap" || wanted === "beat" || wanted === "whisper",
     asksNow: phase === o.asks && !solved,
+    /** The ready answers are on the page, and not behind the button. */
+    showing: hinted || off || blocked || v.mic === "refused", hint,
     /** Nobody is talking and the buttons take a press. */
     yourTurn: v.state === "quiet" && !thinking && !settling,
     prefetch: (id: Id) => v.prefetch(lineOf(id)),

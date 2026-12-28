@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { readLean, type Lean } from "@/lib/stories/taj-mahal";
+import Answers from "../visit/Answers";
 import Frame from "../visit/Frame";
 import type { Opened } from "../visit/open";
 import { crashSound, rattleSound } from "../visit/sounds";
@@ -44,11 +45,11 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
         {phase === "arrive" && <button onClick={() => { visit.voice.unlock(); void go("greet"); }}>{all.common.skip}</button>}
         {/* Unseen until the towers have landed: if the picture changed its size, the real Taj would seem to move. */}
         {(choosing(phase) || falling) && (["in", "straight", "out"] as const).map((way) => <button key={way} className="go tj-way" disabled={falling} style={falling ? { visibility: "hidden" } : undefined} onClick={() => stand(way)}>{ui[way]}</button>)}
-        {visit.asksNow && <>
+        {visit.asksNow && <Answers visit={visit} label={all.common.hint}>
           <button onClick={() => visit.pick("hint")}>{ui.strong}</button>
           <button onClick={() => visit.pick("yes")}>{ui.yes}</button>
           <button onClick={() => visit.pick("hint")}>{ui.pretty}</button>
-        </>}
+        </Answers>}
         {phase === "why" && visit.solved && <button className="go" onClick={() => go("done")}>{all.common.finish}</button>}
       </>} />
   );

@@ -59,7 +59,7 @@ export default function Frame({ visit, kit, words, begin, who, doing, hold, scen
   const page = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (phase !== "waiting" && document.activeElement === document.body) page.current?.querySelector<HTMLElement>(".talk .acts :is(button, a)")?.focus({ preventScroll: true });
-  }, [phase, visit.solved]);
+  }, [phase, visit.solved, visit.showing]);
   useEffect(() => { document.documentElement.lang = guide.tag; }, [guide.tag]);
   const mic = v.state === "hearing" ? <button type="button" className="mic on" onClick={v.finishSpeech}>{t("stopSpeak")}</button>
     : v.mic === "on" ? <button type="button" className="mic on" aria-pressed="true" onClick={v.closeMic}>{t("micOn")}</button>

@@ -1,5 +1,6 @@
 "use client";
 import { saysYes } from "@/lib/stories/choice";
+import Answers from "../visit/Answers";
 import Frame from "../visit/Frame";
 import Nudge from "../visit/Nudge";
 import type { Opened } from "../visit/open";
@@ -45,11 +46,11 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
         {(phase === "arrive" || phase === "imagine") && <button onClick={() => { visit.voice.unlock(); go(phase === "arrive" ? "imagine" : "messenger"); }}>{words.common.skip}</button>}
         {claps(phase) && <Nudge on={visit.yourTurn}><button className="go" onClick={clap}>{ui.clap}</button></Nudge>}
         {phase === "fail" && <Nudge on={visit.yourTurn}><button className="go" onClick={() => { visit.voice.unlock(); go("dome"); }}>{ui.goDome}</button></Nudge>}
-        {visit.asksNow && <>
+        {visit.asksNow && <Answers visit={visit} label={words.common.hint}>
           <button onClick={() => visit.pick("louder")}>{ui.louder}</button>
           <button onClick={() => visit.pick("yes")}>{ui.dome}</button>
           <button onClick={() => visit.pick("wind")}>{ui.wind}</button>
-        </>}
+        </Answers>}
         {phase === "top" && visit.solved && <Nudge on={visit.yourTurn}><button className="go" onClick={() => go("done")}>{words.common.finish}</button></Nudge>}
       </>} />
   );

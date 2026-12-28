@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { choices, hourText, nearestSpoke, readHour, sameTime, wrongHalf } from "@/lib/stories/konark";
+import Answers from "../visit/Answers";
 import Frame from "../visit/Frame";
 import Nudge from "../visit/Nudge";
 import type { Opened } from "../visit/open";
@@ -48,12 +49,12 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
           <Nudge on={visit.yourTurn && !moved}><button className={moved ? "" : "go"} onClick={() => { visit.voice.stop(); setMoved(true); setHour(hour >= 18 ? 6 : nearestSpoke(hour + 3)); }}>{ui.move}</button></Nudge>
           <Nudge on={visit.yourTurn && moved}><button className={moved ? "go" : ""} onClick={drop}>{ui.drop}</button></Nudge>
         </>}
-        {phase === "read" && choices(hour).map((h) => <button key={h} onClick={() => answer(h === hour)}>{hourText(h, ui)}</button>)}
-        {visit.asksNow && <>
+        {phase === "read" && <Answers visit={visit} label={words.common.hint}>{choices(hour).map((h) => <button key={h} onClick={() => answer(h === hour)}>{hourText(h, ui)}</button>)}</Answers>}
+        {visit.asksNow && <Answers visit={visit} label={words.common.hint}>
           <button onClick={() => visit.pick("turns")}>{ui.turns}</button>
           <button onClick={() => visit.pick("yes")}>{ui.yes}</button>
           <button onClick={() => visit.pick("colour")}>{ui.colour}</button>
-        </>}
+        </Answers>}
         {phase === "why" && visit.solved && <Nudge on={visit.yourTurn}><button className="go" onClick={() => go("done")}>{words.common.finish}</button></Nudge>}
       </>} />
   );

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { COLUMNS, readNotes, TUNE } from "@/lib/stories/hampi";
+import Answers from "../visit/Answers";
 import Frame from "../visit/Frame";
 import Nudge from "../visit/Nudge";
 import type { Opened } from "../visit/open";
@@ -88,11 +89,11 @@ export default function Play({ kit, facts, mapUrl, mock }: Opened) {
           <span className="hampi-keys">{COLUMNS.map((_, i) => <button key={i} className="go" aria-label={`${ui.column} ${i + 1}`} onClick={() => press(i)}>{i + 1}</button>)}</span>
           <button onClick={listenAgain}>{ui.repeat}</button>
         </>}
-        {visit.asksNow && <>
+        {visit.asksNow && <Answers visit={visit} label={all.common.hint}>
           <button onClick={() => visit.pick("hint")}>{ui.hollow}</button>
           <button onClick={() => visit.pick("yes")}>{ui.yes}</button>
           <button onClick={() => visit.pick("hint")}>{ui.bell}</button>
-        </>}
+        </Answers>}
         {phase === "why" && visit.solved && <Nudge on={visit.yourTurn}><button className="go" onClick={() => go("done")}>{all.common.finish}</button></Nudge>}
       </>} />
   );
