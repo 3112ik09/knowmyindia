@@ -12,6 +12,7 @@
 .st-say { position: relative; width: min(100%, 560px); padding: 14px 18px; background: var(--salt); color: var(--ink); border: 3px solid var(--ink); border-radius: 12px; display: grid; justify-items: center; gap: 12px }
 .st-line { margin: 0; font-size: clamp(20px, 5.400vw, 26px); font-weight: 600; line-height: 1.4; min-height: 2.800em; display: grid; align-content: center }
 .st-note { margin: 0; font-size: 14px; line-height: 1.4 }
+.st { position: relative } .st-sarvam { position: absolute; z-index: 2; left: 50%; bottom: calc(var(--edge) + 6px); translate: -50% 0 }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1), (min-aspect-ratio: 1/1) and (max-height: 520px) {
   .st[data-chosen=true] .st-stage { grid-template: "guide title" 1fr "guide say" auto "guide ." 1fr / minmax(0, 1fr) minmax(0, 1.100fr); column-gap: 40px; justify-items: start; text-align: left; width: min(100%, 1120px); margin: 0 auto }
   .st-stage h1 { grid-area: title; align-self: end; margin-bottom: 20px } .st-guide { grid-area: guide; align-self: end; max-height: 66vh } .st-say { grid-area: say; justify-items: start; padding: 20px 26px }
@@ -100,3 +101,5 @@
   .st[data-chosen=true] .st-cards button { padding: 2px 8px 0; font-size: 14px } .st[data-chosen=true] .st-cards svg { height: 30px }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 520px) { .st-cards small { display: none } .st-pick { font-size: 18px; margin-top: -2px } }
+/* no room under the guides there, but the corner beside the name is free */
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) { .st .st-sarvam { left: auto; right: calc(var(--edge) + 8px); bottom: auto; top: calc(var(--edge) + 8px); translate: none; flex-direction: column; justify-content: center; gap: 6px; height: 48px; padding: 0 11px; font-size: 13px } }

@@ -20,16 +20,18 @@
 .play .go { background: var(--go); color: #fff; font-size: 21px; padding: 8px 28px }
 .play a.go, .play .tools a { display: inline-flex; align-items: center; min-height: 46px; border: 2.5px solid var(--ink); border-radius: 8px; font-weight: 700; text-decoration: none }
 .play .tools a { min-height: 44px; padding: 4px 12px; font-size: 16px; background: var(--salt); color: var(--ink) }
-.play .start, .play .end, .play .reply, .play .note { grid-column: 1 / -1 }
+.play .start, .play .end, .play .reply, .play .foot { grid-column: 1 / -1 }
 .play .start button { font-size: 22px; min-height: 58px; padding: 8px 30px }
 .play .start small { display: block; font-size: 15px; font-weight: 500 }
 .play[data-settling=true] .talk { pointer-events: none } .play[data-settling=true] .talk [type=submit]:enabled { pointer-events: auto }
 .play .reply { display: flex; flex-wrap: wrap; gap: 10px } .play .reply input { flex: 1 1 150px; background: #fff; text-overflow: ellipsis }
 .play .mic.on { background: var(--accent); color: var(--ink) } .play .refused { flex-basis: 100%; margin: 0; font-size: 16px }
 .play .note { margin: 0; font-size: 14px }
+/* the words of the note run around the label, so on a phone it takes no row of its own */
+.play .foot { display: flow-root } .play .foot .powered { float: right; min-height: 24px; margin: -1px 0 0 18px }
 .play .talk :focus-visible { outline-color: #0a7d8c }
 /* When the guide asks, speaking comes first and the ready answers second. */
-.play[data-asks=true] .words { grid-column: 1 } .play[data-asks=true] .reply { grid-column: 2; order: 1 } .play[data-asks=true] .acts { grid-column: 1 / -1; order: 2 } .play .note { order: 3 }
+.play[data-asks=true] .words { grid-column: 1 } .play[data-asks=true] .reply { grid-column: 2; order: 1 } .play[data-asks=true] .acts { grid-column: 1 / -1; order: 2 } .play .foot { order: 3 }
 .play .acts .hint { min-height: 44px; padding: 4px 16px; font-size: 16px; border-style: dashed }
 .play .end { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px 32px; align-items: center }
 .play .end ul { margin: 0; padding: 0; list-style: none; font-size: 17px } .play .end li + li { margin-top: 6px }

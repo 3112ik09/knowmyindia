@@ -10,7 +10,7 @@
 /* While the visitor claps there is nothing to type. The note keeps its room, and a quiet way to go on appears there. */
 .dance[data-playing=true] .reply :is(input, button:not(.mic), .other) { display: none }
 .dance .play:not(.p-waiting, .p-done) .reply { min-height: 52px; align-items: center }
-.dance[data-playing=true] .note { visibility: hidden }
+.dance[data-playing=true] .foot { visibility: hidden }
 .dance .play .dance-skip { position: absolute; right: max(4vw, 18px); bottom: 14px }
 /* A small microphone, so it is clear which button is for real clapping. */
 /* The big finish needs no microphone. Its room stays, so the picture does not jump. */

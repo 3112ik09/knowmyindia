@@ -9,6 +9,7 @@ import { useVoice } from "@/lib/voice/useVoice";
 import Monument from "../map/Monuments";
 import Figure, { type Pose } from "../guide/Figure";
 import { Stack, useTurns } from "./Turns";
+import Powered from "../sarvam/Powered";
 import Welcome from "./Welcome";
 import "./start.css";
 
@@ -95,6 +96,7 @@ export default function Start({ cards, ready, first, path, welcome }: { cards: C
             <p className="st-line" aria-live="polite">{chosen.hello.text}</p>
             <Link className="go" href={`${path ?? "/doors"}?lang=${chosen.tag}`}>{chosen.start.go}</Link>
             <p className="st-note">{chosen.start.invented}</p>
+            <Powered />
           </div>
         </section>
       )}
@@ -113,6 +115,7 @@ export default function Start({ cards, ready, first, path, welcome }: { cards: C
           </button>
         ))}
       </div>
+      {!chosen && <Powered dark className="st-sarvam" />}
       </div>}
     </main>
   );

@@ -1,5 +1,6 @@
 "use client";
 // A plain page to test the voice before it goes into the real scene.
+import Powered from "../sarvam/Powered";
 import { useRef, useState } from "react";
 import { LANGUAGES, type Language } from "@/lib/languages";
 import type { SignedLine } from "@/lib/story";
@@ -71,6 +72,7 @@ export default function Talk({ place }: { place: { id: string; languages: Langua
       <p className="said">{answer?.say}</p>
       {answer?.sources.map((s) => <p key={s.text}>{s.text} <a href={s.source}>Source</a></p>)}
       <p>The guide is an invented character. The voice is made by AI. Your speech is sent to Sarvam to be turned into text.</p>
+      <Powered dark />
     </main>
   );
 }

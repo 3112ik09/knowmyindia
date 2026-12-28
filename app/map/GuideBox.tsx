@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Kit } from "@/lib/content";
 import Figure from "../guide/Figure";
+import Powered from "../sarvam/Powered";
 import Sound from "../sound/Sound";
 import type { MapTalk } from "./useMapTalk";
 
@@ -33,6 +34,7 @@ export default function GuideBox({ kit, talk, mock, leaving, showing, settling, 
             : mock || off || v.mic === "refused" ? null
             : <button className="mic" disabled={v.mic === "asking"} onClick={() => { v.unlock(); v.stop(); void v.openMic(); }}>{t.speak}</button>}
           {offer && <Link className="other" lang={kit.offers[offer]!.tag} href={`/?lang=${kit.offers[offer]!.tag}`}>{kit.offers[offer]!.ask}</Link>}
+          <Powered />
         </div>
       </div>
     </section>

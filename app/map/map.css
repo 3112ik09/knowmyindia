@@ -13,7 +13,7 @@
 .mm-guide { position: sticky; bottom: 0; z-index: 3; flex: none; margin: 0 var(--edge); padding: 10px 12px 10px 98px; background: var(--salt); color: var(--ink); border-top: 3px solid var(--ink) }
 .mm-guide > svg { position: absolute; left: 0; bottom: 0; width: 100px; height: 152px; overflow: visible }
 .mm-words { margin: 0 0 8px; font-size: 19px; font-weight: 600; line-height: 1.35; min-height: 2.700em; display: grid; align-content: center }
-.mm-acts { display: flex; flex-wrap: wrap; gap: 7px } .mm-acts :is(button, a) { min-height: 46px; padding: 4px 11px; font-size: 16px } .mm-acts .on { background: var(--accent) }
+.mm-acts { display: flex; flex-wrap: wrap; gap: 7px } .mm-acts :is(button, a) { min-height: 46px; padding: 4px 11px; font-size: 16px } .mm-acts .on { background: var(--accent) } .mm-acts .powered { align-self: center; min-height: 24px; margin-left: auto; padding: 0; font-size: 13px }
 .mm-place[data-offered=true] .mm-name { background: var(--accent) } .mm-place[data-offered=true] .mm-name > span { color: var(--ink) }
 .mm-fit { flex: 1; min-height: 0; margin: 10px var(--edge) var(--edge); container-type: size; display: grid; place-items: center }
 .mm-stage { --u: min(100cqw / 994, 100cqh / var(--rows)); position: relative; width: calc(994 * var(--u)); height: calc(var(--rows) * var(--u)) }
@@ -198,3 +198,5 @@ a.mm-place:hover .mm-name > span, a.mm-place:focus-visible .mm-name > span, a.mm
   .mm.mm:not(.dr) .mm-guide > svg { left: calc(100% + 6px); right: auto; bottom: -3px; width: auto; height: min(42vh, 16vw) }
   .mm.mm:lang(ta):not(.dr) .mm-guide > svg { height: min(27vh, 16vw) }
 }
+/* A low, wide screen has no height to spare in the box, so the label stands under it, like the credit for the map. */
+@media (min-aspect-ratio: 1/1) and (max-height: 700px) { .mm-guide .mm-acts .powered { position: absolute; left: -3px; top: calc(100% + 5px); min-height: 22px; margin: 0; padding: 0 8px; border-radius: 4px; background: var(--salt) } }

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "re
 import { Stack, useTurns } from "./Turns";
 import Monument from "../map/Monuments";
 import { noteSound, whisperSound } from "../place/visit/sounds";
+import Powered from "../sarvam/Powered";
 import "./welcome.css";
 
 export type Words = { tag: string; line: string; pick: string };
@@ -86,8 +87,7 @@ export default function Welcome({ words: open, names, first, title, on, muted, h
       </header>
       {/* A real link, so it also works before the page has woken up. The link itself stays still. Only what is drawn in it moves. */}
       <a className="wl-pick" href={href} onClick={onPick}><span className="wl-face"><span className="wl-words">{all("pick")}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 2.500h7V11h5.500L12 21.500 3 11h5.500z" /></svg></span></a>
-      {/* Sarvam's own file and wording, by the rules on sarvam.ai/brand-guidelines: white on dark, no effects, smaller than our own name. */}
-      <a className="wl-sarvam" lang="en" href="https://www.sarvam.ai" target="_blank" rel="noreferrer" aria-label="Powered by Sarvam AI">Powered by <img src="/sarvam-wordmark-white.svg" alt="" width="82" height="13" /></a>
+      <Powered dark className="wl-sarvam" />
       <div className="wl-picture">
         <div className="wl-sky" aria-hidden="true">
           <svg className="wl-rays" viewBox="-1500 -1500 3000 3000"><path d={RAYS} /></svg>

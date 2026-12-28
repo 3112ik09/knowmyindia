@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { Kit } from "@/lib/content";
 import { mapPath, type World } from "@/lib/worlds";
+import Powered from "../../sarvam/Powered";
 import Sound from "../../sound/Sound";
 import How from "./How";
 import Share from "./Share";
@@ -116,7 +117,7 @@ export default function Frame({ visit, kit, words, begin, who, doing, hold, scen
             {visit.known && !status && !doing && <How known={visit.known} kit={kit} />}
           </>
         )}
-        <p className="note">{words.invented}{mock ? ` ${t("practice")}` : ""}</p>
+        <div className="foot"><Powered /><p className="note">{words.invented}{mock ? ` ${t("practice")}` : ""}</p></div>
       </section>
     </div>
   );
