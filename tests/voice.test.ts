@@ -183,7 +183,7 @@ describe("the player", () => {
   const line = (mark: string, text = "Salaam! Come, clap with me."): SignedLine => ({ who: "guide", text, language: "en-IN", speaker: "girish_en_documentary", mark });
   class FakeAudio {
     static all: FakeAudio[] = []; static play = () => Promise.resolve();
-    src = ""; paused = true; onended: (() => void) | null = null; onerror: (() => void) | null = null;
+    src = ""; volume = 1; paused = true; onended: (() => void) | null = null; onerror: (() => void) | null = null;
     constructor() { FakeAudio.all.push(this); }
     play() { this.paused = false; return FakeAudio.play(); }
     pause() { this.paused = true; }
@@ -192,6 +192,7 @@ describe("the player", () => {
   beforeEach(() => { vi.useFakeTimers(); FakeAudio.all = []; FakeAudio.play = () => Promise.resolve(); vi.stubGlobal("Audio", FakeAudio); });
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
   const settle = () => vi.advanceTimersByTimeAsync(5);
+  const faded = () => vi.advanceTimersByTimeAsync(120); // a line that is cut off fades out first
   const lasts = async (p: Promise<string>) => { const t = Date.now(); let end = -1, how = ""; void p.then((h) => { end = Date.now(); how = h; }); await vi.advanceTimersByTimeAsync(30_000); return { how, ms: end - t }; };
 
   test("a line is done when its sound ends", async () => {
@@ -222,19 +223,29 @@ describe("the player", () => {
     vi.stubGlobal("fetch", async () => mp3());
     expect((await lasts(new Player().say(line("a")))).how).toBe("done");
   });
-  test("a new line or stop ends the old one at once, with only one voice", async () => {
+  test("a new line or stop fades the old one out quickly, and only then starts the new one", async () => {
     vi.stubGlobal("fetch", async () => mp3());
     const p = new Player(), one = p.say(line("a"));
     await settle();
     const two = p.say(line("b"));
-    expect(await one).toBe("stopped"); expect(FakeAudio.all[0].paused).toBe(true);
-    await settle();
-    expect(FakeAudio.all).toHaveLength(1);
+    const el = FakeAudio.all[0], old = el.src;
+    expect(await one).toBe("stopped"); await vi.advanceTimersByTimeAsync(50);
+    expect(el.src).toBe(old); expect(el.volume).toBeLessThan(0.7); expect(p.sounding).toBe(false);
+    await faded();
+    expect(FakeAudio.all).toHaveLength(1); expect(el.src).not.toBe(old); expect(el.volume).toBe(1); expect(p.sounding).toBe(true);
     p.stop();
-    expect(await two).toBe("stopped"); expect(FakeAudio.all[0].paused).toBe(true);
+    expect(await two).toBe("stopped"); await faded(); expect(el.paused).toBe(true); expect(el.volume).toBe(1);
     // Stopped while still loading: the sound must not start later.
     const three = p.say(line("c")); p.stop();
     expect(await three).toBe("stopped"); await settle(); expect(p.sounding).toBe(false);
+  });
+  test("when lines are skipped quickly, only the last one is heard", async () => {
+    vi.stubGlobal("fetch", async () => mp3());
+    const heard: string[] = [], p = new Player(); p.onSound = (m) => heard.push(m);
+    void p.say(line("a")); await settle();
+    for (const m of ["b", "c", "d"]) { void p.say(line(m)); await vi.advanceTimersByTimeAsync(20); }
+    await faded();
+    expect(heard).toEqual(["a", "d"]); expect(FakeAudio.all[0].paused).toBe(false); expect(FakeAudio.all[0].volume).toBe(1);
   });
   test("prefetched lines are fetched once, and a failed one is tried again", async () => {
     const f = vi.fn(async () => mp3()); vi.stubGlobal("fetch", f);
@@ -295,10 +306,10 @@ describe("the player", () => {
       const said = new Player().say(line("a")); await settle(); close();
       expect((await lasts(said)).how).toBe("done");
     });
-    test("stop is instant, and parts that come later stay silent but are kept", async () => {
+    test("stop is quick, and parts that come later stay silent but are kept", async () => {
       const p = new Player(), said = p.say(line("a"));
       await settle(); part(1); await settle(); p.stop();
-      expect(await said).toBe("stopped"); expect(FakeAudio.all[0].paused).toBe(true);
+      expect(await said).toBe("stopped"); await faded(); expect(FakeAudio.all[0].paused).toBe(true);
       part(2); close(); await settle();
       expect(p.sounding).toBe(false); expect(FakeSource.last.buffer.got).toEqual([1]);
       void p.say(line("a")); await settle(); expect(p.sounding).toBe(true); expect(f).toHaveBeenCalledTimes(1);

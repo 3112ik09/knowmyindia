@@ -1,12 +1,13 @@
 // Plays the guide's lines, one at a time. It never hangs: with no sound, a line lasts as long as it takes to read.
 import type { SignedLine } from "../story";
-import { follows } from "./volume";
+import { follows, loudness } from "./volume";
 import { toWav } from "./wav";
 
 const FETCH_MS = 6000;
 const LONGEST_MS = 15_000; // lines are under 10 seconds, so after this the sound is stuck
 export const readingTime = (text: string) => Math.min(6000, Math.max(1500, text.length * 65));
 const STUCK_MS = 3000; // a line that is still arriving may pause this long
+const FADE_MS = 90; // a line that is cut off fades out, because a voice that stops dead in a word sounds broken
 const wait = (ms: number) => new Promise<null>((r) => setTimeout(() => r(null), ms));
 
 /** One line's sound. `parts` fills up while it arrives, and `blob` is there once it is complete. */
@@ -25,17 +26,30 @@ export class Player {
   private now: { end: (how: "done" | "stopped") => void; read: () => void } | null = null;
 
   /** Phones unlock one element. Pages share it through `out`, so sound also works on a page that opens after the tap. */
-  constructor(private onChange: (speaking: boolean) => void = () => {}, private out: { el: HTMLAudioElement | null; unlocked: boolean } = { el: null, unlocked: false }) {}
+  constructor(private onChange: (speaking: boolean) => void = () => {}, private out: { el: HTMLAudioElement | null; unlocked: boolean; fading?: Promise<void> } = { el: null, unlocked: false }) {}
 
   private audio() { return (this.out.el ??= follows(new Audio())); }
 
   /** Phones only allow sound that starts in a tap. After one play in a tap, the same element may play later. */
   unlock() {
-    if (this.out.unlocked || this.sounding) return;
+    if (this.out.unlocked || this.sounding || this.out.fading) return;
     this.out.unlocked = true;
     const el = this.audio();
     el.src = this.silence ||= URL.createObjectURL(toWav([new Float32Array(160)], 16000));
     el.play().catch((e) => { if (e?.name === "NotAllowedError") this.out.unlocked = false; });
+  }
+
+  /** Lets the sound die away, then stops it. The next line waits for this, because all lines share one element. */
+  private fade(el: HTMLAudioElement, url: string) {
+    const from = Date.now();
+    this.out.fading = new Promise((done) => {
+      const step = setInterval(() => {
+        const left = 1 - (Date.now() - from) / FADE_MS;
+        if (left > 0) { el.volume = loudness() * left; return; }
+        clearInterval(step); el.pause(); el.volume = loudness(); URL.revokeObjectURL(url);
+        this.out.fading = undefined; done();
+      }, 10);
+    });
   }
 
   private sound(line: SignedLine): Sound {
@@ -69,15 +83,16 @@ export class Player {
     return new Promise((resolve) => {
       const started = Date.now();
       let timer: ReturnType<typeof setTimeout> | undefined, stuck: ReturnType<typeof setTimeout> | undefined, url = "";
-      const silence = () => {
-        clearTimeout(timer); clearTimeout(stuck); this.sounding = false;
+      const silence = (soft = false) => {
+        clearTimeout(timer); clearTimeout(stuck);
+        const heard = this.sounding; this.sounding = false;
         const el = this.out.el;
-        if (el && url) { el.onended = el.onerror = el.ontimeupdate = null; el.pause(); URL.revokeObjectURL(url); url = ""; }
+        if (el && url) { el.onended = el.onerror = el.ontimeupdate = null; if (soft && heard) this.fade(el, url); else { el.pause(); URL.revokeObjectURL(url); } url = ""; }
       };
       const me = {
         end: (how: "done" | "stopped") => {
           if (this.now !== me) return;
-          this.now = null; silence(); this.onChange(false); resolve(how);
+          this.now = null; silence(how === "stopped"); this.onChange(false); resolve(how);
         },
         // No sound: give the visitor time to read what is on the screen.
         read: () => {
@@ -90,7 +105,7 @@ export class Player {
       this.onChange(true);
       if (this.muted) return me.read();
       const sound = this.sound(line);
-      void Promise.race([sound.ready, wait(FETCH_MS)]).then(() => {
+      void Promise.race([sound.ready, wait(FETCH_MS)]).then(() => this.out.fading).then(() => {
         if (this.now !== me) return;
         if (this.muted || (!sound.blob && (sound.failed || !sound.parts.length))) return me.read();
         const el = this.audio();

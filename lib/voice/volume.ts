@@ -8,6 +8,8 @@ const nodes = new Map<BaseAudioContext, GainNode>();
 const power = () => level * level;
 
 export const volume = () => level;
+/** The same as a sound file's own volume, from 0 to 1. */
+export const loudness = power;
 export const watchVolume = (changed: () => void) => { watching.add(changed); return () => { watching.delete(changed); }; };
 export function setVolume(v: number) {
   level = Math.min(1, Math.max(0.05, v));
