@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { Kit } from "@/lib/content";
 import { mapPath, type World } from "@/lib/worlds";
 import Sound from "../../sound/Sound";
+import How from "./How";
 import Share from "./Share";
 import type { Visit } from "./useVisit";
 import "./visit.css";
@@ -112,6 +113,7 @@ export default function Frame({ visit, kit, words, begin, who, doing, hold, scen
                 {visit.unsent ? <p className="refused" role="status">{visit.unsent}</p> : v.mic === "refused" && <p className="refused">{t("micNo")}</p>}
               </form>
             ))}
+            {visit.known && !status && !doing && <How known={visit.known} kit={kit} />}
           </>
         )}
         <p className="note">{words.invented}{mock ? ` ${t("practice")}` : ""}</p>

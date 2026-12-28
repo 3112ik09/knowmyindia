@@ -18,6 +18,8 @@ export class Player {
   muted = false;
   /** Sound is really coming out of the speakers now. */
   sounding = false;
+  /** Called with a line's mark when its sound really starts. */
+  onSound: (mark: string) => void = () => {};
   private silence = ""; // 10 ms of nothing, made here
   private sounds = new Map<string, Sound>();
   private now: { end: (how: "done" | "stopped") => void; read: () => void } | null = null;
@@ -102,7 +104,7 @@ export class Player {
         el.onerror = me.read;
         timer = setTimeout(() => me.end("done"), LONGEST_MS);
         this.sounding = true;
-        el.play().then(() => { if (this.now === me) performance.mark("voice:first-sound"); }, me.read);
+        el.play().then(() => { if (this.now === me) { performance.mark("voice:first-sound"); this.onSound(line.mark); } }, me.read);
       }).catch(me.read);
     });
   }

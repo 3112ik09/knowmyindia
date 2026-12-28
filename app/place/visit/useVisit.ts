@@ -11,7 +11,9 @@ import { whyNot, type Why } from "@/lib/voice/why";
 type LineId<S extends StoryId> = keyof Content[S]["lines"] & string;
 /** What the guide should know about how far the visitor is. See lib/guide.ts. */
 type Stage = "before" | "read" | "after";
-type Answer = { line: SignedLine; understood: "yes" | "partly" | "no" | "not_an_answer"; speaks?: Language };
+type Answer = { line: SignedLine; understood: "yes" | "partly" | "no" | "not_an_answer"; speaks?: Language; mock: boolean; judge?: "prism" | "105b"; checked: boolean };
+/** What really happened for one reply. See How.tsx. */
+export type Known = Pick<Answer, "line" | "understood" | "mock" | "judge" | "checked"> & { words: string; by: "voice" | "typing"; /** The live voice was really heard. */ voiced: boolean; /** The visitor was answering a question. */ judged: boolean };
 
 /** Monuments end with a question. A dance or an instrument leaves all of this out: then nothing is ever judged or solved. */
 type Asking<P extends string, S extends StoryId> = {
@@ -58,6 +60,7 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
   const [offer, setOffer] = useState<Language | null>(null); // they spoke a language that another guide speaks
   const [off, setOff] = useState(!!o.kit.off); // no live calls: only taps, claps and whispers
   const [hinted, setHinted] = useState(false), [blocked, setBlocked] = useState(false); // the ready answers were asked for or have come by themselves; the browser refuses the microphone
+  const [known, setKnown] = useState<Omit<Known, "voiced"> | null>(null);
   const tries = useRef(0); // answers in this moment that did not get them on
   const phaseNow = useRef<Phase>(phase), spokeIn = useRef<Phase>(phase);
   const earlier = useRef<string[]>([]);
@@ -93,7 +96,7 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
     onSpeech: (words) => {
       // Words from an earlier moment must not count as the answer to a question asked since.
       if (spokeIn.current !== phaseNow.current) return;
-      ask(words);
+      ask(words, "voice");
     },
     onSpeechFailed: (why) => {
       if (spokeIn.current !== phaseNow.current) return;
@@ -115,6 +118,7 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
   /** `quiet`: show the line but do not say it, because the visitor is about to type. */
   async function go(p: Phase, quiet = false) {
     leave(); setNote(""); v.stop(); setPhase(p);
+    if (p === "done") setKnown(null);
     if (p === "done") { v.closeMic(); addStamp(o.place); }
     const id = o.says[p], after = o.next[p], soon = after && o.says[after];
     if (soon) v.prefetch(lineOf(soon));
@@ -131,10 +135,10 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
   /** Starts something that has no words, such as the sound climbing the hill. */
   function act(p: Phase) { leave(); lastId.current = undefined; v.stop(); v.unlock(); setNote(""); setPhase(p); }
 
-  async function ask(words: string) {
+  async function ask(words: string, by: Known["by"] = "typing") {
     words = words.trim().slice(0, 400);
     if (!words) return;
-    v.stop(); drop(); setUnsent("");
+    v.stop(); drop(); setUnsent(""); setKnown(null);
     // Only the words that were sent go away. The visitor may already be typing the next ones.
     const sent = () => setTextState((t) => (t.trimStart().startsWith(words) ? t.trimStart().slice(words.length).trimStart() : t));
     const from = phaseNow.current;
@@ -159,6 +163,7 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
         if (phaseNow.current !== o.asks) setPhase(o.asks); // explained before being asked
         lastId.current = o.praise; setDone(true);
       } else missed();
+      setKnown({ line: a.line, understood: a.understood, mock: a.mock, judge: a.judge, checked: a.checked, words, by, judged: o.asks !== undefined && stage === "after" });
       const p = phaseNow.current;
       if ((await say(a.line)) === "done" && !moveOn() && phaseNow.current === p && lastId.current && o.repeats?.(p)) void sayId(lastId.current);
     } catch {
@@ -175,8 +180,8 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
   }
 
   /** A ready answer was tapped. */
-  function pick(id: Id) { drop(); v.unlock(); if (id === o.praise) setDone(true); sayId(id); }
-  function again() { setDone(false); setText(""); earlier.current = []; void go(o.first); }
+  function pick(id: Id) { drop(); setKnown(null); v.unlock(); if (id === o.praise) setDone(true); sayId(id); }
+  function again() { setDone(false); setKnown(null); setText(""); earlier.current = []; void go(o.first); }
   /** The visitor is about to type, so the guide goes quiet. A moment without words, such as a tune, would take the text box away, so it waits. So does a question that is still being answered. */
   function typing() { if (typed.current) return v.stop(); const p = o.next[phaseNow.current]; if (!p || !o.says[p] || !moveOn(true)) v.stop(); }
 
@@ -213,6 +218,7 @@ export function useVisit<P extends string, S extends StoryId>(o: VisitOptions<P 
     showing: hinted || off || blocked || v.mic === "refused", hint,
     /** Nobody is talking and the buttons take a press. */
     yourTurn: v.state === "quiet" && !thinking && !settling,
+    known: known && { ...known, voiced: v.sounded.includes(known.line.mark) },
     prefetch: (id: Id) => v.prefetch(lineOf(id)),
     say: (id: Id) => { drop(); return sayId(id); }, go, begin, act, ask, pick, again, typing,
   };

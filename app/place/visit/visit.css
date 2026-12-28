@@ -98,3 +98,12 @@
   .play:not([data-asks=true], .at-taj-mahal) .talk > .acts:not(.start, :empty) { padding-top: 22px }
   .play:is(.at-golconda, .at-gol-gumbaz, .at-konark):not([data-asks=true]) .talk > .acts:not(.start, :empty) { row-gap: 34px }
 }
+
+/* "How did Asha know?": closed until someone asks */
+.play .how { grid-column: 1 / -1; order: 2; justify-self: start; max-width: 100%; font-size: 16px }
+.play .how summary { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 4px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none }
+.play .how summary::-webkit-details-marker { display: none }
+.play .how ol { margin: 4px 0 0; padding: 12px 14px; list-style: none; display: grid; gap: 10px; max-width: 640px; background: #fff; border: 2.5px solid var(--ink); border-radius: 8px }
+.play .how li { overflow-wrap: anywhere } .play .how li b { display: block; font-size: 14px; color: var(--deep) }
+.play .how mark { display: inline-block; margin-top: 2px; padding: 0 8px; border-radius: 6px; background: var(--ink); color: var(--salt); font-size: 14px; font-weight: 700 }
+.play .how small { display: block; font-size: 14px }

@@ -45,12 +45,13 @@ export function useVoice(o: VoiceOptions) {
   const [mic, setMic] = useState<Mic>("off");
   const [speaking, setSpeaking] = useState(false);
   const [visitor, setVisitor] = useState<"hearing" | "thinking" | null>(null);
+  const [sounded, setSounded] = useState<string[]>([]); // the marks of the last lines that were really heard
   const [muted, setMutedState] = useState(() => OUT.muted); // sound off stays off on the next page
 
   // Made once. It uses no browser features until a method is called, so it is safe on the server.
   const [voice] = useState(() => {
     const player = new Player(setSpeaking, OUT);
-    player.muted = OUT.muted;
+    player.muted = OUT.muted; player.onSound = (mark) => setSounded((had) => [...had, mark].slice(-20));
     let sending: AbortController | null = null;
 
     async function send(wav: Blob) {
@@ -114,5 +115,5 @@ export function useVoice(o: VoiceOptions) {
 
   const { openMic, closeMic, unlock, say, prefetch, stop, finishSpeech, cancel, setMuted } = voice;
   const state: VoiceState = visitor ?? (speaking ? "speaking" : "quiet");
-  return { mic, state, muted, openMic, closeMic, unlock, say, prefetch, stop, finishSpeech, cancel, setMuted };
+  return { mic, state, muted, sounded, openMic, closeMic, unlock, say, prefetch, stop, finishSpeech, cancel, setMuted };
 }

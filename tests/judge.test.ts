@@ -110,3 +110,9 @@ test("Prism is asked only about an explanation", async () => {
   await judge({ place: findPlace("golconda")!, language: "en-IN", stage: "before", text: "what do I do here" }); await at("garba", "en-IN", "it gets faster and faster");
   expect(s.ruled).toHaveLength(0);
 });
+test("it says when our own check of the words changed the verdict", async () => {
+  sarvam([{ say: "Yes, the dome!", understood: "yes", reason: false }], ["English"]);
+  expect(await at("golconda", "en-IN", "that big round thing overhead")).toMatchObject({ understood: "partly", judge: "105b", checked: true });
+  sarvam([{ say: "Yes, it hits the roof and stays!", understood: "yes", reason: true }], ["English"]);
+  expect(await at("golconda", "en-IN", "it hits the roof and stays inside")).toMatchObject({ understood: "yes", checked: false });
+});

@@ -49,6 +49,22 @@
     "saved": "Picture saved.",
     "copied": "Link copied."
   },
+  "how": {
+    "ask": "How did {guide} know?",
+    "heard": "What I heard",
+    "wrote": "What you wrote",
+    "answer": "Your answer",
+    "yes": "Yes",
+    "partly": "Partly",
+    "no": "No",
+    "other": "Not an answer yet",
+    "reply": "My reply",
+    "now": "Written just now",
+    "before": "Written and recorded earlier",
+    "voice": "My voice",
+    "spoken": "Made just now",
+    "checked": "Then the app's own word check changed this."
+  },
   "lines": {
     "go-golconda": "Shall we go to Golconda?",
     "go-gol-gumbaz": "Shall we go to Gol Gumbaz?",
