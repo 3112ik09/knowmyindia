@@ -6,6 +6,16 @@ You never only read. You clap, whisper, dance and play, and India answers.
 
 **Try it: [knowmyindia-eight.vercel.app](https://knowmyindia-eight.vercel.app)**
 
+## Try it in one minute
+
+- **English:** https://knowmyindia-eight.vercel.app/?lang=en&place=hawa-mahal
+- **Hindi:** https://knowmyindia-eight.vercel.app/?lang=hi&place=hawa-mahal
+
+1. Open a link and press the button to start. Then press **Open small windows** until they are all open.
+2. The guide asks why there are hundreds of small windows. Type `because cool wind can come inside`.
+3. That is half the answer, so the guide asks for the missing half. Answer again, for example `and nobody outside can see the queen`. You can also press **Speak** and say it.
+4. Press **How did Asha know?** (Meera in Hindi) to see what the app heard, how it judged your answer, and which Sarvam product did each step.
+
 ## Product launch video
 
 [![Watch the launch video on YouTube](docs/video/poster-launch.jpg)](https://youtu.be/FuiJaeCDPGw)
@@ -18,8 +28,6 @@ You never only read. You clap, whisper, dance and play, and India answers.
 | [<img src="docs/video/poster-day2.jpg" width="240" alt="The three painted doors"><br>Day 2 update](docs/video/know-my-india-day2.mp4), 56 seconds | The three doors, the monuments, the languages, Garba and the Tabla |
 | [<img src="docs/video/poster.jpg" width="240" alt="Golconda in Hindi"><br>First video](docs/video/know-my-india.mp4), 55 seconds | The monuments, with the older first screen |
 
-**Not on the live site yet:** the Taj Mahal. Some of the videos show parts of it. To try it, [run the app yourself](#run-it).
-
 ![The welcome page: the sun rises behind six monuments, with one button, Pick a guide](docs/screens/welcome-desktop.png)
 
 Made for the Sarvam Year-End Hackathon, track "Open Initiative".
@@ -30,7 +38,7 @@ The app opens on a sunrise over all six monuments. Tap one for a small surprise,
 1. **Pick a guide.** Each guide speaks one language. They bow, say hello, and stay with you for the whole trip. You can change guide at any time and keep your stamps.
 2. **Choose a door, then a place.** Three painted doors lead to monuments, dances and music. On the map the guide suggests a place. Say yes, no or another name, or just tap.
 3. **Try it.** Every monument does something. Make it happen.
-4. **Explain it.** At a monument, the guide asks why it worked. Speak, type or tap an answer. If you are close, the guide helps you get there.
+4. **Explain it.** At a monument, the guide asks why it worked. Speak or type your answer. **Need a hint?** shows three answers to tap. If you are close, the guide helps you get there.
 5. **Get your stamp**, with three facts, their sources and a link to the real place on Google Maps.
 
 ![Eleven guides to choose from, each with the name of their language](docs/screens/guides-desktop.png)
@@ -142,3 +150,6 @@ The guides are invented characters, and so are the stories in the games. The app
 - **Built with:** Claude Code (Anthropic), which helped write the code, the drawings, the guides' lines and their translations.
 
 Every picture is drawn in code for this project. The history, science and map sources are in [SOURCES.md](SOURCES.md).
+
+## Not on the live site yet
+The Taj Mahal. Some of the videos show parts of it. To try it, [run the app yourself](#run-it).
