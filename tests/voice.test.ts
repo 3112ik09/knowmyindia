@@ -239,6 +239,15 @@ describe("the player", () => {
     const three = p.say(line("c")); p.stop();
     expect(await three).toBe("stopped"); await settle(); expect(p.sounding).toBe(false);
   });
+  test("a line still fades out when the page is busy as it is cut off", async () => {
+    vi.stubGlobal("fetch", async () => mp3());
+    const p = new Player(); void p.say(line("a")); await settle();
+    const el = FakeAudio.all[0], stop = vi.spyOn(el, "pause");
+    p.stop(); vi.setSystemTime(Date.now() + 130); // nothing else could run for 130 ms
+    await vi.advanceTimersByTimeAsync(10);
+    expect(stop).not.toHaveBeenCalled(); expect(el.volume).toBeLessThan(1); expect(el.volume).toBeGreaterThan(0.5);
+    await faded(); expect(stop).toHaveBeenCalledTimes(1); expect(el.volume).toBe(1);
+  });
   test("when lines are skipped quickly, only the last one is heard", async () => {
     vi.stubGlobal("fetch", async () => mp3());
     const heard: string[] = [], p = new Player(); p.onSound = (m) => heard.push(m);

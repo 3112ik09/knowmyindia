@@ -8,6 +8,7 @@ const LONGEST_MS = 15_000; // lines are under 10 seconds, so after this the soun
 export const readingTime = (text: string) => Math.min(6000, Math.max(1500, text.length * 65));
 const STUCK_MS = 3000; // a line that is still arriving may pause this long
 const FADE_MS = 90; // a line that is cut off fades out, because a voice that stops dead in a word sounds broken
+const FADE_STEP_MS = 30; // the most that one step may take off, so a busy page cannot skip the whole fade
 const wait = (ms: number) => new Promise<null>((r) => setTimeout(() => r(null), ms));
 
 /** One line's sound. `parts` fills up while it arrives, and `blob` is there once it is complete. */
@@ -41,10 +42,12 @@ export class Player {
 
   /** Lets the sound die away, then stops it. The next line waits for this, because all lines share one element. */
   private fade(el: HTMLAudioElement, url: string) {
-    const from = Date.now();
+    let last = Date.now(), gone = 0;
     this.out.fading = new Promise((done) => {
       const step = setInterval(() => {
-        const left = 1 - (Date.now() - from) / FADE_MS;
+        const now = Date.now(), hidden = typeof document !== "undefined" && document.hidden; // a hidden page gets one step a second
+        gone += hidden ? FADE_MS : Math.min(FADE_STEP_MS, now - last); last = now;
+        const left = 1 - gone / FADE_MS;
         if (left > 0) { el.volume = loudness() * left; return; }
         clearInterval(step); el.pause(); el.volume = loudness(); URL.revokeObjectURL(url);
         this.out.fading = undefined; done();
