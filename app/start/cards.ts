@@ -19,8 +19,8 @@ export function firstTag(accept: string | null, tags: string[]) {
 }
 /** Read on the server, so the right line is in the first picture and nothing changes when the page wakes up. */
 export const browserTag = async (cards: Card[]) => firstTag((await headers()).get("accept-language"), cards.map((c) => c.tag));
-/** What the welcome calls the places it shows, for a screen reader. */
+/** What the welcome calls the places it shows, for a screen reader. Its picture has six monuments, without the Taj Mahal. */
 export const placeNames = (tag: string) => {
   const places = kitFor(languageOfTag(tag) ?? "en-IN").words.places;
-  return Object.fromEntries(PLACES.filter((p) => p.ready && p.world === "monuments").map((p) => [p.id, places[p.id as StoryId].name]));
+  return Object.fromEntries(PLACES.filter((p) => p.ready && p.world === "monuments" && p.id !== "taj-mahal").map((p) => [p.id, places[p.id as StoryId].name]));
 };

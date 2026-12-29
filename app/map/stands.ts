@@ -8,7 +8,7 @@ export const STAND: Record<string, { tall: [number, number]; wide: [number, numb
   "gol-gumbaz": { tall: [198, 1514], wide: [-28, 850] },
   hampi: { tall: [95, 1056], wide: [215, 1035] },
   konark: { tall: [712, 905], wide: [762, 742] },
-  "taj-mahal": { tall: [830, 12], wide: [880, 197] },
+  "taj-mahal": { tall: [830, 66], wide: [880, 197] },
   garba: { tall: [-20, 985], wide: [-88, 755] },
   bhangra: { tall: [-20, -105], wide: [570, 260] },
   bihu: { tall: [1030, 50], wide: [885, 236] },

@@ -63,6 +63,7 @@ const answers: Record<string, { right: string[]; wrong: string[] }> = {
   daulatabad: { right: ["ଶତ୍ରୁକୁ ଅଡୁଆରେ ପକାଇବାକୁ", "ଲୋକେ ବାଟ ଭୁଲିଯିବେ", "ବାଟବଣା ହେବେ"], wrong: ["ଭିତରେ ଥଣ୍ଡା ରହେ", "ଏଇଟା ଛୋଟ ବାଟ", "ଭ୍ରମଣ ପାଇଁ"] },
   "hawa-mahal": { right: ["ପବନ ଆସିବ, କିନ୍ତୁ କେହି ଆମକୁ ଦେଖିପାରିବେନି", "ଥଣ୍ଡା ହାୱା ଆଉ ପରଦା"], wrong: ["ପବନ ପାଇଁ", "ଯେମିତି କେହି ନ ଦେଖିବେ", "ହାୱା ମହଲ ଦେଖିବାକୁ ସୁନ୍ଦର", "ଧୂଳି କମ୍ ଆସେ"] },
   hampi: { right: ["ପ୍ରତ୍ୟେକ ଖମ୍ବ ଅଲଗା ଥରୁଛି", "କିଏ ମୋଟା କିଏ ପତଳା", "କମ୍ପନ ଅଲଗା"], wrong: ["ଭିତରେ ଘଣ୍ଟି ଅଛି", "ଆଉ ଥରେ କୁହ", "ଭିତରଟା ଫମ୍ପା"] },
+  "taj-mahal": { right: ["ସମାଧିଠାରୁ ଦୂରରେ ପଡ଼ିଲା", "ବାହାରକୁ ପଡ଼ିଲା"], wrong: ["ସମାଧି ବଞ୍ଚିଗଲା", "ବେଶି ମଜବୁତ", "ତାଜମହଲ ସୁନ୍ଦର"] },
 };
 // Dances and instruments ask no question.
 for (const p of PLACES.filter((p) => p.ready && p.world === "monuments")) test(`practice at ${p.id}: right and wrong`, () => {

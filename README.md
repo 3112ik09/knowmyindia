@@ -33,7 +33,7 @@ You never only read. You clap, whisper, dance and play, and India answers.
 Made for the Sarvam Year-End Hackathon, track "Open Initiative".
 
 ## How it works
-The app opens on a sunrise over all six monuments. Tap one for a small surprise, or press the button to start.
+The app opens on a sunrise over six monuments. Tap one for a small surprise, or press the button to start.
 
 1. **Pick a guide.** Each guide speaks one language. They bow, say hello, and stay with you for the whole trip. You can change guide at any time and keep your stamps.
 2. **Choose a door, then a place.** Three painted doors lead to monuments, dances and music. On the map the guide suggests a place. Say yes, no or another name, or just tap.
@@ -71,6 +71,7 @@ These are the 11 languages that Sarvam's voices can speak. No native speaker has
 | Daulatabad Fort | Say left or right, and find the way through a dark passage |
 | Hawa Mahal | Open the windows: cool the room, but stay hidden |
 | Vitthala Temple, Hampi | Copy a tune on the stone columns |
+| Taj Mahal, Agra | Shake a clay model and keep the tomb safe |
 
 ### Dances and music
 There is no question here. You just join in.
@@ -104,7 +105,7 @@ Every place works with every guide. Everything also works by tapping, with no mi
 
 Open [localhost:3000](http://localhost:3000). Add a language to the address to skip the welcome and have that guide ready, as in `/?lang=ta`, and a place to open it at once, as in `/?lang=ta&place=konark`. The Share button after a stamp makes a picture with such a link.
 
-It starts in practice mode, with prewritten replies and no Sarvam calls. The guides' saved lines still play. Places that are not finished, such as the Taj Mahal, are open here too. To use the real thing, make a file called `.env.local` with this line, and start it with `npm run dev:live`. Git ignores the file.
+It starts in practice mode, with prewritten replies and no Sarvam calls. The guides' saved lines still play. To use the real thing, make a file called `.env.local` with this line, and start it with `npm run dev:live`. Git ignores the file.
 
     SARVAM_API_KEY=your key
 
@@ -150,6 +151,3 @@ The guides are invented characters, and so are the stories in the games. The app
 - **Built with:** Claude Code (Anthropic), which helped write the code, the drawings, the guides' lines and their translations.
 
 Every picture is drawn in code for this project. The history, science and map sources are in [SOURCES.md](SOURCES.md).
-
-## Not on the live site yet
-The Taj Mahal. Some of the videos show parts of it. To try it, [run the app yourself](#run-it).

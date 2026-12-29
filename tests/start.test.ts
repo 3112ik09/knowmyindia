@@ -11,7 +11,7 @@ test("the first line is in the browser's language when we have a guide for it, a
   expect(firstTag("hi;q=0,en", tags)).toBe("en");
   for (const none of [null, "", "*", "fr-FR,fr;q=0.9"]) expect(firstTag(none, tags)).toBe("en");
 });
-test("the welcome names its places in every language, and never one that is not finished", () => {
+test("the welcome names the six places it draws, in every language", () => {
   for (const l of openLanguages()) {
     const names = placeNames(GUIDES[l]!.tag);
     expect(Object.keys(names)).toHaveLength(6); expect(names).not.toHaveProperty("taj-mahal");

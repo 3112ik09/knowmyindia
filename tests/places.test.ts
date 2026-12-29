@@ -4,6 +4,8 @@ import { expect, test } from "vitest";
 import { findPlace, mapsLink, PLACES, shown } from "@/lib/places";
 import { pathOf } from "@/lib/worlds";
 import { CONTENT, type StoryId } from "@/lib/content";
+import { mockReply } from "@/lib/guide";
+import type { Language } from "@/lib/languages";
 import * as konark from "@/lib/stories/konark";
 import * as daulatabad from "@/lib/stories/daulatabad";
 import * as hawa from "@/lib/stories/hawa-mahal";
@@ -154,4 +156,24 @@ test("Taj Mahal: how the towers should stand, in five languages", () => {
   for (const [way, list] of Object.entries(say)) for (const w of list) expect(readLean(w), w).toBe(way);
   for (const w of ["", "in the morning", "I live in Agra", "we were in Delhi", "come in", "find out", "I ran out of time", "the towers fell in the river", "lean in the morning", "straight away", "go straight home", "in or out?", "lean in or lean out", "what is inside?", "why should they lean out?", "not in", "not straight", "don't lean out", "can we go inside", "who built it",
     "अंदर या बाहर?", "अंदर क्या है?", "अंदर चलें", "चलो बाहर चलते हैं", "मैं बाहर हूँ", "सीधे चलो", "अंदर नहीं", "बाहर मत झुकाओ", "क्या सीधा रखना है", "உள்ளேயா வெளியேயா?", "உள்ளே என்ன இருக்கு?", "உள்ளே போகலாம்", "வெளியே வேண்டாம்", "வெளிச்சம்", "நேரம் என்ன", "లోపలా బయటా?", "లోపల ఏముంది ఏంటి?", "లోపలికి వెళ్దాం", "బయటికి వద్దు", "ಒಳಗೆ ಅಥವಾ ಹೊರಗೆ?", "ಒಳಗೆ ಏನಿದೆ?", "ಒಳಗೆ ಹೋಗೋಣ", "ಹೊರಗೆ ಬೇಡ", "ಒಳ್ಳೆಯದು"]) expect(readLean(w), w).toBeNull();
+});
+test("Taj Mahal: how the towers should stand, in the six newest languages", () => {
+  const say = {
+    in: ["आत झुकव", "आतल्या बाजूला", "ভেতরে", "ভিতরে হেলাও", "અંદર નમાવ", "અંદરની બાજુ", "അകത്തേക്ക്", "ഉള്ളിലേക്ക്", "ਅੰਦਰ ਝੁਕਾ", "ਅੰਦਰ ਵੱਲ", "ଭିତରକୁ", "ଭିତର ପଟକୁ"],
+    straight: ["सरळ ठेव", "সোজা", "সোজা রাখো", "સીધા રાખ", "നേരെ", "ਸਿੱਧੇ ਰੱਖ", "ସିଧା", "ସିଧା ରଖ"],
+    out: ["बाहेर झुकव", "बाहेरच्या बाजूला", "आत नको, बाहेर", "বাইরে", "বাইরের দিকে হেলাও", "બહાર નમાવ", "બહારની બાજુ", "പുറത്തേക്ക്", "പുറത്തേക്ക് ചരിക്കാം", "ਬਾਹਰ ਝੁਕਾ", "ਅੰਦਰ ਨਹੀਂ, ਬਾਹਰ", "ବାହାରକୁ", "ଭିତରକୁ ନୁହେଁ, ବାହାରକୁ"],
+  };
+  for (const [way, list] of Object.entries(say)) for (const w of list) expect(readLean(w), w).toBe(way);
+  for (const w of ["आत जाऊया", "आत काय आहे?", "बाहेर नको", "ভেতরে যাই", "ভেতরে কী আছে?", "અંદર જઈએ", "અંદર શું છે?", "അകത്തേക്ക് പോകാം", "ਅੰਦਰ ਚੱਲੀਏ", "ਅੰਦਰ ਕੀ ਹੈ?", "ଭିତରକୁ ଯିବା", "ବାହାରକୁ ନୁହେଁ"]) expect(readLean(w), w).toBeNull();
+});
+test("Taj Mahal: in every language the three buttons say what they do, and only the right answer to tap is right", () => {
+  for (const l of Object.keys(CONTENT) as Language[]) {
+    const { ui, lines, heard } = CONTENT[l]!["taj-mahal"], p = findPlace("taj-mahal")!;
+    for (const way of ["in", "straight", "out"] as const) expect(readLean(ui[way]), ui[way]).toBe(way);
+    expect(mockReply(p, l, ui.yes, "after").understood, ui.yes).toBe("yes");
+    for (const w of [ui.strong, ui.pretty, lines.safe]) expect(mockReply(p, l, w, "after").understood, w).toBe("no");
+    const has = (s: string) => heard.reason.some((w: string) => s.includes(w));
+    expect(has(lines.yes), lines.yes).toBe(true);
+    for (const s of [lines.why, lines.hint, lines.close, lines.choose]) expect(has(s), s).toBe(false); // no line gives it away
+  }
 });

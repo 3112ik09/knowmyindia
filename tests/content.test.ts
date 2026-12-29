@@ -1,5 +1,5 @@
 import { existsSync, readdirSync } from "node:fs";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import en from "@/content/en.json";
 import { CONTENT, HELLO, kitFor, languageOfTag, openLanguages } from "@/lib/content";
 import { GUIDES } from "@/lib/guides";
@@ -59,8 +59,10 @@ test("on the public site, a language that nobody has read is closed", () => {
 });
 test("on the public site, nothing about an unfinished place is in what a page is given", () => {
   // Everything as text, with the name of the Taj in each script.
-  const all = (l: Language) => JSON.stringify(kitFor(l)), taj = /taj|ताज|தாஜ்|తాజ్|ತಾಜ್/i, withTaj = languages.filter((l) => shown(PLACES.find((p) => p.id === "taj-mahal")!, l));
-  expect(withTaj).toEqual(expect.arrayContaining(["hi-IN", "en-IN"]));
+  const all = (l: Language) => JSON.stringify(kitFor(l)), taj = /taj|ताज(?!़|ी|ा)|தாஜ்|తాజ్|ತಾಜ್|তাজমহল|તાજમહેલ|താജ്|ਤਾਜ ਮਹਿਲ|ତାଜମହଲ/i, withTaj = languages.filter((l) => shown(PLACES.find((p) => p.id === "taj-mahal")!, l));
+  expect(withTaj).toEqual(languages);
+  // Every place is finished now, so this closes one again to see that the rule still holds.
+  const place = PLACES.find((p) => p.id === "taj-mahal")!; onTestFinished(() => { place.ready = true; }); place.ready = false;
   const here = () => { for (const l of withTaj) { const k = kitFor(l); expect(k.words).toHaveProperty("taj-mahal"); expect(k.words.places).toHaveProperty("taj-mahal"); expect(k.lines).toHaveProperty("go-taj-mahal"); expect(k.lines).toHaveProperty("taj-mahal-arrive"); } };
   here();
   const before = Object.fromEntries(languages.map((l) => [l, kitFor(l)]));

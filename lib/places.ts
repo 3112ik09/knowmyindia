@@ -135,7 +135,7 @@ export const PLACES: Place[] = z.array(Place).parse([
     ],
   },
   {
-    id: "taj-mahal", name: "Taj Mahal", city: "Agra, Uttar Pradesh", doThis: "Shake the towers", ready: false, mapsQuery: "Taj Mahal, Agra, Uttar Pradesh", street: { lat: 27.1735, lng: 78.0421, heading: 0, pitch: 12 },
+    id: "taj-mahal", name: "Taj Mahal", city: "Agra, Uttar Pradesh", doThis: "Shake the towers", ready: true, mapsQuery: "Taj Mahal, Agra, Uttar Pradesh", street: { lat: 27.1735, lng: 78.0421, heading: 0, pitch: 12 },
     story: "You are a guide of today. In this game you and the visitor test a small clay model of the Taj Mahal by shaking the table. The model and the shaking are only made up for the game. The real Taj Mahal is not damaged.",
     reading: "The visitor must choose how the four towers of the clay model should stand: lean in, straight, or lean out. Then you shake the table yourself, so never tell them to shake, push or touch anything. Never say which way is safest, and never say if a way is right. End your reply by asking them how the towers should stand.",
     question: "Why was it safer when the towers leaned outward?",

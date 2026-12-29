@@ -327,7 +327,9 @@ export function mockReply(place: Place, language: Language, text: string, stage:
   const p = PRACTICE[place.id], says = p.says[language] ?? later(language, place.id) ?? written(language, place.id); // a test checks that every place has every open language
   // Some Indian letters can be written in two ways, so both sides use the same one.
   const right = [p.right.source, ...Object.values(each((t) => t.practice[place.id as keyof typeof t.practice]?.right))].filter(Boolean).map((r) => `(?:${r})`).join("|");
-  return new RegExp(right.normalize("NFC"), "i").test(text.normalize("NFC")) ? { say: says.yes, understood: "yes", facts: [p.fact] } : { say: says.no, understood: "no", facts: [] };
+  // A place without its own practice words uses the telling words that the real answers are checked with.
+  const own = p.says[language] || later(language, place.id) ? [] : (CONTENT[language]![place.id as "taj-mahal"].heard?.reason ?? []);
+  return new RegExp(right.normalize("NFC"), "i").test(text.normalize("NFC")) || mentions(text, own) ? { say: says.yes, understood: "yes", facts: [p.fact] } : { say: says.no, understood: "no", facts: [] };
 }
 
 // The speech route only speaks text that our own server wrote, so nobody can spend our credits on their own text.

@@ -35,7 +35,7 @@ test("a link can only lead to our own places", async () => {
   for (const x of ["atlantis", "", "//evil.example", "../talk", "Konark", ["konark"], undefined, "constructor"]) expect(placeInLink(x)).toBeUndefined();
   expect((await visit({ lang: "hi", place: "//evil.example" })).props).toMatchObject({ path: undefined, ready: "hi-IN" });
 });
-test("only the plain address opens with the welcome, and it shows the six finished places", async () => {
+test("only the plain address opens with the welcome, and it names the six places in its picture", async () => {
   const names = (await visit({})).props.welcome as Record<string, string>;
   expect(Object.keys(names).sort()).toEqual(["daulatabad", "gol-gumbaz", "golconda", "hampi", "hawa-mahal", "konark"]);
   for (const name of Object.values(names)) expect(name).toBeTruthy();
