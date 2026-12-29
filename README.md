@@ -33,7 +33,7 @@ You never only read. You clap, whisper, dance and play, and India answers.
 Made for the Sarvam Year-End Hackathon, track "Open Initiative".
 
 ## How it works
-The app opens on a sunrise over six monuments. Tap one for a small surprise, or press the button to start.
+The app opens on a sunrise over six of its seven monuments. Tap one for a small surprise, or press the button to start.
 
 1. **Pick a guide.** Each guide speaks one language. They bow, say hello, and stay with you for the whole trip. You can change guide at any time and keep your stamps.
 2. **Choose a door, then a place.** Three painted doors lead to monuments, dances and music. On the map the guide suggests a place. Say yes, no or another name, or just tap.
@@ -57,7 +57,7 @@ The app opens on a sunrise over six monuments. Tap one for a small surprise, or 
 | Jeet | Punjabi |
 | Lipi | Odia |
 
-These are the 11 languages that Sarvam's voices can speak. No native speaker has checked Marathi, Bengali, Gujarati, Malayalam, Punjabi or Odia yet.
+These are the 11 languages that Sarvam's voices can speak. No native speaker outside the project is known to have checked Tamil, Telugu, Kannada, Marathi, Bengali, Gujarati, Malayalam, Punjabi or Odia yet. If a line sounds wrong in yours, please open an issue.
 
 ![The map, where Asha suggests a place](docs/screens/map-desktop.png)
 
@@ -93,11 +93,9 @@ There is no question here. You just join in.
 | Jal Tarang, played across India | Tap the water bowls |
 | Shehnai, played across India | Play the wedding tune |
 
-All of them work in all 11 languages.
+Every monument, dance and instrument works with every guide, in all 11 languages. Everything also works by tapping, with no microphone and no sound.
 
-Every place works with every guide. Everything also works by tapping, with no microphone and no sound.
-
-<img src="docs/screens/golconda-phone.png" width="240" alt="Golconda in Telugu: the lamp is lit, and Lakshmi asks why"> <img src="docs/screens/daulatabad-phone.png" width="240" alt="Daulatabad in Hindi: Meera asks left or right in the dark"> <img src="docs/screens/hawa-mahal-phone.png" width="240" alt="Hawa Mahal in Tamil: Kathir and the small windows">
+<img src="docs/screens/golconda-phone.png" width="240" alt="Golconda in Telugu: the lamp is lit, and Lakshmi asks why"> <img src="docs/screens/daulatabad-phone.png" width="240" alt="Daulatabad in Hindi: Meera asks left or right in the dark"> <img src="docs/screens/hawa-mahal-phone.png" width="240" alt="Hawa Mahal in Tamil: Kathir and the small windows"> <img src="docs/screens/taj-mahal-phone.png" width="240" alt="Taj Mahal in Marathi: the clay towers have fallen, and Mukta asks why the tomb is safe">
 
 ## Run it
     npm install
@@ -139,7 +137,7 @@ Every word the visitor sees or hears is in `content/`, one file for each languag
 
 Both scripts need a Sarvam key and Node 22.18 or newer. A language that is not in `lib/languages.ts` needs a line there too, and a new script needs a font in `app/layout.tsx`. The plain words for yes, no, left, right and so on are in `lib/stories/`.
 
-**A new language stays closed on the public site until its words are approved**, with `"checked": true`. Until then it opens only in development and in preview builds. All 11 languages are open now. If a line sounds wrong in yours, please open an issue.
+**A new language stays closed on the public site until its words are approved**, with `"checked": true`. Until then it opens only in development and in preview builds. All 11 languages are open now.
 
 ## What is real
 The guides are invented characters, and so are the stories in the games. The app says so. The history and science are real, and [SOURCES.md](SOURCES.md) lists where they come from.
