@@ -16,11 +16,11 @@ You never only read. You clap, whisper, dance and play, and India answers.
 3. That is half the answer, so the guide asks for the missing half. Answer again, for example `and nobody outside can see the queen`. You can also press **Speak** and say it.
 4. Press **How did Asha know?** (Meera in Hindi) to see what the app heard, how it judged your answer, and which Sarvam product did each step.
 
-## Product launch video
+## Demo video
 
-[![Watch the launch video on YouTube](docs/video/poster-launch.jpg)](https://youtu.be/FuiJaeCDPGw)
+[![Watch the demo video on YouTube](docs/video/poster-launch.jpg)](https://youtu.be/MbWN-Vqxp8o)
 
-**[Watch the launch video on YouTube](https://youtu.be/FuiJaeCDPGw)** (1 minute 9 seconds)
+**[Watch the demo video on YouTube](https://youtu.be/MbWN-Vqxp8o)** (1 minute 15 seconds)
 
 | More videos | |
 |---|---|
